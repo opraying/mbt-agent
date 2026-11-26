@@ -40,12 +40,18 @@ extern "js" fn ffi_durable_tool_names(def : @ffi.Js) -> FixedArray[String] =
 /// instructions, model or tools change in ways retained work must notice.
 ///
 /// ```mbt nocheck
-/// let reg = greeter.register(model=@AgentTesting.scripted_model_layer([Output(Json::string("Hi"))]))
+/// let reg = greeter.register(
+///   model=@AgentTesting.scripted_model_layer([Output(Json::string("Hi"))]),
+/// )
 /// ```
 ///
 /// - **Extension**: builds an `@yielded/agent/agent-registration.AgentRegistration` entry
 ///   (agent + model + definition digest input) from a typed `Agent`.
-pub fn[In, Out, M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName] Agent::register(
+pub fn[
+  In,
+  Out,
+  M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName,
+] Agent::register(
   self : Agent[In, Out],
   model~ : @Effect.Layer[M, @Effect.NoError, @Effect.NoEnv],
   version~ : String = "1",
@@ -69,7 +75,11 @@ pub fn[In, Out, M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
 /// handlers (`toolkit.to_layer(...)`), merged into every attempt's model layer.
 ///
 /// - **Extension**: `AgentRegistration` entry whose model layer also provides `ToolHandlers`.
-pub fn[In, Out, M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName] ToolAgent::register(
+pub fn[
+  In,
+  Out,
+  M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName,
+] ToolAgent::register(
   self : ToolAgent[In, Out],
   model~ : @Effect.Layer[M, @Effect.NoError, @Effect.NoEnv],
   handlers~ : @Effect.Layer[
@@ -94,7 +104,9 @@ pub fn[In, Out, M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
 }
 
 ///|
-extern "js" fn ffi_durable_entries(regs : FixedArray[Registration]) -> HostRegistrations =
+extern "js" fn ffi_durable_entries(
+  regs : FixedArray[Registration],
+) -> HostRegistrations =
   #| (regs) => import("effect/Layer").then((Layer) => Array.from(regs, (r) => ({
   #|   agent: r.agent,
   #|   model: r.handlers === undefined ? r.model : Layer.merge(r.model, r.handlers),
@@ -111,7 +123,9 @@ pub type HostRegistrations
 /// Prepare `registrations` for a durable host layer.
 ///
 /// - **Extension**: merges each agent's own tool handlers into its model layer.
-pub fn registration_entries(registrations : ArrayView[Registration]) -> HostRegistrations {
+pub fn registration_entries(
+  registrations : ArrayView[Registration],
+) -> HostRegistrations {
   ffi_durable_entries(FixedArray::from_iter(registrations.iter()))
 }
 
@@ -250,11 +264,18 @@ fn[Out] decode_settled(r : @ffi.Js) -> Settled[Out] {
   let run_id = @ffi.ffi_get(r, "runId")
   {
     submission_id: ffi_def_str(r, "submissionId"),
-    run_id: if @ffi.ffi_is_nullish(run_id) { None } else { Some(run_id.cast()) },
+    run_id: if @ffi.ffi_is_nullish(run_id) {
+      None
+    } else {
+      Some(run_id.cast())
+    },
     outcome: match ffi_def_str(r, "outcome") {
       "completed" => Completed(@ffi.ffi_get(r, "output").cast())
       "failed" =>
-        Failed(error_tag=ffi_def_str(r, "errorTag"), message=ffi_def_str(r, "message"))
+        Failed(
+          error_tag=ffi_def_str(r, "errorTag"),
+          message=ffi_def_str(r, "message"),
+        )
       _ => Aborted(message=ffi_def_str(r, "message"))
     },
     usage: decode_run_usage(@ffi.ffi_get(r, "usage")),
@@ -274,7 +295,8 @@ fn decode_durable_failure(raw : @Effect.RawError) -> Error? {
     "ThreadStoreError" => ThreadStoreError::from_raw(raw)
     "ThreadNotMaterialized" => ThreadNotMaterialized::from_raw(raw)
     "AppendConflict" => AppendConflict::from_raw(raw)
-    "DurableRuntimeFailpointError" => DurableRuntimeFailpointError::from_raw(raw)
+    "DurableRuntimeFailpointError" =>
+      DurableRuntimeFailpointError::from_raw(raw)
     "BindingUnavailable" => BindingUnavailable::from_raw(raw)
     "SettlementConflict" => SettlementConflict::from_raw(raw)
     "OperationDenied" => OperationDenied::from_raw(raw)
@@ -282,6 +304,7 @@ fn decode_durable_failure(raw : @Effect.RawError) -> Error? {
   }
   Some(e)
 }
+
 ///|
 /// `Agent::submit` for a `ToolAgent`.
 ///
@@ -308,11 +331,12 @@ pub fn[In, Out, R : HasDurableAgentRuntime] ToolAgent::await_settled(
   let agent : Agent[In, Out] = @ffi.js(self).cast()
   agent.await_settled(receipt)
 }
+
 ///|
 /// One canonical record of a durable thread, as `Agent::observe` yields it.
 pub struct DurableRecord {
   /// Position in the thread (1-based, gapless).
-  sequence : Int
+  sequence : Int32
   /// Adapter offset: pass it as `after` to resume observing after this record.
   offset : String
   /// The record's payload tag: `ThreadCreated`, `UserInputRecorded`, `ModelResponseRecorded`,
@@ -328,7 +352,10 @@ pub struct DurableRecord {
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_durable_take_until(stream : @ffi.Js, pred : @ffi.Js) -> @ffi.Js = "takeUntil"
+extern "js" fn ffi_durable_take_until(
+  stream : @ffi.Js,
+  pred : @ffi.Js,
+) -> @ffi.Js = "takeUntil"
 
 ///|
 extern "js" fn ffi_durable_observe(
@@ -352,7 +379,11 @@ fn decode_durable_record(e : @ffi.Js) -> DurableRecord {
     sequence: ffi_def_int(e, "sequence"),
     offset: ffi_def_str(e, "offset"),
     kind: ffi_def_str(payload, "_tag"),
-    run_id: if @ffi.ffi_is_nullish(run_id) { None } else { Some(run_id.cast()) },
+    run_id: if @ffi.ffi_is_nullish(run_id) {
+      None
+    } else {
+      Some(run_id.cast())
+    },
     created_at: ffi_def_str(record, "createdAt"),
     payload: @ffi.ffi_js_to_json(payload),
   }
@@ -371,17 +402,18 @@ pub fn[In, Out, R : HasDurableAgentRuntime] Agent::observe(
 ) -> @Stream.Stream[DurableRecord, Error, R] {
   ignore(self)
   let start : @Effect.Effect[@Stream.Stream[DurableRecord, Error, R], Error, R] = durable_agent_runtime().map(fn(
-    runtime,
-  ) {
-    let raw = ffi_durable_take_until(
-      ffi_durable_observe(@ffi.js(runtime), @ffi.js(receipt), opt_js(after)),
-      ffi_durable_settles(@ffi.js(receipt)),
-    )
-    let records : @Stream.Stream[@ffi.Js, Error, R] = @Stream.unsafe_from_js(
-      @ffi.ffi_stream_map_error(raw, decode_durable_failure_js),
-    )
-    records.map(decode_durable_record)
-  })
+      runtime,
+    ) {
+      let raw = ffi_durable_take_until(
+        ffi_durable_observe(@ffi.js(runtime), @ffi.js(receipt), opt_js(after)),
+        ffi_durable_settles(@ffi.js(receipt)),
+      )
+      let records : @Stream.Stream[@ffi.Js, Error, R] = @Stream.unsafe_from_js(
+        @ffi.ffi_stream_map_error(raw, decode_durable_failure_js),
+      )
+      records.map(decode_durable_record)
+    },
+  )
   @Stream.unwrap(start)
 }
 

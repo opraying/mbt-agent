@@ -4,7 +4,11 @@
 ///|
 fn run_tools(
   toolkit : @Ai.Toolkit,
-) -> @Effect.Effect[@Agent.RunResult[String], Error, @AgentTesting.ScriptedAgentEnv] {
+) -> @Effect.Effect[
+  @Agent.RunResult[String],
+  Error,
+  @AgentTesting.ScriptedAgentEnv,
+] {
   @Agent.ToolAgent::new(
     "helper",
     input=@Schema.string(),

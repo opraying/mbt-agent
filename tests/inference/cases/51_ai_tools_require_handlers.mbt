@@ -7,7 +7,7 @@ struct LmOnly {
 }
 
 ///|
-impl @Ai.HasLanguageModel for LmOnly with language_model_cap(self) {
+impl @Ai.HasLanguageModel for LmOnly with fn language_model_cap(self) {
   self.lm
 }
 

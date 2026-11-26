@@ -8,11 +8,11 @@ struct With[S, R] {
 }
 
 ///|
-impl[R] HasLog for With[Log, R] with log_cap(self) {
+impl[R] HasLog for With[Log, R] with fn log_cap(self) {
   self.head
 }
 
 ///|
-impl[S, R : HasLog] HasLog for With[S, R] with log_cap(self) {
+impl[S, R : HasLog] HasLog for With[S, R] with fn log_cap(self) {
   self.rest.log_cap()
 }

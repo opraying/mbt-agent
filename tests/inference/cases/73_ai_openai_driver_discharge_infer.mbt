@@ -4,7 +4,11 @@
 ///|
 fn[A, E] case_ai_openai(
   prog : @Effect.Effect[A, E, @Effect.Provided[@Ai.LanguageModel]],
-  http_layer : @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, @Effect.NoEnv],
+  http_layer : @Effect.Layer[
+    @Effect.Provided[@Http.HttpClient],
+    E,
+    @Effect.NoEnv,
+  ],
 ) -> @Effect.Effect[A, E, @Effect.NoEnv] {
   let model_layer : @Effect.Layer[
     @Effect.Provided[@Ai.LanguageModel],

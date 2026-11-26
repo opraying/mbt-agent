@@ -1,7 +1,8 @@
-// In-memory agent layer. Output is compared with expected.txt.
+// In-memory thread store: create a thread and read the snapshot.
 
 import {
   "opraying/agent/Agent",
+  "opraying/effect/Async",
   "opraying/effect/Effect",
 }
 

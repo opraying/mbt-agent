@@ -10,7 +10,7 @@ suberror E2 {
 
 ///|
 struct Db {
-  n : Int
+  n : Int32
 }
 
 ///|
@@ -19,12 +19,12 @@ struct Log {
 }
 
 ///|
-impl @Effect.ServiceTag for Db with service_id() {
+impl @Effect.ServiceTag for Db with fn service_id() {
   "inference/Db"
 }
 
 ///|
-impl @Effect.ServiceTag for Log with service_id() {
+impl @Effect.ServiceTag for Log with fn service_id() {
   "inference/Log"
 }
 
@@ -32,12 +32,12 @@ impl @Effect.ServiceTag for Log with service_id() {
 /// A requirement: a trait whose method extracts the proof from the
 /// environment.
 trait HasDb {
-  db_cap(Self) -> @Effect.Provided[Db]
+  fn db_cap(Self) -> @Effect.Provided[Db]
 }
 
 ///|
 trait HasLog {
-  log_cap(Self) -> @Effect.Provided[Log]
+  fn log_cap(Self) -> @Effect.Provided[Log]
 }
 
 ///|
@@ -58,27 +58,35 @@ struct AppDeps {
 }
 
 ///|
-impl HasDb for AppDeps with db_cap(self) {
+impl HasDb for AppDeps with fn db_cap(self) {
   self.db
 }
 
 ///|
-impl HasLog for AppDeps with log_cap(self) {
+impl HasLog for AppDeps with fn log_cap(self) {
   self.log
 }
 
 ///|
-fn[R] f1(x : Int) -> @Effect.Effect[Int, E1, R] {
-  if x > 0 { @Effect.succeed(x) } else { @Effect.fail(A1) }
+fn[R] f1(x : Int32) -> @Effect.Effect[Int32, E1, R] {
+  if x > 0 {
+    @Effect.succeed(x)
+  } else {
+    @Effect.fail(A1)
+  }
 }
 
 ///|
-fn[R] f2(x : Int) -> @Effect.Effect[String, E2, R] {
-  if x > 0 { @Effect.succeed("s") } else { @Effect.fail(A2) }
+fn[R] f2(x : Int32) -> @Effect.Effect[String, E2, R] {
+  if x > 0 {
+    @Effect.succeed("s")
+  } else {
+    @Effect.fail(A2)
+  }
 }
 
 ///|
-fn[R : HasDb + HasLog] both(x : Int) -> @Effect.Effect[Int, E1, R] {
+fn[R : HasDb + HasLog] both(x : Int32) -> @Effect.Effect[Int32, E1, R] {
   @Effect.gen(g => {
     g.bind(log("both"))
     g.bind(f1(x)) + g.bind(db()).n

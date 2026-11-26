@@ -3,7 +3,11 @@
 ///|
 fn[R : HasDb] effect_collections(
   xs : Array[Int32],
-) -> @Effect.Effect[(Int32, Int32?, Array[Int32], Array[String], Array[Int32]), E1, R] {
+) -> @Effect.Effect[
+  (Int32, Int32?, Array[Int32], Array[String], Array[Int32]),
+  E1,
+  R,
+] {
   @Effect.gen(g => {
     let sum = @Effect.reduce(xs, 0, fn(acc, x, i) {
       db().map(fn(d) { acc + x + i + d.n })

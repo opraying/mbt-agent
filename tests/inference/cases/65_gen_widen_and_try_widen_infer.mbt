@@ -1,7 +1,7 @@
 // expect: ok
 
 ///|
-fn sync_step(n : Int) -> String raise E1 {
+fn sync_step(n : Int32) -> String raise E1 {
   if n > 0 {
     "ok"
   } else {

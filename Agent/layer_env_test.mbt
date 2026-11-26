@@ -5,6 +5,8 @@
 test "in-memory layer output names its services" {
   let layer : @Effect.Layer[@Agent.InMemoryProvided, Error, Unit] = @Agent.in_memory_layer()
   let program : @Effect.Effect[@Agent.Store, Error, @Agent.InMemoryProvided] = @Agent.store()
-  let provided : @Effect.Effect[@Agent.Store, Error, Unit] = program.provide_layer(layer)
+  let provided : @Effect.Effect[@Agent.Store, Error, Unit] = program.provide_layer(
+    layer,
+  )
   ignore(provided)
 }

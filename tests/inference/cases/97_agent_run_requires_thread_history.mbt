@@ -19,15 +19,25 @@ struct ModelOnly {
 }
 
 ///|
-impl @Ai.HasLanguageModel for ModelOnly with language_model_cap(self) { self.lm }
+impl @Ai.HasLanguageModel for ModelOnly with fn language_model_cap(self) {
+  self.lm
+}
 
 ///|
-impl @Ai.HasProviderName for ModelOnly with provider_name_cap(self) { self.provider }
+impl @Ai.HasProviderName for ModelOnly with fn provider_name_cap(self) {
+  self.provider
+}
 
 ///|
-impl @Ai.HasModelName for ModelOnly with model_name_cap(self) { self.model }
+impl @Ai.HasModelName for ModelOnly with fn model_name_cap(self) {
+  self.model
+}
 
 ///|
-fn run_without_history() -> @Effect.Effect[@Agent.RunResult[String], Error, ModelOnly] {
+fn run_without_history() -> @Effect.Effect[
+  @Agent.RunResult[String],
+  Error,
+  ModelOnly,
+] {
   greeter().run("Ada")
 }

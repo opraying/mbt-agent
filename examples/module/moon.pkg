@@ -3,10 +3,5 @@
 supported_targets = "js"
 
 options(
-  link: {
-    "js": {
-      "exports": ["note_title"],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "exports": [ "note_title", "note_band" ], "format": "esm" } },
 )

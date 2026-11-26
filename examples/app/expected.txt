@@ -1,1 +1,1 @@
-agent in-memory layer
+agent: thread=demo-thread seq=0

@@ -2,9 +2,9 @@
 
 ///|
 fn[R : HasLog] patch_with_cron_retry(
-  before : Array[Int],
-  after : Array[Int],
-) -> @Effect.Effect[Array[Int], Error, R] {
+  before : Array[Int32],
+  after : Array[Int32],
+) -> @Effect.Effect[Array[Int32], Error, R] {
   let s = @Schema.array_of(@Schema.int())
   @Effect.gen(g => {
     g.bind(log("diff"))

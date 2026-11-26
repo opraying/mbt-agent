@@ -2,6 +2,8 @@
 package "opraying/agent/examples/module"
 
 // Values
+pub fn note_band(AgentNote) -> String
+
 pub fn note_title(AgentNote) -> String
 
 // Errors

@@ -26,7 +26,7 @@ pub struct RunResult[Out] {
   output : Out
   thread_id : String
   run_id : String
-  turns : Int
+  turns : Int32
   finish_reason : String
   usage : RunUsage
 }
@@ -35,9 +35,9 @@ pub struct RunResult[Out] {
 /// Model usage accumulated by one run (upstream `RunPolicyUsage`).
 #derive(Eq, Debug)
 pub(all) struct RunUsage {
-  model_calls : Int
-  input_tokens : Int
-  output_tokens : Int
+  model_calls : Int32
+  input_tokens : Int32
+  output_tokens : Int32
   cost_microusd : Int64
 }
 
@@ -107,7 +107,7 @@ fn ffi_def_double(o : @ffi.Js, key : String) -> Double {
 }
 
 ///|
-fn ffi_def_int(o : @ffi.Js, key : String) -> Int {
+fn ffi_def_int(o : @ffi.Js, key : String) -> Int32 {
   @ffi.ffi_to_int32(ffi_def_num(o, key))
 }
 
@@ -124,7 +124,7 @@ fn opt_js(v : String?) -> @ffi.Js {
 }
 
 ///|
-fn opt_int_js(v : Int?) -> @ffi.Js {
+fn opt_int_js(v : Int32?) -> @ffi.Js {
   match v {
     Some(n) => @ffi.js(n.to_double())
     None => ffi_def_undefined()
@@ -167,11 +167,14 @@ pub fn[P, O, E] AgentTool::new(
   tool : @Ai.Tool[P, O, E],
   handle : (P) -> @Effect.Effect[O, E, @Effect.NoEnv],
 ) -> AgentTool {
-  { add: fn(toolkit) { toolkit.add(tool) }, handler: tool.handler(handle) }
+  { add: fn(toolkit) { toolkit.add(tool) }, handler: tool.handler(handle), }
 }
 
 ///|
-extern "js" fn ffi_def_attach_handlers(def : @ffi.Js, layer : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_def_attach_handlers(
+  def : @ffi.Js,
+  layer : @ffi.Js,
+) -> @ffi.Js =
   #| (def, layer) => {
   #|   // Definitions may be frozen: keep the handlers beside them, not on them.
   #|   const k = Symbol.for("opraying/agent/handlers");
@@ -185,7 +188,10 @@ extern "js" fn ffi_def_handlers(def : @ffi.Js) -> @ffi.Js =
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_def_stream_provide(stream : @ffi.Js, layer : @ffi.Js) -> @ffi.Js = "provide"
+extern "js" fn ffi_def_stream_provide(
+  stream : @ffi.Js,
+  layer : @ffi.Js,
+) -> @ffi.Js = "provide"
 
 ///|
 fn build_tools(tools : ArrayView[AgentTool]) -> (@Ai.Toolkit, @ffi.Js) {
@@ -193,9 +199,11 @@ fn build_tools(tools : ArrayView[AgentTool]) -> (@Ai.Toolkit, @ffi.Js) {
   for t in tools {
     toolkit = (t.add)(toolkit)
   }
-  let layer : @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], Error, @Effect.NoEnv] = toolkit.to_layer(
-    tools.iter().map(fn(t) { t.handler }).collect(),
-  )
+  let layer : @Effect.Layer[
+    @Effect.Provided[@Ai.ToolHandlers],
+    Error,
+    @Effect.NoEnv,
+  ] = toolkit.to_layer(tools.iter().map(fn(t) { t.handler }).collect())
   (toolkit, @ffi.js(layer))
 }
 
@@ -353,8 +361,8 @@ fn[In, Out, R] run_agent(
   agent : @ffi.Js,
   input : In,
   thread_id : String?,
-  turn_allowance : Int?,
-  tool_call_allowance : Int?,
+  turn_allowance : Int32?,
+  tool_call_allowance : Int32?,
 ) -> @Effect.Effect[RunResult[Out], Error, R] {
   let encode = ffi_def_encode_unknown_effect(@ffi.ffi_get(agent, "input"))
   let options = ffi_def_run_options(
@@ -362,7 +370,9 @@ fn[In, Out, R] run_agent(
     opt_int_js(turn_allowance),
     opt_int_js(tool_call_allowance),
   )
-  let raw = @ffi.ffi_flat_map(ffi_def_apply1(encode, @ffi.js(input)), fn(encoded) {
+  let raw = @ffi.ffi_flat_map(ffi_def_apply1(encode, @ffi.js(input)), fn(
+    encoded,
+  ) {
     ffi_def_run(agent, encoded, options)
   })
   let handlers = ffi_def_handlers(agent)
@@ -385,12 +395,16 @@ fn[In, Out, R] run_agent(
 /// `AgentRuntimeFailure` suberrors (`AgentOutputError`, `ModelProtocolError`, `@Ai.AiError`, …).
 ///
 /// - **Upstream**: `@yielded/agent/agent-runtime.run`
-pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + HasThreadHistory] Agent::run(
+pub fn[
+  In,
+  Out,
+  R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + HasThreadHistory,
+] Agent::run(
   self : Agent[In, Out],
   input : In,
   thread_id? : String,
-  turn_allowance? : Int,
-  tool_call_allowance? : Int,
+  turn_allowance? : Int32,
+  tool_call_allowance? : Int32,
 ) -> @Effect.Effect[RunResult[Out], Error, R] {
   // Bounds are type-level proofs: naming each capability keeps them checked and costs nothing.
   let _lm : (R) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
@@ -411,12 +425,16 @@ pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
 /// Run a tool-using agent once on `input`; as `Agent::run`, plus the toolkit handlers.
 ///
 /// - **Upstream**: `@yielded/agent/agent-runtime.run`
-pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + @Ai.HasToolHandlers + HasThreadHistory] ToolAgent::run(
+pub fn[
+  In,
+  Out,
+  R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + @Ai.HasToolHandlers + HasThreadHistory,
+] ToolAgent::run(
   self : ToolAgent[In, Out],
   input : In,
   thread_id? : String,
-  turn_allowance? : Int,
-  tool_call_allowance? : Int,
+  turn_allowance? : Int32,
+  tool_call_allowance? : Int32,
 ) -> @Effect.Effect[RunResult[Out], Error, R] {
   // Bounds are type-level proofs: naming each capability keeps them checked and costs nothing.
   let _lm : (R) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
@@ -434,6 +452,7 @@ pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
     tool_call_allowance,
   )
 }
+
 ///|
 /// One event of a streaming run (upstream `RunEvent`). `Subagent` covers the seven
 /// `Subagent*` events (`kind` is the tag without the prefix); `Other` carries any event this
@@ -441,11 +460,15 @@ pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
 #derive(Eq, Debug)
 pub(all) enum RunEvent {
   RunStarted(run_id~ : String, thread_id~ : String)
-  TurnStarted(turn~ : Int)
-  ModelStarted(turn~ : Int)
+  TurnStarted(turn~ : Int32)
+  ModelStarted(turn~ : Int32)
   TextDelta(String)
   ReasoningDelta(String)
-  ToolCallDeclared(tool_call_id~ : String, tool_name~ : String, parameters~ : Json)
+  ToolCallDeclared(
+    tool_call_id~ : String,
+    tool_name~ : String,
+    parameters~ : Json,
+  )
   ToolCallStarted(tool_call_id~ : String, tool_name~ : String)
   ToolProgress(tool_call_id~ : String, tool_name~ : String, result~ : Json)
   ToolCallSucceeded(tool_call_id~ : String, tool_name~ : String, result~ : Json)
@@ -453,16 +476,16 @@ pub(all) enum RunEvent {
     tool_call_id~ : String,
     tool_name~ : String,
     error_tag~ : String,
-    message~ : String
+    message~ : String,
   )
   ApprovalRequested(tool_call_id~ : String, tool_name~ : String)
-  TurnCompleted(turn~ : Int, finish_reason~ : String)
-  BudgetWarning(limit~ : String, consumed~ : Int, limit_value~ : Int)
+  TurnCompleted(turn~ : Int32, finish_reason~ : String)
+  BudgetWarning(limit~ : String, consumed~ : Int32, limit_value~ : Int32)
   CompactionPerformed(
-    turn~ : Int,
+    turn~ : Int32,
     kind~ : String,
-    tokens_before~ : Int,
-    tokens_after~ : Int
+    tokens_before~ : Int32,
+    tokens_after~ : Int32,
   )
   AgentUpdate(update~ : Json)
   Subagent(
@@ -470,9 +493,9 @@ pub(all) enum RunEvent {
     target_agent_id~ : String,
     child_thread_id~ : String,
     child_run_id~ : String,
-    detail~ : String
+    detail~ : String,
   )
-  RunCompleted(output~ : Json, turns~ : Int)
+  RunCompleted(output~ : Json, turns~ : Int32)
   RunFailed(error_tag~ : String, message~ : String)
   RunInterrupted(message~ : String)
   RunSuspended(reason~ : String)
@@ -488,7 +511,7 @@ fn json_str(o : Map[String, Json], key : String) -> String {
 }
 
 ///|
-fn json_int(o : Map[String, Json], key : String) -> Int {
+fn json_int(o : Map[String, Json], key : String) -> Int32 {
   match o.get(key) {
     Some(Number(n, ..)) => n.to_int()
     _ => 0
@@ -531,7 +554,8 @@ pub fn RunEvent::from_json(event : Json) -> RunEvent {
         tokens_before=json_int(o, "tokensBeforeEstimate"),
         tokens_after=json_int(o, "tokensAfterEstimate"),
       )
-    "AgentUpdateEmitted" => AgentUpdate(update=o.get("update").unwrap_or(Json::null()))
+    "AgentUpdateEmitted" =>
+      AgentUpdate(update=o.get("update").unwrap_or(Json::null()))
     "SubagentRequested"
     | "SubagentStarted"
     | "SubagentProgress"
@@ -591,7 +615,10 @@ pub fn RunEvent::from_json(event : Json) -> RunEvent {
         turns=json_int(o, "turns"),
       )
     "RunFailed" =>
-      RunFailed(error_tag=json_str(o, "errorTag"), message=json_str(o, "message"))
+      RunFailed(
+        error_tag=json_str(o, "errorTag"),
+        message=json_str(o, "message"),
+      )
     "RunInterrupted" => RunInterrupted(message=json_str(o, "message"))
     "RunSuspended" => RunSuspended(reason=json_str(o, "reason"))
     tag => Other(tag~, event~)
@@ -640,8 +667,8 @@ fn[In, R] stream_agent(
   agent : @ffi.Js,
   input : In,
   thread_id : String?,
-  turn_allowance : Int?,
-  tool_call_allowance : Int?,
+  turn_allowance : Int32?,
+  tool_call_allowance : Int32?,
 ) -> @Stream.Stream[RunEvent, Error, R] {
   let options = ffi_def_run_options(
     opt_js(thread_id),
@@ -668,12 +695,16 @@ fn[In, R] stream_agent(
 /// waiting for the final result. Same environment and failures as `Agent::run`.
 ///
 /// - **Upstream**: `@yielded/agent/agent-runtime.stream`
-pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + HasThreadHistory] Agent::stream(
+pub fn[
+  In,
+  Out,
+  R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + HasThreadHistory,
+] Agent::stream(
   self : Agent[In, Out],
   input : In,
   thread_id? : String,
-  turn_allowance? : Int,
-  tool_call_allowance? : Int,
+  turn_allowance? : Int32,
+  tool_call_allowance? : Int32,
 ) -> @Stream.Stream[RunEvent, Error, R] {
   // Bounds are type-level proofs: naming each capability keeps them checked and costs nothing.
   let _lm : (R) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
@@ -694,12 +725,16 @@ pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
 /// Stream a tool-using agent's events; as `Agent::stream`, plus the toolkit handlers.
 ///
 /// - **Upstream**: `@yielded/agent/agent-runtime.stream`
-pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + @Ai.HasToolHandlers + HasThreadHistory] ToolAgent::stream(
+pub fn[
+  In,
+  Out,
+  R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + @Ai.HasToolHandlers + HasThreadHistory,
+] ToolAgent::stream(
   self : ToolAgent[In, Out],
   input : In,
   thread_id? : String,
-  turn_allowance? : Int,
-  tool_call_allowance? : Int,
+  turn_allowance? : Int32,
+  tool_call_allowance? : Int32,
 ) -> @Stream.Stream[RunEvent, Error, R] {
   // Bounds are type-level proofs: naming each capability keeps them checked and costs nothing.
   let _lm : (R) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap

@@ -5,12 +5,12 @@
 struct Locale(String)
 
 ///|
-impl @Effect.ReferenceTag for Locale with reference_id() {
+impl @Effect.ReferenceTag for Locale with fn reference_id() {
   "inference/Locale"
 }
 
 ///|
-impl @Effect.ReferenceTag for Locale with default_value() {
+impl @Effect.ReferenceTag for Locale with fn default_value() {
   Locale("en")
 }
 

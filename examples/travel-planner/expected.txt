@@ -1,0 +1,8 @@
+planner: title=Westward light, eastbound overnight
+route=San Francisco → London
+dates=14–19 September 2026
+flight=EA 218 · nonstop · SFO 18:40 → LHR 13:05+1
+lodging=Bloomsbury House · refundable studio · 4 nights
+activities=British Museum timed entry, Thames evening walk
+total_cents=284000 currency=USD quote=quote-sfo-lhr-001 next=review
+turns=2 tools=search_flights, search_lodging, search_activities assumptions=2 unresolved=1

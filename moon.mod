@@ -14,7 +14,15 @@ readme = "README.md"
 
 license = "Apache-2.0"
 
-keywords = [ "agent", "effect", "yielded", "typescript", "js", "ffi", "moonbit" ]
+keywords = [
+  "agent",
+  "effect",
+  "yielded",
+  "typescript",
+  "js",
+  "ffi",
+  "moonbit",
+]
 
 preferred_target = "js"
 

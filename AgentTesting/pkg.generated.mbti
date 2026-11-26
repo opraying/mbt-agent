@@ -341,6 +341,13 @@ pub impl @Ai.HasLanguageModel for ScriptedModelEnv
 pub impl @Ai.HasModelName for ScriptedModelEnv
 pub impl @Ai.HasProviderName for ScriptedModelEnv
 
+pub struct ScriptedToolCall {
+  id : String
+  name : String
+  params : @json.Json
+}
+pub fn ScriptedToolCall::new(String, String, @json.Json) -> Self
+
 pub struct ScriptedToolEnv {
   env : ScriptedAgentEnv
   tools : @Effect.Provided[@Ai.ToolHandlers]
@@ -358,6 +365,7 @@ pub(all) enum ScriptedTurn {
   Text(String)
   Output(@json.Json)
   ToolCall(id~ : String, name~ : String, params~ : @json.Json)
+  ToolBatch(Array[ScriptedToolCall])
   Fail(String)
 }
 

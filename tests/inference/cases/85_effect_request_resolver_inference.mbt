@@ -1,7 +1,12 @@
 // expect: ok
 
 ///|
-fn[R : HasDb] make_user_resolver() -> @Effect.BatchResolver[Int32, String, E1, R] {
+fn[R : HasDb] make_user_resolver() -> @Effect.BatchResolver[
+  Int32,
+  String,
+  E1,
+  R,
+] {
   @Effect.BatchResolver::make(fn(entries) {
     db().map(fn(d) {
       for entry in entries {
@@ -28,8 +33,7 @@ fn[R : HasDb] run_batched_user_request(
       .with_cache(capacity=64, strategy=@Effect.CacheStrategy::Lru)
       .bind(g)
     let req : @Effect.BatchRequest[Int32, String, E1] = @Effect.BatchRequest::make(
-      "GetUser",
-      id,
+      "GetUser", id,
     )
     @Effect.request(req, resolver).bind(g)
   })

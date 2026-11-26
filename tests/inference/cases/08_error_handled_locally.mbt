@@ -5,7 +5,7 @@
 fn[R] case() -> @Effect.Effect[String, E1, R] {
   @Effect.gen(g => {
     let a = g.bind(f1(1))
-    let b = try g.bind_other(f2(1)) catch { A2 => "fallback" }
+    let b = g.bind_other(f2(1)) catch { A2 => "fallback" }
     b + a.to_string()
   })
 }

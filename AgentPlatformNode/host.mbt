@@ -22,8 +22,8 @@ extern "js" fn ffi_node_host_layer(
   #|     SR.layerWebCrypto,
   #|   ),
   #| ))
-  // provideMerge, not provide: workers run attempts in the application context, which must
-  // carry the crypto services too.
+// provideMerge, not provide: workers run attempts in the application context, which must
+// carry the crypto services too.
 
 ///|
 extern "js" fn ffi_node_host_options(
@@ -46,9 +46,15 @@ extern "js" fn ffi_node_host_options(
 /// and recovers unsettled work from it when built again.
 ///
 /// ```mbt nocheck
-/// let host = @AgentPlatformNode.node_host_layer([greeter.register(model=model)], filename="agents.sqlite")
+/// let host = @AgentPlatformNode.node_host_layer(
+///   [greeter.register(model~)],
+///   filename="agents.sqlite",
+/// )
+///
 /// let program = @Effect.gen(g => {
-///   let receipt = greeter.submit("Ada", thread_id="t-1", idempotency_key="k-1").bind(g)
+///   let receipt = greeter
+///     .submit("Ada", thread_id="t-1", idempotency_key="k-1")
+///     .bind(g)
 ///   greeter.await_settled(receipt).bind(g)
 /// })
 /// ```
@@ -60,7 +66,7 @@ pub fn[RIn] node_host_layer(
   filename~ : String,
   deployment_id~ : String = "local",
   producer_id~ : String = "node",
-  worker_concurrency? : Int,
+  worker_concurrency? : Int32,
 ) -> @Effect.Layer[NodeDurableHostProvided, Error, RIn] {
   let entries = @Agent.registration_entries(registrations)
   let options : NodeDurableAgentRuntimeOptions = ffi_node_host_options(

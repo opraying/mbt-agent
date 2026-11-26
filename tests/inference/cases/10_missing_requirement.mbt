@@ -2,7 +2,7 @@
 // R is checked: a requirement missing from the signature is a compile error naming the trait.
 
 ///|
-fn[R : HasDb] case(x : Int) -> @Effect.Effect[Int, E1, R] {
+fn[R : HasDb] case(x : Int32) -> @Effect.Effect[Int32, E1, R] {
   @Effect.gen(g => {
     g.bind(log("hi"))
     g.bind(f1(x)) + g.bind(db()).n

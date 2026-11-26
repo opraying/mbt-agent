@@ -8,29 +8,29 @@ struct LogScope {
 }
 
 ///|
-impl HasLog for LogScope with log_cap(self) {
+impl HasLog for LogScope with fn log_cap(self) {
   self.log
 }
 
 ///|
-impl @Effect.HasScope for LogScope with scope_cap(self) {
+impl @Effect.HasScope for LogScope with fn scope_cap(self) {
   self.scope
 }
 
 ///|
-fn[R : @Effect.HasScope + HasLog] resource() -> @Effect.Effect[Int, E1, R] {
+fn[R : @Effect.HasScope + HasLog] resource() -> @Effect.Effect[Int32, E1, R] {
   @Effect.acquire_release(f1(1), fn(_) { log("released") })
 }
 
 ///|
-fn[R2 : HasLog] case() -> @Effect.Effect[Int, E1, R2] {
+fn[R2 : HasLog] case() -> @Effect.Effect[Int32, E1, R2] {
   resource().scoped_some(fn(rest : R2, scope) -> LogScope {
-    { log: rest.log_cap(), scope }
+    { log: rest.log_cap(), scope, }
   })
 }
 
 ///|
-fn only_scope() -> Int raise {
+fn only_scope() -> Int32 raise {
   @Effect.acquire_release(f1(1), fn(_) { @Effect.succeed(()) })
   .scoped()
   .run_sync()

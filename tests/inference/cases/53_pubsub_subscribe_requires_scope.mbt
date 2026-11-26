@@ -2,7 +2,7 @@
 
 ///|
 fn missing_scope_for_pubsub(
-  hub : @State.PubSub[Int],
-) -> @Effect.Effect[@State.Subscription[Int], E1, @Effect.NoEnv] {
+  hub : @State.PubSub[Int32],
+) -> @Effect.Effect[@State.Subscription[Int32], E1, @Effect.NoEnv] {
   hub.subscribe()
 }

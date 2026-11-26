@@ -6,7 +6,11 @@
 /// environment without `@Ai.ToolHandlers`: the handlers travel with the agent.
 fn run_self_contained(
   tool : @Ai.Tool[String, String, @Effect.NoError],
-) -> @Effect.Effect[@Agent.RunResult[String], Error, @AgentTesting.ScriptedAgentEnv] {
+) -> @Effect.Effect[
+  @Agent.RunResult[String],
+  Error,
+  @AgentTesting.ScriptedAgentEnv,
+] {
   let echo = @Agent.AgentTool::new(tool, fn(s) { @Effect.succeed(s) })
   let agent : @Agent.Agent[String, String] = @Agent.Agent::new(
     "echo",

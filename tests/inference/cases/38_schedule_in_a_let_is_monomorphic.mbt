@@ -7,7 +7,7 @@ fn[R] g2() -> @Effect.Effect[String, E2, R] {
 }
 
 ///|
-fn[R] case() -> @Effect.Effect[Int, E1, R] {
+fn[R] case() -> @Effect.Effect[Int32, E1, R] {
   let policy = @Schedule.Schedule::recurs(3)
   let a = f1(1) |> @Schedule.retry(policy)
   let _b : @Effect.Effect[String, E2, R] = g2() |> @Schedule.retry(policy)

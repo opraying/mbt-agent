@@ -3,12 +3,12 @@
 
 ///|
 fn case_option_and_result_gen(
-  a : Int?,
-  b : Int?,
-  r : Result[Int, E1],
-) -> @Effect.Effect[Int, E1, @Effect.NoEnv] {
+  a : Int32?,
+  b : Int32?,
+  r : Result[Int32, E1],
+) -> @Effect.Effect[Int32, E1, @Effect.NoEnv] {
   let opt_sum = @Effect.option_gen(g => g[a] + (b |> @Effect.bind_opt(g)))
-  let res_sum : Result[Int, E1] = @Effect.result_gen(g => {
+  let res_sum : Result[Int32, E1] = @Effect.result_gen(g => {
     let x = r |> @Effect.bind_res(g)
     let y = g.bind_option(opt_sum, () => A1)
     x + y

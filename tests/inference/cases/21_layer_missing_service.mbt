@@ -7,12 +7,14 @@ struct DbOnly {
 }
 
 ///|
-impl HasDb for DbOnly with db_cap(self) {
+impl HasDb for DbOnly with fn db_cap(self) {
   self.db
 }
 
 ///|
-fn case() -> Int raise {
-  let layer = @Effect.Layer::succeed(({ n: 1 } : Db)).prove(fn(db) -> DbOnly { { db, } })
+fn case() -> Int32 raise {
+  let layer = @Effect.Layer::succeed(({ n: 1, } : Db)).prove(fn(db) -> DbOnly {
+    { db, }
+  })
   both(1).provide_layer(layer).run_sync()
 }

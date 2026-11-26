@@ -2,7 +2,11 @@
 // import: Agent
 
 ///|
-fn[R : @Ai.HasToolHandlers] needs_tool_handlers() -> @Effect.Effect[Unit, Error, R] {
+fn[R : @Ai.HasToolHandlers] needs_tool_handlers() -> @Effect.Effect[
+  Unit,
+  Error,
+  R,
+] {
   let _proof : (R) -> @Effect.Provided[@Ai.ToolHandlers] = @Ai.HasToolHandlers::tool_handlers_cap
   @Effect.succeed(())
 }

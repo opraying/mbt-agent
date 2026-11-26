@@ -4,6 +4,24 @@
 /// names and in-memory thread history an `@Agent.Agent::run` needs.
 
 ///|
+/// One tool call inside a scripted turn.
+pub struct ScriptedToolCall {
+  id : String
+  name : String
+  params : Json
+}
+
+///|
+/// Build one call for `ScriptedTurn::ToolBatch`.
+pub fn ScriptedToolCall::new(
+  id : String,
+  name : String,
+  params : Json,
+) -> ScriptedToolCall {
+  { id, name, params, }
+}
+
+///|
 /// One scripted model invocation.
 pub(all) enum ScriptedTurn {
   /// The model streams `text` verbatim, then stops.
@@ -12,6 +30,10 @@ pub(all) enum ScriptedTurn {
   Output(Json)
   /// The model calls tool `name` with `params`, then stops for the tool result.
   ToolCall(id~ : String, name~ : String, params~ : Json)
+  /// The model calls every tool in one turn, then stops for the results.
+  /// Upstream travel-planner phase 1 batches `search_flights`, `search_lodging`,
+  /// and `search_activities` this way.
+  ToolBatch(Array[ScriptedToolCall])
   /// The stream fails with `description` (surfaces as an `@Ai.AiError`).
   Fail(String)
 }
@@ -21,12 +43,18 @@ fn ScriptedTurn::to_json(self : ScriptedTurn) -> Json {
   match self {
     Text(text) => { "kind": "text", "text": text }
     Output(value) => { "kind": "text", "text": value.stringify() }
-    ToolCall(id~, name~, params~) => {
-      "kind": "tool-call",
-      "id": id,
-      "name": name,
-      "params": params,
-    }
+    ToolCall(id~, name~, params~) =>
+      { "kind": "tool-call", "id": id, "name": name, "params": params }
+    ToolBatch(calls) =>
+      {
+        "kind": "tool-calls",
+        "calls": calls
+        .iter()
+        .map(fn(call) -> Json {
+          { "id": call.id, "name": call.name, "params": call.params }
+        })
+        .collect(),
+      }
     Fail(description) => { "kind": "fail", "description": description }
   }
 }
@@ -46,12 +74,16 @@ pub struct ScriptedAgentEnv {
 }
 
 ///|
-pub impl @Ai.HasLanguageModel for ScriptedAgentEnv with fn language_model_cap(self) {
+pub impl @Ai.HasLanguageModel for ScriptedAgentEnv with fn language_model_cap(
+  self,
+) {
   self.language_model
 }
 
 ///|
-pub impl @Ai.HasProviderName for ScriptedAgentEnv with fn provider_name_cap(self) {
+pub impl @Ai.HasProviderName for ScriptedAgentEnv with fn provider_name_cap(
+  self,
+) {
   self.provider_name
 }
 
@@ -121,6 +153,13 @@ extern "js" fn ffi_scripted_layer(
   #|       ],
   #|       termination: { _tag: "Complete" },
   #|     };
+  #|     if (t.kind === "tool-calls") return {
+  #|       _tag: "Stream",
+  #|       parts: t.calls.map((c) => ({ type: "tool-call", id: c.id, name: c.name, params: c.params })).concat([
+  #|         { type: "finish", reason: "tool-calls", usage },
+  #|       ]),
+  #|       termination: { _tag: "Complete" },
+  #|     };
   #|     return { _tag: "Stream", parts: [], termination: { _tag: "Fail", description: t.description } };
   #|   });
   #|   const modelLayers = [
@@ -137,6 +176,7 @@ extern "js" fn ffi_scripted_layer(
 ///
 /// ```mbt nocheck
 /// let env = @AgentTesting.scripted_layer([Output(Json::string("Hello, Ada!"))])
+///
 /// let result = @Async.wait(greeter.run("Ada").provide_layer(env))
 /// ```
 ///
@@ -146,7 +186,9 @@ pub fn[E, RIn] scripted_layer(
   provider~ : String = "scripted",
   model~ : String = "scripted-model",
 ) -> @Effect.Layer[ScriptedAgentEnv, E, RIn] {
-  let turns_json = Json::array(turns.iter().map(ScriptedTurn::to_json).collect()).stringify()
+  let turns_json = Json::array(
+    turns.iter().map(ScriptedTurn::to_json).collect(),
+  ).stringify()
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_scripted_layer(turns_json, provider, model, true)
   })
@@ -164,12 +206,16 @@ pub struct ScriptedModelEnv {
 }
 
 ///|
-pub impl @Ai.HasLanguageModel for ScriptedModelEnv with fn language_model_cap(self) {
+pub impl @Ai.HasLanguageModel for ScriptedModelEnv with fn language_model_cap(
+  self,
+) {
   self.language_model
 }
 
 ///|
-pub impl @Ai.HasProviderName for ScriptedModelEnv with fn provider_name_cap(self) {
+pub impl @Ai.HasProviderName for ScriptedModelEnv with fn provider_name_cap(
+  self,
+) {
   self.provider_name
 }
 
@@ -189,7 +235,9 @@ pub impl HasScriptedModel for ScriptedModelEnv with fn scripted_model_cap(self) 
 /// so each attempt replays `turns` from the first.
 ///
 /// ```mbt nocheck
-/// let reg = greeter.register(model=@AgentTesting.scripted_model_layer([Output(Json::string("Hi"))]))
+/// let reg = greeter.register(
+///   model=@AgentTesting.scripted_model_layer([Output(Json::string("Hi"))]),
+/// )
 /// ```
 ///
 /// - **Upstream**: `@yielded/agent-testing/scripted-model.ScriptedModel.layer`
@@ -198,7 +246,9 @@ pub fn[E, RIn] scripted_model_layer(
   provider~ : String = "scripted",
   model~ : String = "scripted-model",
 ) -> @Effect.Layer[ScriptedModelEnv, E, RIn] {
-  let turns_json = Json::array(turns.iter().map(ScriptedTurn::to_json).collect()).stringify()
+  let turns_json = Json::array(
+    turns.iter().map(ScriptedTurn::to_json).collect(),
+  ).stringify()
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_scripted_layer(turns_json, provider, model, false)
   })
@@ -216,7 +266,9 @@ extern "js" fn ffi_scripted_assert_exhausted(model : ScriptedModel) -> @ffi.Js =
 /// Number of scripted turns not consumed yet.
 ///
 /// - **Upstream**: `@yielded/agent-testing/scripted-model.ScriptedModel.remaining`
-pub fn[E, R] ScriptedModel::remaining(self : ScriptedModel) -> @Effect.Effect[Int, E, R] {
+pub fn[E, R] ScriptedModel::remaining(
+  self : ScriptedModel,
+) -> @Effect.Effect[Int32, E, R] {
   let raw : @Effect.Effect[Double, E, R] = @Effect.unsafe_from_js(
     ffi_scripted_remaining(self),
   )
@@ -235,6 +287,7 @@ pub fn[R] ScriptedModel::assert_exhausted(
     @Ai.AiError::from_raw,
   )
 }
+
 ///|
 /// `ScriptedAgentEnv` plus toolkit handlers: the environment a `@Agent.ToolAgent::run` needs.
 /// Phantom.
@@ -245,7 +298,9 @@ pub struct ScriptedToolEnv {
 }
 
 ///|
-pub impl @Ai.HasLanguageModel for ScriptedToolEnv with fn language_model_cap(self) {
+pub impl @Ai.HasLanguageModel for ScriptedToolEnv with fn language_model_cap(
+  self,
+) {
   self.env.language_model
 }
 
@@ -294,21 +349,30 @@ pub impl @Ai.HasToolHandlers for ScriptedToolEnv with fn tool_handlers_cap(self)
 ///
 /// ```mbt nocheck
 /// let env = @AgentTesting.scripted_tool_layer(
-///   [ToolCall(id="c1", name="add", params={ "a": 2, "b": 3 }), Output(Json::number(5.0))],
-///   handlers=toolkit.to_layer([add_tool.handler(fn(i) { @Effect.succeed(i.a + i.b) })]),
+///   [
+///     ToolCall(id="c1", name="add", params={ "a": 2, "b": 3 }),
+///     Output(Json::number(5.0)),
+///   ],
+///   handlers=toolkit.to_layer([
+///     add_tool.handler(fn(i) { @Effect.succeed(i.a + i.b) }),
+///   ]),
 /// )
 /// ```
 ///
 /// - **Extension**: `Layer::provide_merge` of the handlers over `scripted_layer`.
 pub fn[E, RIn] scripted_tool_layer(
   turns : ArrayView[ScriptedTurn],
-  handlers~ : @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, ScriptedAgentEnv],
+  handlers~ : @Effect.Layer[
+    @Effect.Provided[@Ai.ToolHandlers],
+    E,
+    ScriptedAgentEnv,
+  ],
   provider~ : String = "scripted",
   model~ : String = "scripted-model",
 ) -> @Effect.Layer[ScriptedToolEnv, E, RIn] {
   @Effect.Layer::provide_merge(
     handlers,
     scripted_layer(turns, provider~, model~),
-    fn(tools, env) { { env, tools } },
+    fn(tools, env) { { env, tools, } },
   )
 }

@@ -2,7 +2,7 @@
 // LIMIT: a raising call needs its error type when it is checked; with no expected type the block gets E = Error, R = Unit.
 
 ///|
-fn[R : HasLog] case(x : Int) -> @Effect.Effect[Int, E1, R] {
+fn[R : HasLog] case(x : Int32) -> @Effect.Effect[Int32, E1, R] {
   let c = @Effect.gen(g => {
     g.bind(log("hi"))
     g.bind(f1(x)) * 2

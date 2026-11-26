@@ -2,11 +2,11 @@
 // An effect with open requirements cannot be run.
 
 ///|
-fn[R : HasDb] needs() -> @Effect.Effect[Int, E1, R] {
+fn[R : HasDb] needs() -> @Effect.Effect[Int32, E1, R] {
   db().map(d => d.n)
 }
 
 ///|
-fn case() -> Int raise {
+fn case() -> Int32 raise {
   needs().run_sync()
 }

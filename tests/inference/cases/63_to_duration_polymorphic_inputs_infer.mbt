@@ -1,7 +1,7 @@
 // expect: ok
 
 ///|
-fn[R] sleep_and_timeout_polymorphic_durations() -> @Effect.Effect[Int?, E1, R] {
+fn[R] sleep_and_timeout_polymorphic_durations() -> @Effect.Effect[Int32?, E1, R] {
   @Effect.gen(g => {
     g.bind(@Effect.sleep(50))
     g.bind(@Effect.sleep(@Effect.seconds(2)))

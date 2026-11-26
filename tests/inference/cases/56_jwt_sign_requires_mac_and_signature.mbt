@@ -6,7 +6,7 @@ struct MacOnly {
 }
 
 ///|
-impl @Crypto.HasMac for MacOnly with mac_cap(self) {
+impl @Crypto.HasMac for MacOnly with fn mac_cap(self) {
   self.mac
 }
 

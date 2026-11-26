@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/examples/travel-planner"
+
+// Values
+
+// Errors
+
+// Types and methods
+type ActivityQuery
+
+type ActivitySearchResult
+
+type FlightOption
+
+type FlightQuery
+
+type Itinerary
+
+type LodgingOption
+
+type LodgingQuery
+
+type TravelPlan
+
+type TripRequest
+
+// Type aliases
+
+// Traits
