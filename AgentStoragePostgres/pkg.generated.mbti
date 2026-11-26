@@ -1,0 +1,117 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentStoragePostgres"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/agent/Agent",
+  "opraying/effect/Crypto",
+  "opraying/effect/Effect",
+  "opraying/effect/Sql",
+}
+
+// Values
+pub fn[RIn : @Sql.HasSqlClient] postgres_storage_activity_store_layer(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[@Agent.ActivityProcessorStore], Error, RIn]
+
+pub fn[R : @Crypto.HasDigest + @Sql.HasSqlClient] postgres_storage_export_thread(ThreadExportRequest, schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Effect[ThreadExport, Error, R]
+
+pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] postgres_storage_layer() -> @Effect.Layer[PostgresStorageProvided, Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] postgres_storage_layer_with(PostgresStorageOptions) -> @Effect.Layer[PostgresStorageProvided, Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient] postgres_storage_message_delivery_store_layer(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
+
+pub fn[RIn : @Sql.HasSqlClient] postgres_storage_schedule_store_layer(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[@Agent.ScheduleStore], Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] postgres_storage_submission_ledger_layer(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[PostgresStorageProvided2, Error, RIn]
+
+pub fn[RIn : @Sql.HasSqlClient] postgres_storage_subscription_store_layer(tenant_id~ : String, address~ : String, schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[@Agent.SubscriptionStore], Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient] postgres_storage_thread_store_layer(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[PostgresStorageProvided3, Error, RIn]
+
+// Errors
+pub(all) suberror PostgresStorageCompatibilityError {
+  PostgresStorageCompatibilityError(actual_version~ : Double, supported_version~ : Double, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn PostgresStorageCompatibilityError::from_raw(@Effect.RawError) -> Self
+pub impl Show for PostgresStorageCompatibilityError
+
+pub(all) suberror PostgresStorageCorruptionError {
+  PostgresStorageCorruptionError(row_key~ : String, table~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn PostgresStorageCorruptionError::from_raw(@Effect.RawError) -> Self
+pub impl Show for PostgresStorageCorruptionError
+
+pub(all) suberror PostgresStorageError {
+  PostgresStorageError(operation~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn PostgresStorageError::from_raw(@Effect.RawError) -> Self
+pub impl Show for PostgresStorageError
+
+pub(all) suberror PostgresStorageFailpointError {
+  PostgresStorageFailpointError(location~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn PostgresStorageFailpointError::from_raw(@Effect.RawError) -> Self
+pub impl Show for PostgresStorageFailpointError
+
+pub(all) suberror PostgresWriteContention {
+  PostgresWriteContention(operation~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn PostgresWriteContention::from_raw(@Effect.RawError) -> Self
+pub impl Show for PostgresWriteContention
+
+// Types and methods
+#external
+pub type PostgresStorageOptions
+pub fn PostgresStorageOptions::from_json(@json.Json) -> Self
+
+pub struct PostgresStorageProvided {
+  settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  submission_ledger : @Effect.Provided[@Agent.SubmissionLedger]
+  thread_import : @Effect.Provided[@Agent.ThreadImport]
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+  thread_store : @Effect.Provided[@Agent.ThreadStore]
+}
+pub impl @Agent.HasSettlementPublisher for PostgresStorageProvided
+pub impl @Agent.HasStorageOwner for PostgresStorageProvided
+pub impl @Agent.HasSubmissionLedger for PostgresStorageProvided
+pub impl @Agent.HasThreadImport for PostgresStorageProvided
+pub impl @Agent.HasThreadReader for PostgresStorageProvided
+pub impl @Agent.HasThreadStore for PostgresStorageProvided
+
+pub struct PostgresStorageProvided2 {
+  settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  submission_ledger : @Effect.Provided[@Agent.SubmissionLedger]
+}
+pub impl @Agent.HasSettlementPublisher for PostgresStorageProvided2
+pub impl @Agent.HasStorageOwner for PostgresStorageProvided2
+pub impl @Agent.HasSubmissionLedger for PostgresStorageProvided2
+
+pub struct PostgresStorageProvided3 {
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  thread_import : @Effect.Provided[@Agent.ThreadImport]
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+  thread_store : @Effect.Provided[@Agent.ThreadStore]
+}
+pub impl @Agent.HasStorageOwner for PostgresStorageProvided3
+pub impl @Agent.HasThreadImport for PostgresStorageProvided3
+pub impl @Agent.HasThreadReader for PostgresStorageProvided3
+pub impl @Agent.HasThreadStore for PostgresStorageProvided3
+
+#external
+pub type ThreadExport
+pub fn ThreadExport::cursor(Self) -> String?
+pub fn ThreadExport::dependencies(Self) -> Array[String]
+pub fn ThreadExport::format(Self) -> String
+pub fn ThreadExport::from_sequence(Self) -> Double
+pub fn ThreadExport::tail_sequence(Self) -> Double
+pub fn ThreadExport::thread_id(Self) -> String
+pub fn ThreadExport::transfer_format(Self) -> String
+
+#external
+pub type ThreadExportRequest
+
+// Type aliases
+
+// Traits

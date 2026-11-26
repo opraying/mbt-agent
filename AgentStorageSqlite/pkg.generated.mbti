@@ -1,0 +1,153 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentStorageSqlite"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/agent/Agent",
+  "opraying/effect/Crypto",
+  "opraying/effect/Effect",
+  "opraying/effect/Sql",
+}
+
+// Values
+pub fn[RIn : @Sql.HasSqlClient] sqlite_activity_store_activity_processor_store_layer() -> @Effect.Layer[@Effect.Provided[@Agent.ActivityProcessorStore], Error, RIn]
+
+pub fn[RIn : @Agent.HasActivityMutationFailpoint + @Sql.HasSqlClient] sqlite_activity_store_activity_processor_store_layer_with_failpoints() -> @Effect.Layer[@Effect.Provided[@Agent.ActivityProcessorStore], Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_message_delivery_store_message_delivery_store_layer(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
+
+pub fn[RIn : @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_schedule_store_schedule_store_layer() -> @Effect.Layer[@Effect.Provided[@Agent.ScheduleStore], Error, RIn]
+
+pub fn[E, R : HasSqliteStorageConfig] sqlite_storage_config() -> @Effect.Effect[SqliteStorageConfig, E, R]
+
+pub fn[E, R : HasSqliteStorageFailpoint] sqlite_storage_failpoint() -> @Effect.Effect[SqliteStorageFailpoint, E, R]
+
+pub fn[RIn] sqlite_submission_ledger_ledger_layer(SqliteStorageOptions) -> @Effect.Layer[SqliteSubmissionLedgerProvided, Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_submission_ledger_submission_ledger_layer() -> @Effect.Layer[SqliteSubmissionLedgerProvided, Error, RIn]
+
+pub fn[RIn : @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_subscription_store_subscription_store_layer(tenant_id~ : String, address~ : String) -> @Effect.Layer[@Effect.Provided[@Agent.SubscriptionStore], Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_thread_store_exclusive_host_client_layer() -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_thread_store_exclusive_run_storage_layer() -> @Effect.Layer[SqliteThreadStoreProvided2, Error, RIn]
+
+pub fn[E, RIn] sqlite_thread_store_export_source_layer(SqliteThreadStoreOptions) -> @Effect.Layer[@Effect.Provided[@Agent.ThreadExportSource], E, RIn]
+
+pub fn[R] sqlite_thread_store_export_thread(SqliteThreadStoreOptions, ThreadExportRequest) -> @Effect.Effect[ThreadExport, Error, R]
+
+pub fn[RIn] sqlite_thread_store_layer(SqliteStorageOptions) -> @Effect.Layer[SqliteThreadStoreProvided, Error, RIn]
+
+pub fn[RIn] sqlite_thread_store_storage_config_layer(SqliteStorageOptions) -> @Effect.Layer[@Effect.Provided[SqliteStorageConfig], SqliteStorageError, RIn]
+
+pub fn[E, RIn] sqlite_thread_store_storage_failpoint_layer(SqliteStorageOptions) -> @Effect.Layer[@Effect.Provided[SqliteStorageFailpoint], E, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_thread_store_thread_store_layer() -> @Effect.Layer[SqliteThreadStoreProvided, Error, RIn]
+
+// Errors
+pub(all) suberror SqliteStorageCompatibilityError {
+  SqliteStorageCompatibilityError(actual_version~ : Double, supported_version~ : Double, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn SqliteStorageCompatibilityError::from_raw(@Effect.RawError) -> Self
+pub impl Show for SqliteStorageCompatibilityError
+
+pub(all) suberror SqliteStorageCorruptionError {
+  SqliteStorageCorruptionError(row_key~ : String, table~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn SqliteStorageCorruptionError::from_raw(@Effect.RawError) -> Self
+pub impl Show for SqliteStorageCorruptionError
+
+pub(all) suberror SqliteStorageError {
+  SqliteStorageError(operation~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn SqliteStorageError::from_raw(@Effect.RawError) -> Self
+pub impl Show for SqliteStorageError
+
+pub(all) suberror SqliteStorageFailpointError {
+  SqliteStorageFailpointError(location~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn SqliteStorageFailpointError::from_raw(@Effect.RawError) -> Self
+pub impl Show for SqliteStorageFailpointError
+
+// Types and methods
+#external
+pub type SqliteStorageConfig
+pub fn SqliteStorageConfig::service_id() -> String
+pub impl @Effect.ServiceTag for SqliteStorageConfig
+
+#external
+pub type SqliteStorageFailpoint
+pub fn[R] SqliteStorageFailpoint::hit(Self, String) -> @Effect.Effect[Unit, SqliteStorageFailpointError, R]
+pub fn SqliteStorageFailpoint::service_id() -> String
+pub impl @Effect.ServiceTag for SqliteStorageFailpoint
+
+#external
+pub type SqliteStorageOptions
+pub fn SqliteStorageOptions::from_json(@json.Json) -> Self
+
+pub struct SqliteSubmissionLedgerProvided {
+  settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  submission_ledger : @Effect.Provided[@Agent.SubmissionLedger]
+}
+pub impl @Agent.HasSettlementPublisher for SqliteSubmissionLedgerProvided
+pub impl @Agent.HasStorageOwner for SqliteSubmissionLedgerProvided
+pub impl @Agent.HasSubmissionLedger for SqliteSubmissionLedgerProvided
+
+#external
+pub type SqliteThreadStoreOptions
+pub fn SqliteThreadStoreOptions::from_json(@json.Json) -> Self
+
+pub struct SqliteThreadStoreProvided {
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  thread_import : @Effect.Provided[@Agent.ThreadImport]
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+  thread_store : @Effect.Provided[@Agent.ThreadStore]
+}
+pub impl @Agent.HasStorageOwner for SqliteThreadStoreProvided
+pub impl @Agent.HasThreadImport for SqliteThreadStoreProvided
+pub impl @Agent.HasThreadReader for SqliteThreadStoreProvided
+pub impl @Agent.HasThreadStore for SqliteThreadStoreProvided
+
+pub struct SqliteThreadStoreProvided2 {
+  run_storage : @Effect.Provided[@Agent.RunStorage]
+  settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  submission_ledger : @Effect.Provided[@Agent.SubmissionLedger]
+  thread_import : @Effect.Provided[@Agent.ThreadImport]
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+  thread_store : @Effect.Provided[@Agent.ThreadStore]
+}
+pub impl @Agent.HasRunStorage for SqliteThreadStoreProvided2
+pub impl @Agent.HasSettlementPublisher for SqliteThreadStoreProvided2
+pub impl @Agent.HasStorageOwner for SqliteThreadStoreProvided2
+pub impl @Agent.HasSubmissionLedger for SqliteThreadStoreProvided2
+pub impl @Agent.HasThreadImport for SqliteThreadStoreProvided2
+pub impl @Agent.HasThreadReader for SqliteThreadStoreProvided2
+pub impl @Agent.HasThreadStore for SqliteThreadStoreProvided2
+
+#external
+pub type ThreadExport
+pub fn ThreadExport::cursor(Self) -> String?
+pub fn ThreadExport::dependencies(Self) -> Array[String]
+pub fn ThreadExport::format(Self) -> String
+pub fn ThreadExport::from_sequence(Self) -> Double
+pub fn ThreadExport::tail_sequence(Self) -> Double
+pub fn ThreadExport::thread_id(Self) -> String
+pub fn ThreadExport::transfer_format(Self) -> String
+
+#external
+pub type ThreadExportRequest
+
+// Type aliases
+
+// Traits
+pub(open) trait HasSqliteStorageConfig {
+  fn sqlite_storage_config_cap(Self) -> @Effect.Provided[SqliteStorageConfig]
+}
+pub impl HasSqliteStorageConfig for @Effect.Provided[SqliteStorageConfig]
+
+pub(open) trait HasSqliteStorageFailpoint {
+  fn sqlite_storage_failpoint_cap(Self) -> @Effect.Provided[SqliteStorageFailpoint]
+}
+pub impl HasSqliteStorageFailpoint for @Effect.Provided[SqliteStorageFailpoint]

@@ -1,0 +1,145 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentPlatformNode"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/agent/Agent",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, R : HasNodeDurableAgentRuntimeConfig] node_durable_agent_runtime_config() -> @Effect.Effect[NodeDurableAgentRuntimeConfig, E, R]
+
+pub fn[E, R : HasNodeDurableHost] node_durable_host() -> @Effect.Effect[NodeDurableHost, E, R]
+
+pub fn[RIn] node_durable_host_layer(Entries, NodeDurableAgentRuntimeOptions) -> @Effect.Layer[NodeDurableHostProvided, Error, RIn]
+
+pub fn[RIn] node_host_layer(ArrayView[@Agent.Registration], filename~ : String, deployment_id? : String, producer_id? : String, worker_concurrency? : Int32) -> @Effect.Layer[NodeDurableHostProvided, Error, RIn]
+
+pub fn[E, RIn] node_scheduling_node_schedule_wake_layer() -> @Effect.Layer[@Effect.Provided[@Agent.ScheduleWake], E, RIn]
+
+pub fn[E, RIn : HasNodeDurableHost] node_subscriptions_node_prepared_input_admission_layer() -> @Effect.Layer[@Effect.Provided[@Agent.PreparedInputAdmission], E, RIn]
+
+pub fn[E, R : HasNodeWakeSchedulerConfig] node_wake_scheduler_config() -> @Effect.Effect[NodeWakeSchedulerConfig, E, R]
+
+pub fn[RIn : HasNodeWakeSchedulerConfig + @Agent.HasThreadStore] node_wake_scheduler_layer() -> @Effect.Layer[@Effect.Provided[@Agent.WakeScheduler], @Agent.ThreadStoreError, RIn]
+
+// Errors
+pub(all) suberror AdmissionClosed {
+  AdmissionClosed(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn AdmissionClosed::from_raw(@Effect.RawError) -> Self
+pub impl Show for AdmissionClosed
+
+pub(all) suberror NodePlatformConfigError {
+  NodePlatformConfigError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn NodePlatformConfigError::from_raw(@Effect.RawError) -> Self
+pub impl Show for NodePlatformConfigError
+
+// Types and methods
+#external
+pub type AbortCommand
+
+#external
+pub type AbortIntent
+pub fn AbortIntent::author(Self) -> String
+pub fn AbortIntent::canonical_record_id(Self) -> String?
+pub fn AbortIntent::reason(Self) -> String
+pub fn AbortIntent::requested_at(Self) -> @Data.Utc
+pub fn AbortIntent::submission_id(Self) -> String
+
+#external
+pub type CanonicalRecordEnvelope
+pub fn CanonicalRecordEnvelope::batch_id(Self) -> String
+pub fn CanonicalRecordEnvelope::offset(Self) -> String
+pub fn CanonicalRecordEnvelope::sequence(Self) -> Double
+pub fn CanonicalRecordEnvelope::thread_id(Self) -> String
+
+#external
+pub type DurableSubmitAgent
+
+#external
+pub type DurableSubmitOptions
+
+#external
+pub type Entries
+
+#external
+pub type NodeDurableAgentRuntimeConfig
+pub fn NodeDurableAgentRuntimeConfig::service_id() -> String
+pub impl @Effect.ServiceTag for NodeDurableAgentRuntimeConfig
+
+#external
+pub type NodeDurableAgentRuntimeOptions
+pub fn NodeDurableAgentRuntimeOptions::from_json(@json.Json) -> Self
+
+#external
+pub type NodeDurableHost
+pub fn[R] NodeDurableHost::abort(Self, AbortCommand) -> @Effect.Effect[AbortIntent, Error, R]
+pub fn[R] NodeDurableHost::await_settlement(Self, Receipt) -> @Effect.Effect[Settlement, Error, R]
+pub fn[R] NodeDurableHost::observe(Self, Receipt, after? : String) -> @Stream.Stream[CanonicalRecordEnvelope, Error, R]
+pub fn[A, E, R] NodeDurableHost::run_workers(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[Unit, E, R]
+pub fn NodeDurableHost::service_id() -> String
+pub fn[R] NodeDurableHost::submission_status(Self, Receipt) -> @Effect.Effect[NodeDurableHostSubmissionStatusResult, Error, R]
+pub fn[R] NodeDurableHost::submit(Self, DurableSubmitAgent, NodeDurableHostInput, DurableSubmitOptions) -> @Effect.Effect[Receipt, Error, R]
+pub impl @Effect.ServiceTag for NodeDurableHost
+
+#external
+pub type NodeDurableHostInput
+
+pub struct NodeDurableHostProvided {
+  durable_agent_runtime : @Effect.Provided[@Agent.DurableAgentRuntime]
+  message_delivery_store : @Effect.Provided[@Agent.MessageDeliveryStore]
+  node_durable_agent_runtime_config : @Effect.Provided[NodeDurableAgentRuntimeConfig]
+  node_durable_host : @Effect.Provided[NodeDurableHost]
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+}
+pub impl @Agent.HasDurableAgentRuntime for NodeDurableHostProvided
+pub impl @Agent.HasMessageDeliveryStore for NodeDurableHostProvided
+pub impl @Agent.HasThreadReader for NodeDurableHostProvided
+pub impl HasNodeDurableAgentRuntimeConfig for NodeDurableHostProvided
+pub impl HasNodeDurableHost for NodeDurableHostProvided
+
+#external
+pub type NodeDurableHostSubmissionStatusResult
+
+#external
+pub type NodeWakeSchedulerConfig
+pub fn NodeWakeSchedulerConfig::service_id() -> String
+pub impl @Effect.ServiceTag for NodeWakeSchedulerConfig
+
+#external
+pub type Receipt
+pub fn Receipt::queue_sequence(Self) -> Double
+pub fn Receipt::receipt_id(Self) -> String
+pub fn Receipt::submission_id(Self) -> String
+pub fn Receipt::thread_id(Self) -> String
+
+#external
+pub type Settlement
+pub fn Settlement::outcome(Self) -> String
+pub fn Settlement::receipt_id(Self) -> String
+pub fn Settlement::settled_at(Self) -> @Data.Utc
+pub fn Settlement::settlement_id(Self) -> String
+pub fn Settlement::submission_id(Self) -> String
+
+// Type aliases
+
+// Traits
+pub(open) trait HasNodeDurableAgentRuntimeConfig {
+  fn node_durable_agent_runtime_config_cap(Self) -> @Effect.Provided[NodeDurableAgentRuntimeConfig]
+}
+pub impl HasNodeDurableAgentRuntimeConfig for @Effect.Provided[NodeDurableAgentRuntimeConfig]
+
+pub(open) trait HasNodeDurableHost {
+  fn node_durable_host_cap(Self) -> @Effect.Provided[NodeDurableHost]
+}
+pub impl HasNodeDurableHost for @Effect.Provided[NodeDurableHost]
+
+pub(open) trait HasNodeWakeSchedulerConfig {
+  fn node_wake_scheduler_config_cap(Self) -> @Effect.Provided[NodeWakeSchedulerConfig]
+}
+pub impl HasNodeWakeSchedulerConfig for @Effect.Provided[NodeWakeSchedulerConfig]

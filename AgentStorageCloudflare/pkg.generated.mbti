@@ -1,0 +1,369 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentStorageCloudflare"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/agent/Agent",
+  "opraying/effect/Crypto",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+}
+
+// Values
+pub fn[E, R] current_native_source() -> @Effect.Effect[CurrentNativeSource, E, R]
+
+pub fn[RIn] do_memory_store_layer(DurableObjectStorage, limits? : DoMemoryStorageLimits) -> @Effect.Layer[DoMemoryStoreProvided, Error, RIn]
+
+pub fn[RIn : @Agent.HasMemoryMutationFailpoint] do_memory_store_layer_with_failpoints(DurableObjectStorage, limits? : DoMemoryStorageLimits) -> @Effect.Layer[DoMemoryStoreProvided, Error, RIn]
+
+pub fn[RIn : HasDoStorageConfig + HasDoStorageFailpoint + @Sql.HasSqlClient] do_message_delivery_store_layer(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
+
+pub fn[E, R : HasDoScheduleAlarmControl] do_schedule_alarm_control() -> @Effect.Effect[DoScheduleAlarmControl, E, R]
+
+pub fn[RIn : HasDoScheduleTransaction + @Sql.HasSqlClient] do_schedule_store_schedule_store_layer() -> @Effect.Layer[DoScheduleStoreProvided, @Agent.ScheduleStorageError, RIn]
+
+pub fn[E, R : HasDoScheduleTransaction] do_schedule_transaction() -> @Effect.Effect[DoScheduleTransaction, E, R]
+
+pub fn[E, R : HasDoStorageConfig] do_storage_config() -> @Effect.Effect[DoStorageConfig, E, R]
+
+pub fn[E, R : HasDoStorageFailpoint] do_storage_failpoint() -> @Effect.Effect[DoStorageFailpoint, E, R]
+
+pub fn do_storage_failpoint_is_default_do_storage_failpoint(DoStorageFailpointHandler) -> Bool
+
+pub fn do_storage_failpoint_testing_eviction_failpoint_handler(is_armed~ : (String) -> @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv], evict~ : (String) -> Unit) -> DoStorageFailpointHandler
+
+pub fn[RIn] do_submission_ledger_ledger_layer(DoStorageOptions) -> @Effect.Layer[DoSubmissionLedgerProvided, Error, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + HasDoStorageConfig + HasDoStorageFailpoint + @Crypto.HasSecureRandom + @Sql.HasSqlClient] do_submission_ledger_submission_ledger_layer() -> @Effect.Layer[DoSubmissionLedgerProvided, Error, RIn]
+
+pub fn[E, R : HasDoSubscriptionAlarmControl] do_subscription_alarm_control() -> @Effect.Effect[DoSubscriptionAlarmControl, E, R]
+
+pub fn[RIn : HasDoSubscriptionTransaction + @Sql.HasSqlClient] do_subscription_store_layer(tenant_id~ : String, address~ : String) -> @Effect.Layer[DoSubscriptionStoreProvided, @Agent.SubscriptionError, RIn]
+
+pub fn[E, R : HasDoSubscriptionTransaction] do_subscription_transaction() -> @Effect.Effect[DoSubscriptionTransaction, E, R]
+
+pub fn[R : @Effect.HasScope] do_thread_store_export_thread(DoThreadStoreOptionsHandle, ThreadExportRequest) -> @Effect.Effect[ThreadExport, Error, R]
+
+pub fn[E, R] do_thread_store_invalidate(DurableObjectStorage) -> @Effect.Effect[Unit, E, R]
+
+pub fn[RIn : @Crypto.HasDigest + HasDoStorageConfig + HasDoStorageFailpoint + @Sql.HasSqlClient] do_thread_store_journal_layer() -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+
+pub fn[RIn] do_thread_store_layer(DoStorageOptions) -> @Effect.Layer[DoThreadStoreProvided, Error, RIn]
+
+pub fn[RIn : @Sql.HasSqlClient] do_thread_store_sql_owner_layer() -> @Effect.Layer[@Effect.Provided[@Agent.StorageOwner], DoStorageError, RIn]
+
+pub fn[RIn] do_thread_store_storage_config_layer(DoStorageOptions) -> @Effect.Layer[@Effect.Provided[DoStorageConfig], DoStorageError, RIn]
+
+pub fn[E, RIn] do_thread_store_storage_failpoint_layer(DoStorageOptions) -> @Effect.Layer[@Effect.Provided[DoStorageFailpoint], E, RIn]
+
+pub fn[RIn : @Crypto.HasDigest + HasDoStorageConfig + HasDoStorageFailpoint + @Sql.HasSqlClient] do_thread_store_thread_store_layer() -> @Effect.Layer[DoThreadStoreProvided, Error, RIn]
+
+pub fn[E, R : HasMemoryOwnerAuthorizer] memory_owner_authorizer() -> @Effect.Effect[MemoryOwnerAuthorizer, E, R]
+
+pub fn[E, R : HasMemoryOwnerIdentity] memory_owner_identity() -> @Effect.Effect[MemoryOwnerIdentity, E, R]
+
+pub fn[A, I, V, R] memory_protocol_decode_memory_wire(@Schema.Schema[A, I], V, Double) -> @Effect.Effect[A, MemoryRpcError, R]
+
+pub fn[A, I, R] memory_protocol_encode_memory_wire(@Schema.Schema[A, I], A, Double) -> @Effect.Effect[String, MemoryRpcError, R]
+
+pub fn[V, E, R : HasMemoryOwnerAuthorizer + HasMemoryOwnerIdentity + @Agent.HasMemoryReader + @Agent.HasMemoryWriter] memory_protocol_handle_memory_owner_request(V, limits? : MemoryRpcLimits) -> @Effect.Effect[String, E, R]
+
+pub fn memory_protocol_memory_wire_bytes(String) -> Double
+
+pub fn port_protocol_bound_port_diagnostic(String) -> String
+
+pub fn[V, R] port_protocol_decode_port_request(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[PortProtocolDecodePortRequestResult, @Schema.SchemaError, R]
+
+pub fn[V, R] port_protocol_decode_port_response(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[PortProtocolDecodePortResponseResult, @Schema.SchemaError, R]
+
+pub fn[R] port_protocol_encode_port_request(PortProtocolInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[PortProtocolEncodePortRequestResult, @Schema.SchemaError, R]
+
+pub fn[R] port_protocol_encode_port_response(PortProtocolInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[PortProtocolEncodePortResponseResult, @Schema.SchemaError, R]
+
+pub fn[E, R : @Agent.HasDurableRuntimeFailpoint + @Agent.HasMessageDeliveryStore + @Agent.HasSettlementPublisher + @Agent.HasSubmissionLedger + @Agent.HasThreadStore + @Agent.HasWakeScheduler] port_routing_execute_port_request(PortRoutingRequest) -> @Effect.Effect[PortRoutingExecutePortRequestResult, E, R]
+
+pub fn[V, E, R : @Agent.HasDurableRuntimeFailpoint + @Agent.HasMessageDeliveryStore + @Agent.HasSettlementPublisher + @Agent.HasSubmissionLedger + @Agent.HasThreadStore + @Agent.HasWakeScheduler] port_routing_handle_encoded_port_request(V) -> @Effect.Effect[@Schema.Unknown, E, R]
+
+pub fn port_routing_make_local_submission_lookup(RoutedPortOptions) -> PortRoutingMakeLocalSubmissionLookupOut
+
+pub fn[V, R] port_routing_port_transport_failure(String, V) -> @Effect.Effect[Unit, PortTransportError, R]
+
+pub fn[E, RIn : @Agent.HasMessageDeliveryStore + HasThreadPortTransport] port_routing_routed_message_delivery_store_layer(RoutedPortOptions) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], E, RIn]
+
+pub fn[E, RIn : @Agent.HasSettlementPublisher + HasThreadPortTransport] port_routing_routed_settlement_publisher_layer(RoutedPortOptions) -> @Effect.Layer[@Effect.Provided[@Agent.SettlementPublisher], E, RIn]
+
+pub fn[E, RIn : @Agent.HasSubmissionLedger + HasThreadPortTransport] port_routing_routed_submission_ledger_layer(RoutedPortOptions) -> @Effect.Layer[@Effect.Provided[@Agent.SubmissionLedger], E, RIn]
+
+pub fn[E, RIn : HasThreadPortTransport + @Agent.HasThreadStore] port_routing_routed_thread_store_layer(RoutedPortOptions) -> @Effect.Layer[PortRoutingProvided, E, RIn]
+
+pub fn[E, RIn : HasThreadPortTransport] port_routing_routed_worker_admission_layer(RoutedPortOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasThreadPortTransport] thread_port_transport() -> @Effect.Effect[ThreadPortTransport, E, R]
+
+// Errors
+pub(all) suberror DoStorageCompatibilityError {
+  DoStorageCompatibilityError(actual_version~ : Double, supported_version~ : Double, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DoStorageCompatibilityError::from_raw(@Effect.RawError) -> Self
+pub impl Show for DoStorageCompatibilityError
+
+pub(all) suberror DoStorageCorruptionError {
+  DoStorageCorruptionError(row_key~ : String, table~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DoStorageCorruptionError::from_raw(@Effect.RawError) -> Self
+pub impl Show for DoStorageCorruptionError
+
+pub(all) suberror DoStorageError {
+  DoStorageError(operation~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DoStorageError::from_raw(@Effect.RawError) -> Self
+pub impl Show for DoStorageError
+
+pub(all) suberror DoStorageFailpointError {
+  DoStorageFailpointError(location~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DoStorageFailpointError::from_raw(@Effect.RawError) -> Self
+pub impl Show for DoStorageFailpointError
+
+pub(all) suberror MemoryRpcError {
+  MemoryRpcError(reason~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn MemoryRpcError::from_raw(@Effect.RawError) -> Self
+pub impl Show for MemoryRpcError
+
+pub(all) suberror PortTransportError {
+  PortTransportError(target~ : String, retryable~ : Bool?, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn PortTransportError::from_raw(@Effect.RawError) -> Self
+pub impl Show for PortTransportError
+
+// Types and methods
+pub(all) struct CurrentNativeSource(Bool)
+pub fn CurrentNativeSource::default_value() -> Self
+pub fn CurrentNativeSource::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] CurrentNativeSource::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn CurrentNativeSource::reference_id() -> String
+pub fn CurrentNativeSource::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentNativeSource
+
+#external
+pub type DoMemoryStorageLimits
+
+pub struct DoMemoryStoreProvided {
+  memory_reader : @Effect.Provided[@Agent.MemoryReader]
+  memory_writer : @Effect.Provided[@Agent.MemoryWriter]
+  sql_memory_batch_writer : @Effect.Provided[@Agent.SqlMemoryBatchWriter]
+}
+pub impl @Agent.HasMemoryReader for DoMemoryStoreProvided
+pub impl @Agent.HasMemoryWriter for DoMemoryStoreProvided
+pub impl @Agent.HasSqlMemoryBatchWriter for DoMemoryStoreProvided
+
+#external
+pub type DoScheduleAlarmControl
+pub fn[R] DoScheduleAlarmControl::prearm(Self, Double) -> @Effect.Effect[Unit, Error, R]
+pub fn DoScheduleAlarmControl::service_id() -> String
+pub impl @Effect.ServiceTag for DoScheduleAlarmControl
+
+#external
+pub type DoScheduleReplaceAlarm
+
+pub struct DoScheduleStoreProvided {
+  do_schedule_alarm_control : @Effect.Provided[DoScheduleAlarmControl]
+  schedule_store : @Effect.Provided[@Agent.ScheduleStore]
+}
+pub impl @Agent.HasScheduleStore for DoScheduleStoreProvided
+pub impl HasDoScheduleAlarmControl for DoScheduleStoreProvided
+
+#external
+pub type DoScheduleTransaction
+pub fn[A, E : Error, R] DoScheduleTransaction::run(Self, (DoScheduleReplaceAlarm) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub fn DoScheduleTransaction::service_id() -> String
+pub impl @Effect.ServiceTag for DoScheduleTransaction
+
+#external
+pub type DoStorageConfig
+pub fn DoStorageConfig::service_id() -> String
+pub impl @Effect.ServiceTag for DoStorageConfig
+
+#external
+pub type DoStorageFailpoint
+pub fn[R] DoStorageFailpoint::hit(Self, String) -> @Effect.Effect[Unit, DoStorageFailpointError, R]
+pub fn DoStorageFailpoint::service_id() -> String
+pub impl @Effect.ServiceTag for DoStorageFailpoint
+
+#external
+pub type DoStorageFailpointHandler
+
+#external
+pub type DoStorageOptions
+
+pub struct DoSubmissionLedgerProvided {
+  settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  submission_ledger : @Effect.Provided[@Agent.SubmissionLedger]
+}
+pub impl @Agent.HasSettlementPublisher for DoSubmissionLedgerProvided
+pub impl @Agent.HasStorageOwner for DoSubmissionLedgerProvided
+pub impl @Agent.HasSubmissionLedger for DoSubmissionLedgerProvided
+
+#external
+pub type DoSubscriptionAlarmControl
+pub fn[R] DoSubscriptionAlarmControl::prearm(Self, Double) -> @Effect.Effect[Unit, Error, R]
+pub fn DoSubscriptionAlarmControl::service_id() -> String
+pub impl @Effect.ServiceTag for DoSubscriptionAlarmControl
+
+#external
+pub type DoSubscriptionReplaceAlarm
+
+pub struct DoSubscriptionStoreProvided {
+  do_subscription_alarm_control : @Effect.Provided[DoSubscriptionAlarmControl]
+  subscription_store : @Effect.Provided[@Agent.SubscriptionStore]
+}
+pub impl @Agent.HasSubscriptionStore for DoSubscriptionStoreProvided
+pub impl HasDoSubscriptionAlarmControl for DoSubscriptionStoreProvided
+
+#external
+pub type DoSubscriptionTransaction
+pub fn[A, E : Error, R] DoSubscriptionTransaction::run(Self, (DoSubscriptionReplaceAlarm) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub fn DoSubscriptionTransaction::service_id() -> String
+pub impl @Effect.ServiceTag for DoSubscriptionTransaction
+
+#external
+pub type DoThreadStoreOptionsHandle
+
+pub struct DoThreadStoreProvided {
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  thread_import : @Effect.Provided[@Agent.ThreadImport]
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+  thread_store : @Effect.Provided[@Agent.ThreadStore]
+}
+pub impl @Agent.HasStorageOwner for DoThreadStoreProvided
+pub impl @Agent.HasThreadImport for DoThreadStoreProvided
+pub impl @Agent.HasThreadReader for DoThreadStoreProvided
+pub impl @Agent.HasThreadStore for DoThreadStoreProvided
+
+#external
+pub type DurableObjectStorage
+
+#external
+pub type MemoryOwnerAuthorizer
+pub fn[R] MemoryOwnerAuthorizer::authorize(Self, MemoryOwnerAuthorizerRequest) -> @Effect.Effect[Unit, MemoryRpcError, R]
+pub fn MemoryOwnerAuthorizer::service_id() -> String
+pub impl @Effect.ServiceTag for MemoryOwnerAuthorizer
+
+#external
+pub type MemoryOwnerAuthorizerRequest
+
+#external
+pub type MemoryOwnerIdentity
+pub fn MemoryOwnerIdentity::service_id() -> String
+pub impl @Effect.ServiceTag for MemoryOwnerIdentity
+
+#external
+pub type MemoryRpcLimits
+
+#external
+pub type PortProtocolDecodePortRequestResult
+
+#external
+pub type PortProtocolDecodePortResponseResult
+
+#external
+pub type PortProtocolEncodePortRequestResult
+
+#external
+pub type PortProtocolEncodePortResponseResult
+
+#external
+pub type PortProtocolInput
+
+#external
+pub type PortRoutingExecutePortRequestResult
+
+#external
+pub type PortRoutingMakeLocalSubmissionLookupOut
+
+pub struct PortRoutingProvided {
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+  thread_store : @Effect.Provided[@Agent.ThreadStore]
+}
+pub impl @Agent.HasThreadReader for PortRoutingProvided
+pub impl @Agent.HasThreadStore for PortRoutingProvided
+
+#external
+pub type PortRoutingRequest
+
+#external
+pub type RoutedPortOptions
+
+#external
+pub type ThreadExport
+pub fn ThreadExport::cursor(Self) -> String?
+pub fn ThreadExport::dependencies(Self) -> Array[String]
+pub fn ThreadExport::format(Self) -> String
+pub fn ThreadExport::from_sequence(Self) -> Double
+pub fn ThreadExport::tail_sequence(Self) -> Double
+pub fn ThreadExport::thread_id(Self) -> String
+pub fn ThreadExport::transfer_format(Self) -> String
+
+#external
+pub type ThreadExportRequest
+
+#external
+pub type ThreadPortTransport
+pub fn[R] ThreadPortTransport::call(Self, String, request? : ThreadPortTransportRequest) -> @Effect.Effect[@Schema.Unknown, PortTransportError, R]
+pub fn ThreadPortTransport::service_id() -> String
+pub impl @Effect.ServiceTag for ThreadPortTransport
+
+#external
+pub type ThreadPortTransportRequest
+pub fn ThreadPortTransportRequest::from_json(@json.Json) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait HasDoScheduleAlarmControl {
+  fn do_schedule_alarm_control_cap(Self) -> @Effect.Provided[DoScheduleAlarmControl]
+}
+pub impl HasDoScheduleAlarmControl for @Effect.Provided[DoScheduleAlarmControl]
+
+pub(open) trait HasDoScheduleTransaction {
+  fn do_schedule_transaction_cap(Self) -> @Effect.Provided[DoScheduleTransaction]
+}
+pub impl HasDoScheduleTransaction for @Effect.Provided[DoScheduleTransaction]
+
+pub(open) trait HasDoStorageConfig {
+  fn do_storage_config_cap(Self) -> @Effect.Provided[DoStorageConfig]
+}
+pub impl HasDoStorageConfig for @Effect.Provided[DoStorageConfig]
+
+pub(open) trait HasDoStorageFailpoint {
+  fn do_storage_failpoint_cap(Self) -> @Effect.Provided[DoStorageFailpoint]
+}
+pub impl HasDoStorageFailpoint for @Effect.Provided[DoStorageFailpoint]
+
+pub(open) trait HasDoSubscriptionAlarmControl {
+  fn do_subscription_alarm_control_cap(Self) -> @Effect.Provided[DoSubscriptionAlarmControl]
+}
+pub impl HasDoSubscriptionAlarmControl for @Effect.Provided[DoSubscriptionAlarmControl]
+
+pub(open) trait HasDoSubscriptionTransaction {
+  fn do_subscription_transaction_cap(Self) -> @Effect.Provided[DoSubscriptionTransaction]
+}
+pub impl HasDoSubscriptionTransaction for @Effect.Provided[DoSubscriptionTransaction]
+
+pub(open) trait HasMemoryOwnerAuthorizer {
+  fn memory_owner_authorizer_cap(Self) -> @Effect.Provided[MemoryOwnerAuthorizer]
+}
+pub impl HasMemoryOwnerAuthorizer for @Effect.Provided[MemoryOwnerAuthorizer]
+
+pub(open) trait HasMemoryOwnerIdentity {
+  fn memory_owner_identity_cap(Self) -> @Effect.Provided[MemoryOwnerIdentity]
+}
+pub impl HasMemoryOwnerIdentity for @Effect.Provided[MemoryOwnerIdentity]
+
+pub(open) trait HasThreadPortTransport {
+  fn thread_port_transport_cap(Self) -> @Effect.Provided[ThreadPortTransport]
+}
+pub impl HasThreadPortTransport for @Effect.Provided[ThreadPortTransport]

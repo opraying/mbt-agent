@@ -1,0 +1,1127 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentPlatformCloudflare"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/agent/Agent",
+  "opraying/agent/AgentStorageCloudflare",
+  "opraying/effect/Crypto",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, R : HasBrowserCredentialAccess] browser_credential_access() -> @Effect.Effect[BrowserCredentialAccess, E, R]
+
+pub fn[E, R : HasBrowserQuickActionBrowserBinding] browser_quick_action_browser_binding() -> @Effect.Effect[BrowserQuickActionBrowserBinding, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] browser_rest_capture_layer(BrowserRestCaptureOptions) -> @Effect.Layer[@Effect.Provided[@Agent.PageCapture], E, RIn]
+
+pub fn[E, R : HasBrowserRunInteractiveBinding] browser_run_interactive_binding() -> @Effect.Effect[BrowserRunInteractiveBinding, E, R]
+
+pub fn[E, R : HasBrowserRunInteractiveHost] browser_run_interactive_host() -> @Effect.Effect[BrowserRunInteractiveHost, E, R]
+
+pub fn[E, R : HasBrowserRunSessionLifecycle] browser_run_session_lifecycle() -> @Effect.Effect[BrowserRunSessionLifecycle, E, R]
+
+pub fn[E, R : HasBrowserSessions] browser_sessions() -> @Effect.Effect[BrowserSessions, E, R]
+
+pub fn[R : @Effect.HasScope] browser_use_make(BrowserUseSession, BrowserUseOptionsHandle) -> @Effect.Effect[BrowserUseMakeResult, @Agent.BrowserUseError, R]
+
+pub fn cloudflare_ai_gateway_provide((ClientOptions) -> @Effect.Layer[@Schema.Unknown, @Schema.Unknown, @Schema.Unknown], RouteOptions) -> CloudflareAiGatewayProvideOut
+
+pub fn cloudflare_ai_gateway_provider(ProviderOptions) -> ClientOptions
+
+pub fn cloudflare_ai_gateway_rest(RestOptions) -> ClientOptions
+
+pub fn[E, R : HasThreadObjectNamespace] cloudflare_bindings_call_thread_object(String, CloudflareBindingsInvoke, (@Schema.Unknown) -> E) -> @Effect.Effect[@Schema.Unknown, E, R]
+
+pub fn[V, R] cloudflare_bindings_thread_namespace_from_env(V, String) -> @Effect.Effect[DurableObjectNamespace, CloudflareBindingError, R]
+
+pub fn[V, RIn] cloudflare_bindings_thread_namespace_layer(V, String, rpc_tracing? : Bool) -> @Effect.Layer[@Effect.Provided[ThreadObjectNamespace], CloudflareBindingError, RIn]
+
+pub fn[E, RIn : HasBrowserQuickActionBrowserBinding] cloudflare_browser_browser_quick_action_capture_layer() -> @Effect.Layer[@Effect.Provided[@Agent.PageCapture], E, RIn]
+
+pub fn[E, RIn : HasBrowserQuickActionBrowserBinding] cloudflare_browser_browser_quick_action_screenshot_layer() -> @Effect.Layer[@Effect.Provided[@Agent.PageScreenshot], E, RIn]
+
+pub fn[V, E, R] cloudflare_code_mode_dispose_rpc_handle(V) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, RIn] cloudflare_code_mode_dynamic_worker_code_executor_layer(DynamicWorkerCodeExecutorOptions) -> @Effect.Layer[@Effect.Provided[@Agent.CodeExecutor], E, RIn]
+
+pub fn[E, R : HasCloudflareDurableRuntimeConfig] cloudflare_durable_runtime_config() -> @Effect.Effect[CloudflareDurableRuntimeConfig, E, R]
+
+pub fn[E, R] cloudflare_memory_memory_object_name(address~ : String) -> @Effect.Effect[String, E, R]
+
+pub fn[RIn : HasMemoryObjectNamespace] cloudflare_memory_writer_layer(MemoryAccess, String, limits? : MemoryRpcLimits) -> @Effect.Layer[@Effect.Provided[@Agent.MemoryWriter], @AgentStorageCloudflare.MemoryRpcError, RIn]
+
+pub fn[R : @AgentStorageCloudflare.HasDoScheduleAlarmControl + @Agent.HasScheduleDriver + HasScheduleOwnerIdentity + @Crypto.HasSecureRandom] cloudflare_scheduling_schedule_alarm_handler(limits? : CloudflareSchedulingLimits) -> @Effect.Effect[Unit, Error, R]
+
+pub fn[R] cloudflare_subscriptions_make_subscription_partition_alarm_handler(CloudflareSubscriptionsOptionsHandle) -> @Effect.Effect[SubscriptionPartitionAlarmHandler, SubscriptionAlarmProtocolError, R]
+
+pub fn[E, R] cloudflare_subscriptions_source_partition_name(tenant_id~ : String, address~ : String) -> @Effect.Effect[String, E, R]
+
+pub fn[R] cloudflare_subscriptions_validate_cloudflare_subscription_limits(limits? : CloudflareSubscriptionsLimits, ancillary_alarms? : Bool) -> @Effect.Effect[Unit, CloudflareSubscriptionConfigError, R]
+
+pub fn[E, R : HasCloudflareThreadClient] cloudflare_thread_client() -> @Effect.Effect[CloudflareThreadClient, E, R]
+
+pub fn cloudflare_thread_client_bound_host_diagnostic(String) -> String
+
+pub fn[V, R] cloudflare_thread_client_decode_abort_command(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[AbortCommand, @Schema.SchemaError, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_approval_decision_command(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[ApprovalDecisionCommand, @Schema.SchemaError, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_await_progress_request(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[AwaitProgressRequest, @Schema.SchemaError, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_await_settlement_request(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[AwaitSettlementRequest, @Schema.SchemaError, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_cancel_progress_request(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CancelProgressRequest, @Schema.SchemaError, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_host_response(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientDecodeHostResponseResult, @Schema.SchemaError, R]
+
+pub fn[E : Error, R] cloudflare_thread_client_decode_live_text(String, @Stream.Stream[Bytes, E, R]) -> @Stream.Stream[CloudflareThreadClientDecodeLiveTextElem, Error, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_observe_page_request(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[ObservePageRequest, @Schema.SchemaError, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_receipt(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[Receipt, @Schema.SchemaError, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_submit_request(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[SubmitRequest, @Schema.SchemaError, R]
+
+pub fn[V, R] cloudflare_thread_client_decode_unknown_resolution_command(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[UnknownResolutionCommand, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_abort_command(AbortCommand, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeAbortCommandResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_approval_decision_command(ApprovalDecisionCommand, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeApprovalDecisionCommandResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_await_progress_request(AwaitProgressRequest, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeAwaitProgressRequestResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_await_settlement_request(AwaitSettlementRequest, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeAwaitSettlementRequestResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_cancel_progress_request(CancelProgressRequest, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeCancelProgressRequestResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_host_response(CloudflareThreadClientInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeHostResponseResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_observe_page_request(ObservePageRequest, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeObservePageRequestResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_receipt(Receipt, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeReceiptResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_submit_request(input? : CloudflareThreadClientInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeSubmitRequestResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_client_encode_unknown_resolution_command(UnknownResolutionCommand, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeUnknownResolutionCommandResult, @Schema.SchemaError, R]
+
+pub fn[E, R : HasDurableAlarmService] durable_alarm_service() -> @Effect.Effect[DurableAlarmService, E, R]
+
+pub fn[E, R : HasDurableObjectContext] durable_object_context() -> @Effect.Effect[DurableObjectContext, E, R]
+
+pub fn[E, RIn : HasBrowserRunInteractiveBinding] interactive_browser_browser_run_interactive_host_layer() -> @Effect.Layer[@Effect.Provided[BrowserRunInteractiveHost], E, RIn]
+
+pub fn[E, RIn : HasBrowserRunInteractiveBinding] interactive_browser_browser_run_interactive_layer() -> @Effect.Layer[@Effect.Provided[@Agent.InteractiveBrowser], E, RIn]
+
+pub fn[A] interactive_browser_is_browser_run_undispatched_action_error(A) -> Bool
+
+pub fn[E : Error, R] live_text_decode_live_text(String, @Stream.Stream[Bytes, E, R]) -> @Stream.Stream[LiveTextDecodeLiveTextElem, Error, R]
+
+pub fn[E, R : HasMemoryObjectNamespace] memory_object_namespace() -> @Effect.Effect[MemoryObjectNamespace, E, R]
+
+pub fn[E, RIn] r2_tool_result_storage_layer(R2ToolResultBucket, String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasScheduleOwnerIdentity] schedule_owner_identity() -> @Effect.Effect[ScheduleOwnerIdentity, E, R]
+
+pub fn[E, R : HasScheduleOwnerNamespace] schedule_owner_namespace() -> @Effect.Effect[ScheduleOwnerNamespace, E, R]
+
+pub fn[E, R] subscription_partition_alarm_extension_override() -> @Effect.Effect[SubscriptionPartitionAlarmExtension?, E, R]
+
+pub fn[E, R : HasSubscriptionPartitionIdentity] subscription_partition_identity() -> @Effect.Effect[SubscriptionPartitionIdentity, E, R]
+
+pub fn[E, R : HasSubscriptionPartitionNamespace] subscription_partition_namespace() -> @Effect.Effect[SubscriptionPartitionNamespace, E, R]
+
+pub fn[E, R] thread_host_maintenance_override() -> @Effect.Effect[ThreadHostMaintenance?, E, R]
+
+pub fn[E, R : HasThreadMaintenance] thread_maintenance() -> @Effect.Effect[ThreadMaintenance, E, R]
+
+pub fn[E, R : HasThreadMaintenanceAlarm] thread_maintenance_alarm() -> @Effect.Effect[ThreadMaintenanceAlarm, E, R]
+
+pub fn[E, R : HasThreadMaintenanceFailpoint] thread_maintenance_failpoint() -> @Effect.Effect[ThreadMaintenanceFailpoint, E, R]
+
+pub fn[E, R] thread_message_delivery_override() -> @Effect.Effect[ThreadMessageDelivery?, E, R]
+
+pub fn[E, R : HasThreadMutationGate] thread_mutation_gate() -> @Effect.Effect[ThreadMutationGate, E, R]
+
+pub fn[E, R] thread_native_maintenance_override() -> @Effect.Effect[ThreadNativeMaintenance?, E, R]
+
+pub fn[V, R] thread_object_decode_admin_explain_request(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[AdminExplainRequest, @Schema.SchemaError, R]
+
+pub fn[V, R] thread_object_decode_admin_response(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[ThreadObjectDecodeAdminResponseResult, @Schema.SchemaError, R]
+
+pub fn[V, R] thread_object_decode_admin_verify_request(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[AdminVerifyRequest, @Schema.SchemaError, R]
+
+pub fn[V, R] thread_object_decode_obligation_thresholds(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[ObligationThresholds, @Schema.SchemaError, R]
+
+pub fn[V, R] thread_object_decode_retry_command(V, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[RetryCommand, @Schema.SchemaError, R]
+
+pub fn[R] thread_object_encode_admin_response(ThreadObjectInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[ThreadObjectEncodeAdminResponseResult, @Schema.SchemaError, R]
+
+pub fn[V, R : HasCloudflareDurableRuntimeConfig + @Crypto.HasDigest + @AgentStorageCloudflare.HasDoStorageFailpoint + HasDurableObjectContext + @Agent.HasDurableRuntimeConfig + @Agent.HasDurableRuntimeFailpoint + @Agent.HasRunContextPreparation + @Agent.HasRunToolAuthorization + @Crypto.HasSecureRandom + HasThreadMaintenanceFailpoint + HasThreadObjectPlacement + @Agent.HasToolReconciler] thread_object_handle_rpc(String, String, V) -> @Effect.Effect[@Schema.Unknown, HostProtocolError, R]
+
+pub fn[E, R : HasThreadObjectIdentity] thread_object_identity() -> @Effect.Effect[ThreadObjectIdentity, E, R]
+
+pub fn[RIn : HasCloudflareDurableRuntimeConfig + @Crypto.HasDigest + @AgentStorageCloudflare.HasDoStorageFailpoint + HasDurableObjectContext + @Agent.HasDurableRuntimeConfig + @Agent.HasDurableRuntimeFailpoint + @Agent.HasRunToolAuthorization + @Crypto.HasSecureRandom + HasThreadMaintenanceAlarm + HasThreadMaintenanceFailpoint + HasThreadObjectNamespace + HasThreadObjectPlacement + @Agent.HasToolReconciler] thread_object_layer(Entries, ThreadObjectOptionsHandle) -> @Effect.Layer[ThreadObjectProvided, Error, RIn]
+
+pub fn[RIn : HasDurableObjectContext] thread_object_layer_config(CloudflareDurableRuntimeOptions) -> @Effect.Layer[ThreadObjectProvided2, CloudflarePlatformConfigError, RIn]
+
+pub fn[RIn : HasDurableObjectContext] thread_object_layer_host_config(CloudflareDurableRuntimeOptions, (String) -> Bool) -> @Effect.Layer[ThreadObjectProvided3, CloudflarePlatformConfigError, RIn]
+
+pub fn[E, R : HasThreadObjectNamespace] thread_object_namespace() -> @Effect.Effect[ThreadObjectNamespace, E, R]
+
+pub fn[E, R : HasThreadObjectPlacement] thread_object_placement() -> @Effect.Effect[ThreadObjectPlacement, E, R]
+
+pub fn[V, E, R : HasDurableAlarmService + HasThreadMaintenance + HasThreadObjectIdentity + HasThreadObjectPorts] thread_object_port_call(V) -> @Effect.Effect[@Schema.Unknown, E, R]
+
+pub fn[E, R : HasThreadObjectPorts] thread_object_ports() -> @Effect.Effect[ThreadObjectPorts, E, R]
+
+pub fn[R : HasCloudflareDurableRuntimeConfig + @Agent.HasDurableAgentRuntime + HasDurableAlarmService + HasDurableObjectContext + @Agent.HasSubmissionLedger + HasThreadMutationGate + HasThreadObjectPlacement + HasThreadPublication] thread_object_submit(String, SubmitRequest) -> @Effect.Effect[Receipt, Error, R]
+
+pub fn[E, R : HasThreadPublication] thread_publication() -> @Effect.Effect[ThreadPublication, E, R]
+
+pub fn[E, R : HasThreadRecoveryEvents] thread_recovery_events() -> @Effect.Effect[ThreadRecoveryEvents, E, R]
+
+pub fn[E, RIn : HasDurableAlarmService + HasThreadObjectNamespace + HasThreadObjectPlacement] wake_scheduler_cloudflare_wake_scheduler_layer() -> @Effect.Layer[@Effect.Provided[@Agent.WakeScheduler], E, RIn]
+
+// Errors
+pub(all) suberror AdmissionLimitExceeded {
+  AdmissionLimitExceeded(limit~ : String, actual~ : Double, maximum~ : Double, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn AdmissionLimitExceeded::from_raw(@Effect.RawError) -> Self
+pub impl Show for AdmissionLimitExceeded
+
+pub(all) suberror BrowserQuickActionRpcError {
+  BrowserQuickActionRpcError(action~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn BrowserQuickActionRpcError::from_raw(@Effect.RawError) -> Self
+pub impl Show for BrowserQuickActionRpcError
+
+pub(all) suberror BrowserRunCleanupError {
+  BrowserRunCleanupError(reason~ : String, status~ : Double?, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn BrowserRunCleanupError::from_raw(@Effect.RawError) -> Self
+pub impl Show for BrowserRunCleanupError
+
+pub(all) suberror BrowserSessionError {
+  BrowserSessionError(reason~ : String, dispatch~ : String, cleanup~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn BrowserSessionError::from_raw(@Effect.RawError) -> Self
+pub impl Show for BrowserSessionError
+
+pub(all) suberror CloudflareBindingError {
+  CloudflareBindingError(binding~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn CloudflareBindingError::from_raw(@Effect.RawError) -> Self
+pub impl Show for CloudflareBindingError
+
+pub(all) suberror CloudflarePlatformConfigError {
+  CloudflarePlatformConfigError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn CloudflarePlatformConfigError::from_raw(@Effect.RawError) -> Self
+pub impl Show for CloudflarePlatformConfigError
+
+pub(all) suberror CloudflareSubscriptionConfigError {
+  CloudflareSubscriptionConfigError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn CloudflareSubscriptionConfigError::from_raw(@Effect.RawError) -> Self
+pub impl Show for CloudflareSubscriptionConfigError
+
+pub(all) suberror CredentialAccessError {
+  CredentialAccessError(reason~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn CredentialAccessError::from_raw(@Effect.RawError) -> Self
+pub impl Show for CredentialAccessError
+
+pub(all) suberror DurableAlarmError {
+  DurableAlarmError(operation~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DurableAlarmError::from_raw(@Effect.RawError) -> Self
+pub impl Show for DurableAlarmError
+
+pub(all) suberror HostProtocolError {
+  HostProtocolError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn HostProtocolError::from_raw(@Effect.RawError) -> Self
+pub impl Show for HostProtocolError
+
+pub(all) suberror InvalidAlarmPayloadError {
+  InvalidAlarmPayloadError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn InvalidAlarmPayloadError::from_raw(@Effect.RawError) -> Self
+pub impl Show for InvalidAlarmPayloadError
+
+pub(all) suberror InvalidAlarmRefError {
+  InvalidAlarmRefError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn InvalidAlarmRefError::from_raw(@Effect.RawError) -> Self
+pub impl Show for InvalidAlarmRefError
+
+pub(all) suberror InvalidAlarmRegistrationError {
+  InvalidAlarmRegistrationError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn InvalidAlarmRegistrationError::from_raw(@Effect.RawError) -> Self
+pub impl Show for InvalidAlarmRegistrationError
+
+pub(all) suberror InvalidProcessDueAlarmsOptionsError {
+  InvalidProcessDueAlarmsOptionsError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn InvalidProcessDueAlarmsOptionsError::from_raw(@Effect.RawError) -> Self
+pub impl Show for InvalidProcessDueAlarmsOptionsError
+
+pub(all) suberror InvalidRepeatEveryError {
+  InvalidRepeatEveryError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn InvalidRepeatEveryError::from_raw(@Effect.RawError) -> Self
+pub impl Show for InvalidRepeatEveryError
+
+pub(all) suberror InvalidScheduleConfigurationError {
+  InvalidScheduleConfigurationError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn InvalidScheduleConfigurationError::from_raw(@Effect.RawError) -> Self
+pub impl Show for InvalidScheduleConfigurationError
+
+pub(all) suberror ScheduleAlarmProtocolError {
+  ScheduleAlarmProtocolError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn ScheduleAlarmProtocolError::from_raw(@Effect.RawError) -> Self
+pub impl Show for ScheduleAlarmProtocolError
+
+pub(all) suberror StorageOperationError {
+  StorageOperationError(operation~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn StorageOperationError::from_raw(@Effect.RawError) -> Self
+pub impl Show for StorageOperationError
+
+pub(all) suberror StoredAlarmDecodeError {
+  StoredAlarmDecodeError(storage_id~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn StoredAlarmDecodeError::from_raw(@Effect.RawError) -> Self
+pub impl Show for StoredAlarmDecodeError
+
+pub(all) suberror SubscriptionAlarmExtensionError {
+  SubscriptionAlarmExtensionError(code~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn SubscriptionAlarmExtensionError::from_raw(@Effect.RawError) -> Self
+pub impl Show for SubscriptionAlarmExtensionError
+
+pub(all) suberror SubscriptionAlarmProtocolError {
+  SubscriptionAlarmProtocolError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn SubscriptionAlarmProtocolError::from_raw(@Effect.RawError) -> Self
+pub impl Show for SubscriptionAlarmProtocolError
+
+pub(all) suberror ThreadClientError {
+  ThreadClientError(thread_id~ : String, retryable~ : Bool?, overloaded~ : Bool?, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn ThreadClientError::from_raw(@Effect.RawError) -> Self
+pub impl Show for ThreadClientError
+
+// Types and methods
+#external
+pub type AbortCommand
+pub fn AbortCommand::author(Self) -> String
+pub fn AbortCommand::reason(Self) -> String
+pub fn AbortCommand::submission_id(Self) -> String
+
+#external
+pub type AbortIntent
+pub fn AbortIntent::author(Self) -> String
+pub fn AbortIntent::canonical_record_id(Self) -> String?
+pub fn AbortIntent::reason(Self) -> String
+pub fn AbortIntent::requested_at(Self) -> @Data.Utc
+pub fn AbortIntent::submission_id(Self) -> String
+
+#external
+pub type AbortSignal
+
+#external
+pub type AdminExplainRequest
+pub fn AdminExplainRequest::submission_id(Self) -> String?
+
+#external
+pub type AdminVerifyRequest
+
+#external
+pub type AlarmRef
+pub fn AlarmRef::from_json(@json.Json) -> Self
+
+#external
+pub type AlarmStatus
+
+#external
+pub type AlarmTransactionOptions
+
+#external
+pub type ApprovalDecisionCommand
+pub fn ApprovalDecisionCommand::decision(Self) -> String
+pub fn ApprovalDecisionCommand::reason(Self) -> String
+pub fn ApprovalDecisionCommand::resolver(Self) -> String
+pub fn ApprovalDecisionCommand::submission_id(Self) -> String
+pub fn ApprovalDecisionCommand::tool_call_id(Self) -> String
+
+#external
+pub type ApprovalDecisionIntent
+pub fn ApprovalDecisionIntent::canonical_record_id(Self) -> String?
+pub fn ApprovalDecisionIntent::decided_at(Self) -> @Data.Utc
+pub fn ApprovalDecisionIntent::decision(Self) -> String
+pub fn ApprovalDecisionIntent::reason(Self) -> String
+pub fn ApprovalDecisionIntent::resolver(Self) -> String
+pub fn ApprovalDecisionIntent::submission_id(Self) -> String
+pub fn ApprovalDecisionIntent::tool_call_id(Self) -> String
+
+#external
+pub type AwaitProgressRequest
+pub fn AwaitProgressRequest::after_sequence(Self) -> Double
+pub fn AwaitProgressRequest::waiter_id(Self) -> String
+
+#external
+pub type AwaitSettlementRequest
+pub fn AwaitSettlementRequest::queue_sequence(Self) -> Double
+pub fn AwaitSettlementRequest::receipt_id(Self) -> String
+pub fn AwaitSettlementRequest::submission_id(Self) -> String
+pub fn AwaitSettlementRequest::thread_id(Self) -> String
+pub fn AwaitSettlementRequest::waiter_id(Self) -> String?
+
+#external
+pub type BrowserCredentialAccess
+pub fn[R] BrowserCredentialAccess::authorize(Self, CredentialAccessRequest) -> @Effect.Effect[Unit, CredentialAccessError, R]
+pub fn[R] BrowserCredentialAccess::resolve(Self, CredentialAccessRequest) -> @Effect.Effect[BrowserCredentialAccessResolveResult, CredentialAccessError, R]
+pub fn BrowserCredentialAccess::service_id() -> String
+pub impl @Effect.ServiceTag for BrowserCredentialAccess
+
+#external
+pub type BrowserCredentialAccessResolveResult
+
+#external
+pub type BrowserQuickActionBrowserBinding
+pub fn[R] BrowserQuickActionBrowserBinding::content(Self, BrowserRunContentOptions) -> @Effect.Effect[Response, BrowserQuickActionRpcError, R]
+pub fn[V, R] BrowserQuickActionBrowserBinding::links(Self, V) -> @Effect.Effect[Response, BrowserQuickActionRpcError, R]
+pub fn[R] BrowserQuickActionBrowserBinding::markdown(Self, BrowserRunMarkdownOptions) -> @Effect.Effect[Response, BrowserQuickActionRpcError, R]
+pub fn[V, R] BrowserQuickActionBrowserBinding::scrape(Self, V) -> @Effect.Effect[Response, BrowserQuickActionRpcError, R]
+pub fn[R] BrowserQuickActionBrowserBinding::screenshot(Self, BrowserRunScreenshotOptions) -> @Effect.Effect[Response, BrowserQuickActionRpcError, R]
+pub fn BrowserQuickActionBrowserBinding::service_id() -> String
+pub impl @Effect.ServiceTag for BrowserQuickActionBrowserBinding
+
+#external
+pub type BrowserRestCaptureOptions
+
+#external
+pub type BrowserRunContentOptions
+
+#external
+pub type BrowserRunInteractiveAcquisition
+
+#external
+pub type BrowserRunInteractiveBinding
+pub fn BrowserRunInteractiveBinding::acquire(Self, Double) -> BrowserRunInteractiveBindingAcquireOut
+pub fn[R] BrowserRunInteractiveBinding::close_session(Self, @Providers.Redacted[String]) -> @Effect.Effect[Unit, Error, R]
+pub fn BrowserRunInteractiveBinding::connect(Self, String, signal? : AbortSignal) -> BrowserRunInteractiveBindingConnectOut
+pub fn BrowserRunInteractiveBinding::service_id() -> String
+pub impl @Effect.ServiceTag for BrowserRunInteractiveBinding
+
+#external
+pub type BrowserRunInteractiveBindingAcquireOut
+
+#external
+pub type BrowserRunInteractiveBindingConnectOut
+
+#external
+pub type BrowserRunInteractiveCheckpoint
+
+#external
+pub type BrowserRunInteractiveHost
+pub fn[R : @Effect.HasScope] BrowserRunInteractiveHost::acquire(Self, InteractiveBrowserPolicy) -> @Effect.Effect[BrowserRunInteractiveAcquisition, Error, R]
+pub fn[R] BrowserRunInteractiveHost::close_session(Self, @Providers.Redacted[String]) -> @Effect.Effect[Unit, Error, R]
+pub fn[R : @Effect.HasScope] BrowserRunInteractiveHost::open_(Self, InteractiveBrowserPolicy) -> @Effect.Effect[BrowserRunInteractiveSession, Error, R]
+pub fn[R : @Effect.HasScope] BrowserRunInteractiveHost::resume_(Self, BrowserRunInteractiveCheckpoint, pending_input~ : Bool) -> @Effect.Effect[BrowserRunInteractiveSession, Error, R]
+pub fn BrowserRunInteractiveHost::service_id() -> String
+pub impl @Effect.ServiceTag for BrowserRunInteractiveHost
+
+#external
+pub type BrowserRunInteractiveSession
+
+#external
+pub type BrowserRunMarkdownOptions
+
+#external
+pub type BrowserRunScreenshotOptions
+
+#external
+pub type BrowserRunSessionLifecycle
+pub fn[R] BrowserRunSessionLifecycle::close(Self, @Providers.Redacted[String]) -> @Effect.Effect[Unit, BrowserRunCleanupError, R]
+pub fn BrowserRunSessionLifecycle::service_id() -> String
+pub impl @Effect.ServiceTag for BrowserRunSessionLifecycle
+
+#external
+pub type BrowserSession
+
+#external
+pub type BrowserSessionOptions
+
+#external
+pub type BrowserSessionReference
+pub fn BrowserSessionReference::command_timeout_millis(Self) -> Double
+pub fn BrowserSessionReference::context_id(Self) -> @Providers.Redacted[String]
+pub fn BrowserSessionReference::expires_at(Self) -> Double
+pub fn BrowserSessionReference::session_id(Self) -> @Providers.Redacted[String]
+pub fn BrowserSessionReference::target_id(Self) -> @Providers.Redacted[String]
+
+#external
+pub type BrowserSessions
+pub fn[R : @Effect.HasScope] BrowserSessions::attach(Self, BrowserSessionReference) -> @Effect.Effect[BrowserSession, BrowserSessionError, R]
+pub fn[R] BrowserSessions::close(Self, @Providers.Redacted[String]) -> @Effect.Effect[Unit, BrowserSessionError, R]
+pub fn[E : Error, R] BrowserSessions::create(Self, BrowserSessionOptions, (BrowserSessionReference) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[BrowserSessionReference, Error, R]
+pub fn[E : Error, R : @Effect.HasScope] BrowserSessions::create_attached(Self, BrowserSessionOptions, (BrowserSessionReference) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[BrowserSession, Error, R]
+pub fn[R] BrowserSessions::keep_alive(Self, @Providers.Redacted[String]) -> @Effect.Effect[Unit, BrowserSessionError, R]
+pub fn BrowserSessions::service_id() -> String
+pub impl @Effect.ServiceTag for BrowserSessions
+
+#external
+pub type BrowserUseMakeResult
+
+#external
+pub type BrowserUseOptionsHandle
+
+#external
+pub type BrowserUseSession
+
+#external
+pub type CancelProgressRequest
+pub fn CancelProgressRequest::waiter_id(Self) -> String
+
+#external
+pub type CanonicalRecordEnvelope
+pub fn CanonicalRecordEnvelope::batch_id(Self) -> String
+pub fn CanonicalRecordEnvelope::offset(Self) -> String
+pub fn CanonicalRecordEnvelope::sequence(Self) -> Double
+pub fn CanonicalRecordEnvelope::thread_id(Self) -> String
+
+#external
+pub type ClientOptions
+
+#external
+pub type CloudflareAiGatewayProvideOut
+
+#external
+pub type CloudflareBindingsInvoke
+
+#external
+pub type CloudflareDurableRuntimeConfig
+pub fn CloudflareDurableRuntimeConfig::service_id() -> String
+pub impl @Effect.ServiceTag for CloudflareDurableRuntimeConfig
+
+#external
+pub type CloudflareDurableRuntimeOptions
+pub fn CloudflareDurableRuntimeOptions::from_json(@json.Json) -> Self
+
+#external
+pub type CloudflareSchedulingLimits
+pub fn CloudflareSchedulingLimits::from_json(@json.Json) -> Self
+
+#external
+pub type CloudflareSubscriptionsLimits
+pub fn CloudflareSubscriptionsLimits::from_json(@json.Json) -> Self
+
+#external
+pub type CloudflareSubscriptionsOptionsHandle
+
+#external
+pub type CloudflareThreadClient
+pub fn[R] CloudflareThreadClient::abort(Self, String, AbortCommand) -> @Effect.Effect[AbortIntent, Error, R]
+pub fn[R] CloudflareThreadClient::await_progress(Self, String, Double) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] CloudflareThreadClient::await_settlement(Self, Receipt) -> @Effect.Effect[Settlement, Error, R]
+pub fn[R] CloudflareThreadClient::await_settlement_record(Self, Receipt) -> @Effect.Effect[SubmissionSettledRecord, Error, R]
+pub fn[R] CloudflareThreadClient::read_all(Self, String) -> @Effect.Effect[Array[CanonicalRecordEnvelope], Error, R]
+pub fn[R] CloudflareThreadClient::read_page(Self, String, after_sequence? : Double, limit? : Double) -> @Effect.Effect[Array[CanonicalRecordEnvelope], Error, R]
+pub fn[R] CloudflareThreadClient::resolve_approval(Self, String, ApprovalDecisionCommand) -> @Effect.Effect[ApprovalDecisionIntent, Error, R]
+pub fn[R] CloudflareThreadClient::resolve_unknown(Self, String, UnknownResolutionCommand) -> @Effect.Effect[UnknownResolutionIntent, Error, R]
+pub fn CloudflareThreadClient::service_id() -> String
+pub fn[R] CloudflareThreadClient::submission_status(Self, Receipt) -> @Effect.Effect[CloudflareThreadClientSubmissionStatusResult, Error, R]
+pub fn[R] CloudflareThreadClient::submit(Self, DurableSubmitAgent, CloudflareThreadClientInput, DurableSubmitOptions) -> @Effect.Effect[Receipt, Error, R]
+pub fn[R] CloudflareThreadClient::watch_text(Self, String) -> @Stream.Stream[CloudflareThreadClientWatchTextElem, Error, R]
+pub fn[R] CloudflareThreadClient::watch_text_bytes(Self, String) -> @Stream.Stream[Bytes, Error, R]
+pub impl @Effect.ServiceTag for CloudflareThreadClient
+
+#external
+pub type CloudflareThreadClientDecodeHostResponseResult
+
+#external
+pub type CloudflareThreadClientDecodeLiveTextElem
+
+#external
+pub type CloudflareThreadClientEncodeAbortCommandResult
+pub fn CloudflareThreadClientEncodeAbortCommandResult::author(Self) -> String
+pub fn CloudflareThreadClientEncodeAbortCommandResult::reason(Self) -> String
+pub fn CloudflareThreadClientEncodeAbortCommandResult::submission_id(Self) -> String
+
+#external
+pub type CloudflareThreadClientEncodeApprovalDecisionCommandResult
+pub fn CloudflareThreadClientEncodeApprovalDecisionCommandResult::decision(Self) -> String
+pub fn CloudflareThreadClientEncodeApprovalDecisionCommandResult::reason(Self) -> String
+pub fn CloudflareThreadClientEncodeApprovalDecisionCommandResult::resolver(Self) -> String
+pub fn CloudflareThreadClientEncodeApprovalDecisionCommandResult::submission_id(Self) -> String
+pub fn CloudflareThreadClientEncodeApprovalDecisionCommandResult::tool_call_id(Self) -> String
+
+#external
+pub type CloudflareThreadClientEncodeAwaitProgressRequestResult
+pub fn CloudflareThreadClientEncodeAwaitProgressRequestResult::after_sequence(Self) -> Double
+pub fn CloudflareThreadClientEncodeAwaitProgressRequestResult::waiter_id(Self) -> String
+
+#external
+pub type CloudflareThreadClientEncodeAwaitSettlementRequestResult
+pub fn CloudflareThreadClientEncodeAwaitSettlementRequestResult::queue_sequence(Self) -> Double
+pub fn CloudflareThreadClientEncodeAwaitSettlementRequestResult::receipt_id(Self) -> String
+pub fn CloudflareThreadClientEncodeAwaitSettlementRequestResult::submission_id(Self) -> String
+pub fn CloudflareThreadClientEncodeAwaitSettlementRequestResult::thread_id(Self) -> String
+pub fn CloudflareThreadClientEncodeAwaitSettlementRequestResult::waiter_id(Self) -> String?
+
+#external
+pub type CloudflareThreadClientEncodeCancelProgressRequestResult
+pub fn CloudflareThreadClientEncodeCancelProgressRequestResult::waiter_id(Self) -> String
+
+#external
+pub type CloudflareThreadClientEncodeHostResponseResult
+
+#external
+pub type CloudflareThreadClientEncodeObservePageRequestResult
+pub fn CloudflareThreadClientEncodeObservePageRequestResult::after_sequence(Self) -> Double?
+pub fn CloudflareThreadClientEncodeObservePageRequestResult::limit(Self) -> Double
+
+#external
+pub type CloudflareThreadClientEncodeReceiptResult
+pub fn CloudflareThreadClientEncodeReceiptResult::queue_sequence(Self) -> Double
+pub fn CloudflareThreadClientEncodeReceiptResult::receipt_id(Self) -> String
+pub fn CloudflareThreadClientEncodeReceiptResult::submission_id(Self) -> String
+pub fn CloudflareThreadClientEncodeReceiptResult::thread_id(Self) -> String
+
+#external
+pub type CloudflareThreadClientEncodeSubmitRequestResult
+pub fn CloudflareThreadClientEncodeSubmitRequestResult::admission_group(Self) -> String?
+pub fn CloudflareThreadClientEncodeSubmitRequestResult::agent_id(Self) -> String
+pub fn CloudflareThreadClientEncodeSubmitRequestResult::idempotency_key(Self) -> String
+pub fn CloudflareThreadClientEncodeSubmitRequestResult::principal(Self) -> String
+
+#external
+pub type CloudflareThreadClientEncodeUnknownResolutionCommandResult
+pub fn CloudflareThreadClientEncodeUnknownResolutionCommandResult::author(Self) -> String
+pub fn CloudflareThreadClientEncodeUnknownResolutionCommandResult::reason(Self) -> String
+pub fn CloudflareThreadClientEncodeUnknownResolutionCommandResult::submission_id(Self) -> String
+pub fn CloudflareThreadClientEncodeUnknownResolutionCommandResult::tool_call_id(Self) -> String
+
+#external
+pub type CloudflareThreadClientInput
+
+#external
+pub type CloudflareThreadClientSubmissionStatusResult
+
+#external
+pub type CloudflareThreadClientWatchTextElem
+
+#external
+pub type CredentialAccessRequest
+
+#external
+pub type DefinedAlarmTransaction
+
+#external
+pub type DurableAlarmService
+pub fn[R] DurableAlarmService::ensure_scheduled_by(Self, Double) -> @Effect.Effect[Unit, DurableAlarmError, R]
+pub fn[R] DurableAlarmService::schedule_at(Self, Double) -> @Effect.Effect[Unit, DurableAlarmError, R]
+pub fn DurableAlarmService::service_id() -> String
+pub fn[A, E, R] DurableAlarmService::with_hints_deferred(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub impl @Effect.ServiceTag for DurableAlarmService
+
+#external
+pub type DurableObjectContext
+pub fn DurableObjectContext::service_id() -> String
+pub impl @Effect.ServiceTag for DurableObjectContext
+
+#external
+pub type DurableObjectNamespace
+
+#external
+pub type DurableSubmitAgent
+
+#external
+pub type DurableSubmitOptions
+
+#external
+pub type DynamicWorkerCodeExecutorOptions
+
+#external
+pub type Entries
+
+#external
+pub type InteractiveBrowserPolicy
+
+#external
+pub type LiveTextDecodeLiveTextElem
+
+#external
+pub type MemoryAccess
+pub fn MemoryAccess::from_json(@json.Json) -> Self
+
+#external
+pub type MemoryObjectNamespace
+pub fn MemoryObjectNamespace::service_id() -> String
+pub impl @Effect.ServiceTag for MemoryObjectNamespace
+
+#external
+pub type MemoryRpcLimits
+
+#external
+pub type ObligationThresholds
+pub fn ObligationThresholds::aging_seconds(Self) -> Double
+pub fn ObligationThresholds::overdue_seconds(Self) -> Double
+
+#external
+pub type ObservePageRequest
+pub fn ObservePageRequest::after_sequence(Self) -> Double?
+pub fn ObservePageRequest::limit(Self) -> Double
+
+#external
+pub type ProviderOptions
+pub fn ProviderOptions::from_json(@json.Json) -> Self
+
+#external
+pub type R2ToolResultBucket
+
+#external
+pub type Receipt
+pub fn Receipt::queue_sequence(Self) -> Double
+pub fn Receipt::receipt_id(Self) -> String
+pub fn Receipt::submission_id(Self) -> String
+pub fn Receipt::thread_id(Self) -> String
+
+#external
+pub type Response
+
+#external
+pub type RestOptions
+
+#external
+pub type RetryCommand
+pub fn RetryCommand::author(Self) -> String
+pub fn RetryCommand::reason(Self) -> String
+pub fn RetryCommand::submission_id(Self) -> String
+
+#external
+pub type RouteOptions
+
+#external
+pub type ScheduleOwnerIdentity
+pub fn ScheduleOwnerIdentity::service_id() -> String
+pub impl @Effect.ServiceTag for ScheduleOwnerIdentity
+
+#external
+pub type ScheduleOwnerNamespace
+pub fn ScheduleOwnerNamespace::service_id() -> String
+pub impl @Effect.ServiceTag for ScheduleOwnerNamespace
+
+#external
+pub type Settlement
+pub fn Settlement::outcome(Self) -> String
+pub fn Settlement::receipt_id(Self) -> String
+pub fn Settlement::settled_at(Self) -> @Data.Utc
+pub fn Settlement::settlement_id(Self) -> String
+pub fn Settlement::submission_id(Self) -> String
+
+#external
+pub type SubmissionSettledRecord
+
+#external
+pub type SubmissionSnapshot
+
+#external
+pub type SubmitRequest
+pub fn SubmitRequest::admission_group(Self) -> String?
+pub fn SubmitRequest::agent_id(Self) -> String
+pub fn SubmitRequest::idempotency_key(Self) -> String
+pub fn SubmitRequest::principal(Self) -> String
+
+#external
+pub type SubscriptionPartitionAlarmExtension
+pub fn SubscriptionPartitionAlarmExtension::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn SubscriptionPartitionAlarmExtension::reference_id() -> String
+pub fn SubscriptionPartitionAlarmExtension::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for SubscriptionPartitionAlarmExtension
+
+#external
+pub type SubscriptionPartitionAlarmHandler
+
+#external
+pub type SubscriptionPartitionIdentity
+pub fn SubscriptionPartitionIdentity::service_id() -> String
+pub impl @Effect.ServiceTag for SubscriptionPartitionIdentity
+
+#external
+pub type SubscriptionPartitionNamespace
+pub fn SubscriptionPartitionNamespace::service_id() -> String
+pub impl @Effect.ServiceTag for SubscriptionPartitionNamespace
+
+#external
+pub type ThreadHostMaintenance
+pub fn ThreadHostMaintenance::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn ThreadHostMaintenance::reference_id() -> String
+pub fn ThreadHostMaintenance::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for ThreadHostMaintenance
+
+#external
+pub type ThreadMaintenance
+pub fn ThreadMaintenance::service_id() -> String
+pub fn[E, R] ThreadMaintenance::start(Self, ThreadMaintenanceAdmission) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E : Error, R] ThreadMaintenance::with_mutation(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub impl @Effect.ServiceTag for ThreadMaintenance
+
+#external
+pub type ThreadMaintenanceAdmission
+pub fn ThreadMaintenanceAdmission::from_json(@json.Json) -> Self
+
+#external
+pub type ThreadMaintenanceAlarm
+pub fn[R] ThreadMaintenanceAlarm::cancel_alarm(Self, AlarmRef) -> @Effect.Effect[Unit, Error, R]
+pub fn[A, E : Error, R] ThreadMaintenanceAlarm::defer_wakes(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub fn[R] ThreadMaintenanceAlarm::get_alarm_status(Self, AlarmRef) -> @Effect.Effect[AlarmStatus?, Error, R]
+pub fn[R : @Crypto.HasSecureRandom] ThreadMaintenanceAlarm::schedule_alarm(Self, ThreadMaintenanceAlarmInput) -> @Effect.Effect[Unit, Error, R]
+pub fn[R : @Crypto.HasSecureRandom] ThreadMaintenanceAlarm::schedule_alarm_earlier(Self, ThreadMaintenanceAlarmInput) -> @Effect.Effect[Unit, Error, R]
+pub fn ThreadMaintenanceAlarm::service_id() -> String
+pub fn[A, E : Error, R] ThreadMaintenanceAlarm::transaction(Self, (DefinedAlarmTransaction) -> @Effect.Effect[A, E, R], options? : AlarmTransactionOptions) -> @Effect.Effect[A, Error, R]
+pub impl @Effect.ServiceTag for ThreadMaintenanceAlarm
+
+#external
+pub type ThreadMaintenanceAlarmInput
+
+#external
+pub type ThreadMaintenanceFailpoint
+pub fn[E, R] ThreadMaintenanceFailpoint::hit(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn ThreadMaintenanceFailpoint::service_id() -> String
+pub impl @Effect.ServiceTag for ThreadMaintenanceFailpoint
+
+#external
+pub type ThreadMessageDelivery
+pub fn ThreadMessageDelivery::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn ThreadMessageDelivery::reference_id() -> String
+pub fn ThreadMessageDelivery::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for ThreadMessageDelivery
+
+#external
+pub type ThreadMutationGate
+pub fn[E, R] ThreadMutationGate::await_change(Self, Double) -> @Effect.Effect[Unit, E, R]
+pub fn ThreadMutationGate::observe_change(Self, Double, () -> Unit) -> ThreadMutationGateObserveChangeOut
+pub fn[R] ThreadMutationGate::record_progress(Self, ArrayView[String]) -> @Effect.Effect[Unit, DurableAlarmError, R]
+pub fn[R] ThreadMutationGate::schedule(Self, String, Double, progress_cursor? : Int64) -> @Effect.Effect[Unit, DurableAlarmError, R]
+pub fn ThreadMutationGate::service_id() -> String
+pub fn[A, E : Error, R] ThreadMutationGate::with_mutation(Self, @Effect.Effect[A, E, R], invalidates_recovery? : Bool, lanes? : ArrayView[String]) -> @Effect.Effect[A, Error, R]
+pub fn[A, E, R] ThreadMutationGate::with_snapshot(Self, (Double) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E : Error, R] ThreadMutationGate::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub impl @Effect.ServiceTag for ThreadMutationGate
+
+#external
+pub type ThreadMutationGateObserveChangeOut
+
+#external
+pub type ThreadNativeMaintenance
+pub fn ThreadNativeMaintenance::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn ThreadNativeMaintenance::reference_id() -> String
+pub fn ThreadNativeMaintenance::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for ThreadNativeMaintenance
+
+#external
+pub type ThreadObjectClient
+
+#external
+pub type ThreadObjectDecodeAdminResponseResult
+
+#external
+pub type ThreadObjectEncodeAdminResponseResult
+
+#external
+pub type ThreadObjectIdentity
+pub fn ThreadObjectIdentity::service_id() -> String
+pub impl @Effect.ServiceTag for ThreadObjectIdentity
+
+#external
+pub type ThreadObjectInput
+
+#external
+pub type ThreadObjectNamespace
+pub fn ThreadObjectNamespace::get(Self, String) -> ThreadObjectClient
+pub fn ThreadObjectNamespace::service_id() -> String
+pub impl @Effect.ServiceTag for ThreadObjectNamespace
+
+#external
+pub type ThreadObjectOptionsHandle
+
+#external
+pub type ThreadObjectPlacement
+pub fn ThreadObjectPlacement::owns_thread(Self, String) -> Bool
+pub fn ThreadObjectPlacement::service_id() -> String
+pub impl @Effect.ServiceTag for ThreadObjectPlacement
+
+#external
+pub type ThreadObjectPorts
+pub fn[E, R] ThreadObjectPorts::handle(Self, ThreadObjectPortsRequest) -> @Effect.Effect[ThreadObjectPortsHandleResult, E, R]
+pub fn[R] ThreadObjectPorts::lookup_submission(Self, String) -> @Effect.Effect[SubmissionSnapshot?, @Agent.LedgerError, R]
+pub fn ThreadObjectPorts::service_id() -> String
+pub impl @Effect.ServiceTag for ThreadObjectPorts
+
+#external
+pub type ThreadObjectPortsHandleResult
+
+#external
+pub type ThreadObjectPortsRequest
+
+pub struct ThreadObjectProvided {
+  do_storage_config : @Effect.Provided[@AgentStorageCloudflare.DoStorageConfig]
+  durable_agent_runtime : @Effect.Provided[@Agent.DurableAgentRuntime]
+  durable_alarm_service : @Effect.Provided[DurableAlarmService]
+  message_delivery_store : @Effect.Provided[@Agent.MessageDeliveryStore]
+  run_storage : @Effect.Provided[@Agent.RunStorage]
+  settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
+  sql_client : @Effect.Provided[@Sql.SqlClient]
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  submission_ledger : @Effect.Provided[@Agent.SubmissionLedger]
+  thread_maintenance : @Effect.Provided[ThreadMaintenance]
+  thread_mutation_gate : @Effect.Provided[ThreadMutationGate]
+  thread_object_ports : @Effect.Provided[ThreadObjectPorts]
+  thread_projection_maintenance : @Effect.Provided[@Agent.ThreadProjectionMaintenance]
+  thread_publication : @Effect.Provided[ThreadPublication]
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+  thread_store : @Effect.Provided[@Agent.ThreadStore]
+  wake_scheduler : @Effect.Provided[@Agent.WakeScheduler]
+}
+pub impl @Agent.HasDurableAgentRuntime for ThreadObjectProvided
+pub impl @Agent.HasMessageDeliveryStore for ThreadObjectProvided
+pub impl @Agent.HasRunStorage for ThreadObjectProvided
+pub impl @Agent.HasSettlementPublisher for ThreadObjectProvided
+pub impl @Agent.HasStorageOwner for ThreadObjectProvided
+pub impl @Agent.HasSubmissionLedger for ThreadObjectProvided
+pub impl @Agent.HasThreadProjectionMaintenance for ThreadObjectProvided
+pub impl @Agent.HasThreadReader for ThreadObjectProvided
+pub impl @Agent.HasThreadStore for ThreadObjectProvided
+pub impl @Agent.HasWakeScheduler for ThreadObjectProvided
+pub impl HasDurableAlarmService for ThreadObjectProvided
+pub impl HasThreadMaintenance for ThreadObjectProvided
+pub impl HasThreadMutationGate for ThreadObjectProvided
+pub impl HasThreadObjectPorts for ThreadObjectProvided
+pub impl HasThreadPublication for ThreadObjectProvided
+pub impl @AgentStorageCloudflare.HasDoStorageConfig for ThreadObjectProvided
+pub impl @Sql.HasSqlClient for ThreadObjectProvided
+
+pub struct ThreadObjectProvided2 {
+  cloudflare_durable_runtime_config : @Effect.Provided[CloudflareDurableRuntimeConfig]
+  thread_object_identity : @Effect.Provided[ThreadObjectIdentity]
+  thread_object_placement : @Effect.Provided[ThreadObjectPlacement]
+  durable_runtime_config : @Effect.Provided[@Agent.DurableRuntimeConfig]
+  digest : @Effect.Provided[@Crypto.Digest]
+  secure_random : @Effect.Provided[@Crypto.SecureRandom]
+  do_storage_failpoint : @Effect.Provided[@AgentStorageCloudflare.DoStorageFailpoint]
+  durable_runtime_failpoint : @Effect.Provided[@Agent.DurableRuntimeFailpoint]
+  thread_maintenance_failpoint : @Effect.Provided[ThreadMaintenanceFailpoint]
+  run_context_preparation : @Effect.Provided[@Agent.RunContextPreparation]
+  run_tool_authorization : @Effect.Provided[@Agent.RunToolAuthorization]
+  tool_reconciler : @Effect.Provided[@Agent.ToolReconciler]
+}
+pub impl @Agent.HasDurableRuntimeConfig for ThreadObjectProvided2
+pub impl @Agent.HasDurableRuntimeFailpoint for ThreadObjectProvided2
+pub impl @Agent.HasRunContextPreparation for ThreadObjectProvided2
+pub impl @Agent.HasRunToolAuthorization for ThreadObjectProvided2
+pub impl @Agent.HasToolReconciler for ThreadObjectProvided2
+pub impl HasCloudflareDurableRuntimeConfig for ThreadObjectProvided2
+pub impl HasThreadMaintenanceFailpoint for ThreadObjectProvided2
+pub impl HasThreadObjectIdentity for ThreadObjectProvided2
+pub impl HasThreadObjectPlacement for ThreadObjectProvided2
+pub impl @AgentStorageCloudflare.HasDoStorageFailpoint for ThreadObjectProvided2
+pub impl @Crypto.HasDigest for ThreadObjectProvided2
+pub impl @Crypto.HasSecureRandom for ThreadObjectProvided2
+
+pub struct ThreadObjectProvided3 {
+  cloudflare_durable_runtime_config : @Effect.Provided[CloudflareDurableRuntimeConfig]
+  digest : @Effect.Provided[@Crypto.Digest]
+  do_storage_failpoint : @Effect.Provided[@AgentStorageCloudflare.DoStorageFailpoint]
+  durable_runtime_config : @Effect.Provided[@Agent.DurableRuntimeConfig]
+  durable_runtime_failpoint : @Effect.Provided[@Agent.DurableRuntimeFailpoint]
+  run_context_preparation : @Effect.Provided[@Agent.RunContextPreparation]
+  run_tool_authorization : @Effect.Provided[@Agent.RunToolAuthorization]
+  secure_random : @Effect.Provided[@Crypto.SecureRandom]
+  thread_maintenance_failpoint : @Effect.Provided[ThreadMaintenanceFailpoint]
+  thread_object_placement : @Effect.Provided[ThreadObjectPlacement]
+  tool_reconciler : @Effect.Provided[@Agent.ToolReconciler]
+}
+pub impl @Agent.HasDurableRuntimeConfig for ThreadObjectProvided3
+pub impl @Agent.HasDurableRuntimeFailpoint for ThreadObjectProvided3
+pub impl @Agent.HasRunContextPreparation for ThreadObjectProvided3
+pub impl @Agent.HasRunToolAuthorization for ThreadObjectProvided3
+pub impl @Agent.HasToolReconciler for ThreadObjectProvided3
+pub impl HasCloudflareDurableRuntimeConfig for ThreadObjectProvided3
+pub impl HasThreadMaintenanceFailpoint for ThreadObjectProvided3
+pub impl HasThreadObjectPlacement for ThreadObjectProvided3
+pub impl @AgentStorageCloudflare.HasDoStorageFailpoint for ThreadObjectProvided3
+pub impl @Crypto.HasDigest for ThreadObjectProvided3
+pub impl @Crypto.HasSecureRandom for ThreadObjectProvided3
+
+#external
+pub type ThreadPublication
+pub fn[R] ThreadPublication::prepare_generation(Self, Int64) -> @Effect.Effect[Unit, DurableAlarmError, R]
+pub fn ThreadPublication::service_id() -> String
+pub impl @Effect.ServiceTag for ThreadPublication
+
+#external
+pub type ThreadRecoveryEvents
+pub fn[R] ThreadRecoveryEvents::publish(Self, ThreadRecoveryFaultEvent) -> @Effect.Effect[Unit, DurableAlarmError, R]
+pub fn ThreadRecoveryEvents::service_id() -> String
+pub impl @Effect.ServiceTag for ThreadRecoveryEvents
+
+#external
+pub type ThreadRecoveryFaultEvent
+
+#external
+pub type UnknownResolutionCommand
+pub fn UnknownResolutionCommand::author(Self) -> String
+pub fn UnknownResolutionCommand::reason(Self) -> String
+pub fn UnknownResolutionCommand::submission_id(Self) -> String
+pub fn UnknownResolutionCommand::tool_call_id(Self) -> String
+
+#external
+pub type UnknownResolutionIntent
+pub fn UnknownResolutionIntent::author(Self) -> String
+pub fn UnknownResolutionIntent::canonical_record_id(Self) -> String?
+pub fn UnknownResolutionIntent::reason(Self) -> String
+pub fn UnknownResolutionIntent::resolved_at(Self) -> @Data.Utc
+pub fn UnknownResolutionIntent::submission_id(Self) -> String
+pub fn UnknownResolutionIntent::tool_call_id(Self) -> String
+
+// Type aliases
+
+// Traits
+pub(open) trait HasBrowserCredentialAccess {
+  fn browser_credential_access_cap(Self) -> @Effect.Provided[BrowserCredentialAccess]
+}
+pub impl HasBrowserCredentialAccess for @Effect.Provided[BrowserCredentialAccess]
+
+pub(open) trait HasBrowserQuickActionBrowserBinding {
+  fn browser_quick_action_browser_binding_cap(Self) -> @Effect.Provided[BrowserQuickActionBrowserBinding]
+}
+pub impl HasBrowserQuickActionBrowserBinding for @Effect.Provided[BrowserQuickActionBrowserBinding]
+
+pub(open) trait HasBrowserRunInteractiveBinding {
+  fn browser_run_interactive_binding_cap(Self) -> @Effect.Provided[BrowserRunInteractiveBinding]
+}
+pub impl HasBrowserRunInteractiveBinding for @Effect.Provided[BrowserRunInteractiveBinding]
+
+pub(open) trait HasBrowserRunInteractiveHost {
+  fn browser_run_interactive_host_cap(Self) -> @Effect.Provided[BrowserRunInteractiveHost]
+}
+pub impl HasBrowserRunInteractiveHost for @Effect.Provided[BrowserRunInteractiveHost]
+
+pub(open) trait HasBrowserRunSessionLifecycle {
+  fn browser_run_session_lifecycle_cap(Self) -> @Effect.Provided[BrowserRunSessionLifecycle]
+}
+pub impl HasBrowserRunSessionLifecycle for @Effect.Provided[BrowserRunSessionLifecycle]
+
+pub(open) trait HasBrowserSessions {
+  fn browser_sessions_cap(Self) -> @Effect.Provided[BrowserSessions]
+}
+pub impl HasBrowserSessions for @Effect.Provided[BrowserSessions]
+
+pub(open) trait HasCloudflareDurableRuntimeConfig {
+  fn cloudflare_durable_runtime_config_cap(Self) -> @Effect.Provided[CloudflareDurableRuntimeConfig]
+}
+pub impl HasCloudflareDurableRuntimeConfig for @Effect.Provided[CloudflareDurableRuntimeConfig]
+
+pub(open) trait HasCloudflareThreadClient {
+  fn cloudflare_thread_client_cap(Self) -> @Effect.Provided[CloudflareThreadClient]
+}
+pub impl HasCloudflareThreadClient for @Effect.Provided[CloudflareThreadClient]
+
+pub(open) trait HasDurableAlarmService {
+  fn durable_alarm_service_cap(Self) -> @Effect.Provided[DurableAlarmService]
+}
+pub impl HasDurableAlarmService for @Effect.Provided[DurableAlarmService]
+
+pub(open) trait HasDurableObjectContext {
+  fn durable_object_context_cap(Self) -> @Effect.Provided[DurableObjectContext]
+}
+pub impl HasDurableObjectContext for @Effect.Provided[DurableObjectContext]
+
+pub(open) trait HasMemoryObjectNamespace {
+  fn memory_object_namespace_cap(Self) -> @Effect.Provided[MemoryObjectNamespace]
+}
+pub impl HasMemoryObjectNamespace for @Effect.Provided[MemoryObjectNamespace]
+
+pub(open) trait HasScheduleOwnerIdentity {
+  fn schedule_owner_identity_cap(Self) -> @Effect.Provided[ScheduleOwnerIdentity]
+}
+pub impl HasScheduleOwnerIdentity for @Effect.Provided[ScheduleOwnerIdentity]
+
+pub(open) trait HasScheduleOwnerNamespace {
+  fn schedule_owner_namespace_cap(Self) -> @Effect.Provided[ScheduleOwnerNamespace]
+}
+pub impl HasScheduleOwnerNamespace for @Effect.Provided[ScheduleOwnerNamespace]
+
+pub(open) trait HasSubscriptionPartitionIdentity {
+  fn subscription_partition_identity_cap(Self) -> @Effect.Provided[SubscriptionPartitionIdentity]
+}
+pub impl HasSubscriptionPartitionIdentity for @Effect.Provided[SubscriptionPartitionIdentity]
+
+pub(open) trait HasSubscriptionPartitionNamespace {
+  fn subscription_partition_namespace_cap(Self) -> @Effect.Provided[SubscriptionPartitionNamespace]
+}
+pub impl HasSubscriptionPartitionNamespace for @Effect.Provided[SubscriptionPartitionNamespace]
+
+pub(open) trait HasThreadMaintenance {
+  fn thread_maintenance_cap(Self) -> @Effect.Provided[ThreadMaintenance]
+}
+pub impl HasThreadMaintenance for @Effect.Provided[ThreadMaintenance]
+
+pub(open) trait HasThreadMaintenanceAlarm {
+  fn thread_maintenance_alarm_cap(Self) -> @Effect.Provided[ThreadMaintenanceAlarm]
+}
+pub impl HasThreadMaintenanceAlarm for @Effect.Provided[ThreadMaintenanceAlarm]
+
+pub(open) trait HasThreadMaintenanceFailpoint {
+  fn thread_maintenance_failpoint_cap(Self) -> @Effect.Provided[ThreadMaintenanceFailpoint]
+}
+pub impl HasThreadMaintenanceFailpoint for @Effect.Provided[ThreadMaintenanceFailpoint]
+
+pub(open) trait HasThreadMutationGate {
+  fn thread_mutation_gate_cap(Self) -> @Effect.Provided[ThreadMutationGate]
+}
+pub impl HasThreadMutationGate for @Effect.Provided[ThreadMutationGate]
+
+pub(open) trait HasThreadObjectIdentity {
+  fn thread_object_identity_cap(Self) -> @Effect.Provided[ThreadObjectIdentity]
+}
+pub impl HasThreadObjectIdentity for @Effect.Provided[ThreadObjectIdentity]
+
+pub(open) trait HasThreadObjectNamespace {
+  fn thread_object_namespace_cap(Self) -> @Effect.Provided[ThreadObjectNamespace]
+}
+pub impl HasThreadObjectNamespace for @Effect.Provided[ThreadObjectNamespace]
+
+pub(open) trait HasThreadObjectPlacement {
+  fn thread_object_placement_cap(Self) -> @Effect.Provided[ThreadObjectPlacement]
+}
+pub impl HasThreadObjectPlacement for @Effect.Provided[ThreadObjectPlacement]
+
+pub(open) trait HasThreadObjectPorts {
+  fn thread_object_ports_cap(Self) -> @Effect.Provided[ThreadObjectPorts]
+}
+pub impl HasThreadObjectPorts for @Effect.Provided[ThreadObjectPorts]
+
+pub(open) trait HasThreadPublication {
+  fn thread_publication_cap(Self) -> @Effect.Provided[ThreadPublication]
+}
+pub impl HasThreadPublication for @Effect.Provided[ThreadPublication]
+
+pub(open) trait HasThreadRecoveryEvents {
+  fn thread_recovery_events_cap(Self) -> @Effect.Provided[ThreadRecoveryEvents]
+}
+pub impl HasThreadRecoveryEvents for @Effect.Provided[ThreadRecoveryEvents]

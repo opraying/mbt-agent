@@ -1,0 +1,433 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentStorageSql"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/agent/Agent",
+  "opraying/effect/Crypto",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+}
+
+// Values
+pub fn[E, R] selected_read_owner_override() -> @Effect.Effect[SelectedReadOwner?, E, R]
+
+pub fn[R : @Agent.HasActivityMutationFailpoint + @Effect.HasScope + @Sql.HasSqlClient] sql_activity_store_make_sql_activity_store(SqlActivityStoreTransact, initialize_namespace? : @Effect.Effect[Unit, @Agent.ActivityStoreError, @Sql.SqlClient], namespace_? : String) -> @Effect.Effect[SqlActivityStoreMakeSqlActivityStoreResult, Error, R]
+
+pub fn[R] sql_admission_facts_decode_abort_fact(submission_id~ : String, author~ : String, reason~ : String, requested_at~ : String) -> @Effect.Effect[AbortIntent, @Schema.SchemaError, R]
+
+pub fn[R] sql_admission_facts_decode_admission_fact(SqlAdmissionFactsRow) -> @Effect.Effect[ThreadAdmission, @Schema.SchemaError, R]
+
+pub fn[R] sql_admission_facts_decode_approval_fact(submission_id~ : String, tool_call_id~ : String, decision~ : String, resolver~ : String, reason~ : String, decided_at~ : String) -> @Effect.Effect[ApprovalDecisionIntent, @Schema.SchemaError, R]
+
+pub fn[R] sql_admission_facts_decode_resolution_fact(submission_id~ : String, tool_call_id~ : String, resolution_kind~ : String, author~ : String, reason~ : String, resolution_json~ : String, resolved_at~ : String) -> @Effect.Effect[UnknownResolutionIntent, @Schema.SchemaError, R]
+
+pub fn[R : @Crypto.HasDigest] sql_canonical_storage_capture_prepared_record_storage(AppendRequest) -> @Effect.Effect[Array[SqlCanonicalStorageCapturePreparedRecordStorageResultItem], @Agent.ThreadStoreError, R]
+
+pub fn[R : @Crypto.HasDigest] sql_canonical_storage_capture_record_storage(AgentStorageSqlJson?, String) -> @Effect.Effect[SqlCanonicalStorageCaptureRecordStorageResult, @Agent.ThreadStoreError, R]
+
+pub fn[R] sql_canonical_storage_definition_json(@Sql.SqlClient, namespace_? : String, alias_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn[R] sql_canonical_storage_hot_record_json(@Sql.SqlClient, namespace_? : String, alias_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_canonical_storage_make_canonical_storage(namespace_? : String) -> @Effect.Effect[SqlCanonicalStorageMakeCanonicalStorageResult, E, R]
+
+pub fn[R] sql_canonical_storage_record_batch_id(@Sql.SqlClient, namespace_? : String, alias_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn[R] sql_canonical_storage_run_identity(@Sql.SqlClient, @Sql.Fragment, namespace_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn[R] sql_canonical_storage_run_key(@Sql.SqlClient, @Sql.Fragment, @Sql.Fragment, namespace_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn[R] sql_canonical_storage_stored_batch_header(@Sql.SqlClient, alias_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn[E, R : @Sql.HasSqlClient] sql_journal_make_sql_executions(namespace_? : String) -> @Effect.Effect[SqlJournalMakeSqlExecutionsResult, E, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Effect.HasScope + @Sql.HasSqlClient] sql_journal_make_sql_journal(SqlJournalOptions) -> @Effect.Effect[SqlJournalMakeSqlJournalResult, E, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Effect.HasScope + @Sql.HasSqlClient] sql_journal_make_sql_journal_kernel(SqlJournalOptions) -> @Effect.Effect[SqlJournalMakeSqlJournalKernelResult, E, R]
+
+pub fn[V, E, R : @Effect.HasScope] sql_journal_sql_storage_owner(@Sql.SqlClient, V) -> @Effect.Effect[StorageOwnerService, E, R]
+
+pub fn[V, R : @Sql.HasSqlClient] sql_lifecycle_publication_make_sql_lifecycle_publication(namespace_? : String, V) -> @Effect.Effect[SqlLifecyclePublicationMakeSqlLifecyclePublicationResult?, @Agent.LifecyclePublicationError, R]
+
+pub fn[E, R : HasSqlLifecycleRetainer] sql_lifecycle_retainer() -> @Effect.Effect[SqlLifecycleRetainer, E, R]
+
+pub fn[E, R] sql_lifecycle_source_override() -> @Effect.Effect[SqlLifecycleSource?, E, R]
+
+pub fn[R : @Sql.HasSqlClient] sql_message_delivery_store_assert_legacy_message_publication_drained(namespace_? : String) -> @Effect.Effect[Unit, @Agent.MessageDeliveryError, R]
+
+pub fn[R : @Sql.HasSqlClient] sql_message_delivery_store_backfill_peer_message_retention(namespace_? : String) -> @Effect.Effect[Unit, Error, R]
+
+pub fn[R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_message_delivery_store_make_sql_message_delivery_store(StorageOwnerService, max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double, namespace_? : String, max_stored_value_bytes? : Double) -> @Effect.Effect[SqlMessageDeliveryStoreMakeSqlMessageDeliveryStoreResult, @Agent.MessageDeliveryError, R]
+
+pub fn sql_message_delivery_store_message_delivery_metadata(record? : SqlMessageDeliveryStoreRecord) -> String
+
+pub fn[R : @Agent.HasStorageOwner] sql_message_delivery_store_publish_canonical_deliveries(records? : ArrayView[SqlMessageDeliveryStoreRecordsItem]) -> @Effect.Effect[Unit, @Agent.MessageDeliveryError, R]
+
+pub fn[R : @Effect.HasScope] sql_message_delivery_store_register_canonical_message_writer(StorageOwnerService, store? : SqlMessageDeliveryStoreStore) -> @Effect.Effect[Unit, @Agent.MessageDeliveryError, R]
+
+pub fn sql_observation_offset_format_observation_offset(String, String, Double) -> String
+
+pub fn sql_observation_offset_make_observation_offset_parser(String, (String, @Schema.SchemaError) -> @Agent.ThreadStoreError) -> SqlObservationOffsetMakeObservationOffsetParserOut
+
+pub fn[E, R : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] sql_run_storage_make_sql_run_storage(journal_kernel? : SqlRunStorageJournalKernel, SqlThreadStoreOptions, SqlSubmissionLedgerOptions) -> @Effect.Effect[SqlRunStorageMakeSqlRunStorageResult, E, R]
+
+pub fn[V, E, R : @Sql.HasSqlClient + HasSqlScheduleWriteTransaction] sql_schedule_store_make_sql_schedule_store(namespace_? : String, V) -> @Effect.Effect[SqlScheduleStoreMakeSqlScheduleStoreResult, E, R]
+
+pub fn[E, R : HasSqlScheduleWriteTransaction] sql_schedule_write_transaction() -> @Effect.Effect[SqlScheduleWriteTransaction, E, R]
+
+pub fn[C] sql_storage_make_row_decoder((CorruptionErrorFields) -> C) -> SqlStorageMakeRowDecoderOut
+
+pub fn[E, R : @Sql.HasSqlClient] sql_storage_make_sql_query(namespace_? : String) -> @Effect.Effect[SqlStorageMakeSqlQueryResult, E, R]
+
+pub fn sql_storage_make_sql_transaction(@Sql.SqlClient, begin~ : String, prelude? : @Effect.Effect[Unit, @Sql.SqlError, @Effect.NoEnv]) -> SqlStorageMakeSqlTransactionOut
+
+pub fn[E, R] sql_storage_progress_override() -> @Effect.Effect[SqlStorageProgress?, E, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] sql_submission_ledger_make_sql_submission_ledger(SqlJournal, SqlSubmissionLedgerOptions) -> @Effect.Effect[SqlSubmissionLedgerMakeSqlSubmissionLedgerResult, E, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] sql_submission_ledger_make_sql_submission_ledger_kernel(SqlJournal, SqlSubmissionLedgerOptions) -> @Effect.Effect[SqlSubmissionLedgerMakeSqlSubmissionLedgerKernelResult, E, R]
+
+pub fn sql_submission_rows_make_submission_row_fields(SqlSubmissionRowsT0) -> SqlSubmissionRowsMakeSubmissionRowFieldsOut
+
+pub fn[R : @Sql.HasSqlClient] sql_subscription_store_backfill_subscription_settlement_observation() -> @Effect.Effect[Unit, Error, R]
+
+pub fn[R : @Sql.HasSqlClient] sql_subscription_store_make_sql_subscription_store(tenant_id~ : String, address~ : String, SqlSubscriptionStoreOptions) -> @Effect.Effect[SqlSubscriptionStoreMakeSqlSubscriptionStoreResult, @Agent.SubscriptionError, R]
+
+pub fn[R] sql_thread_archive_range_canonical_batch_bytes(@Sql.SqlClient, namespace_? : String, alias_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn sql_thread_archive_range_canonical_batch_header_json(batch_id~ : String, producer_id~ : String) -> String
+
+pub fn[R] sql_thread_archive_range_canonical_batch_json(@Sql.SqlClient, namespace_? : String, alias_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn[R] sql_thread_archive_range_canonical_record_json(@Sql.SqlClient, namespace_? : String, alias_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
+
+pub fn[E, R : @Sql.HasSqlClient] sql_thread_archive_range_make_sql_thread_archive_range(SqlArchiveTransactions, namespace_? : String) -> @Effect.Effect[SqlThreadArchiveRangeMakeSqlThreadArchiveRangeResult, E, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_thread_import_make_sql_thread_import(SqlThreadImportOptions) -> @Effect.Effect[SqlThreadImportMakeSqlThreadImportResult, E, R]
+
+pub fn sql_thread_native_reads_canonical_record_metadata(SqlThreadNativeReadsRecord) -> SqlThreadNativeReadsCanonicalRecordMetadataOut
+
+pub fn sql_thread_native_reads_canonical_record_pointers(RecordEnvelope) -> SqlThreadNativeReadsCanonicalRecordPointersOut
+
+pub fn[R] sql_thread_native_reads_decode_stored_execution(thread_id~ : String, run_id~ : String, input_sequence~ : Double, revision~ : Double, checkpoint_json~ : String, last_commit_id~ : String, last_commit_digest~ : String) -> @Effect.Effect[ExecutionCheckpoint, @Agent.ThreadStoreError, R]
+
+pub fn[E, R : @Sql.HasSqlClient] sql_thread_native_reads_make_execution_read(namespace_? : String) -> @Effect.Effect[SqlThreadNativeReadsMakeExecutionReadResult, E, R]
+
+pub fn[E, R : @Sql.HasSqlClient] sql_thread_native_reads_make_initial_progress_read(namespace_? : String) -> @Effect.Effect[SqlThreadNativeReadsMakeInitialProgressReadResult, E, R]
+
+pub fn[E, R : @Sql.HasSqlClient] sql_thread_native_reads_make_selected_reads(SqlThreadNativeReadsEnvelope, namespace_? : String) -> @Effect.Effect[SqlThreadNativeReadsMakeSelectedReadsResult, E, R]
+
+pub fn[R : @Sql.HasSqlClient] sql_thread_native_reads_upgrade_execution_checkpoints(namespace_? : String) -> @Effect.Effect[Unit, @Agent.ThreadStoreError, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_thread_store_make_sql_thread_store(SqlJournal, SqlThreadStoreOptions) -> @Effect.Effect[SqlThreadStoreMakeSqlThreadStoreResult, E, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_thread_store_make_sql_thread_store_kernel(SqlJournal, SqlThreadStoreOptions) -> @Effect.Effect[SqlThreadStoreMakeSqlThreadStoreKernelResult, E, R]
+
+pub fn[R : @Crypto.HasDigest] sql_thread_store_prepare_sql_append(AppendRequest, String) -> @Effect.Effect[SqlThreadStorePrepareSqlAppendResult, @Agent.ThreadStoreError, R]
+
+pub fn[R : @Crypto.HasDigest] sql_thread_store_sql_commit_intent_digest(String, ArrayView[RecordEnvelope]) -> @Effect.Effect[String, @Agent.DigestError, R]
+
+pub fn[R : @Sql.HasSqlClient] sql_thread_work_create_sql_thread_work_tables(namespace_? : String) -> @Effect.Effect[Unit, @Agent.ThreadStoreError, R]
+
+pub fn[E, R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_thread_work_make_sql_thread_work(namespace_? : String) -> @Effect.Effect[SqlThreadWorkMakeSqlThreadWorkResult, E, R]
+
+pub fn[R : @Sql.HasSqlClient] sql_thread_work_upgrade_sql_thread_work_index(namespace_? : String) -> @Effect.Effect[Unit, @Agent.ThreadStoreError, R]
+
+pub fn sqlite_layout_inspection_make_sqlite_layout_inspection(SqliteLayoutInspectionOptions) -> SqliteLayoutInspectionMakeSqliteLayoutInspectionOut
+
+pub fn sqlite_layout_inspection_same_sqlite_layout_statement(String, String) -> Bool
+
+// Errors
+pub(all) suberror SqlStorageProgressError {
+  SqlStorageProgressError(operation~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn SqlStorageProgressError::from_raw(@Effect.RawError) -> Self
+pub impl Show for SqlStorageProgressError
+
+// Types and methods
+#external
+pub type AbortIntent
+pub fn AbortIntent::author(Self) -> String
+pub fn AbortIntent::canonical_record_id(Self) -> String?
+pub fn AbortIntent::reason(Self) -> String
+pub fn AbortIntent::requested_at(Self) -> @Data.Utc
+pub fn AbortIntent::submission_id(Self) -> String
+
+#external
+pub type AgentStorageSqlJson
+
+#external
+pub type AppendRequest
+
+#external
+pub type ApprovalDecisionIntent
+pub fn ApprovalDecisionIntent::canonical_record_id(Self) -> String?
+pub fn ApprovalDecisionIntent::decided_at(Self) -> @Data.Utc
+pub fn ApprovalDecisionIntent::decision(Self) -> String
+pub fn ApprovalDecisionIntent::reason(Self) -> String
+pub fn ApprovalDecisionIntent::resolver(Self) -> String
+pub fn ApprovalDecisionIntent::submission_id(Self) -> String
+pub fn ApprovalDecisionIntent::tool_call_id(Self) -> String
+
+#external
+pub type CorruptionErrorFields
+
+#external
+pub type ExecutionCheckpoint
+pub fn ExecutionCheckpoint::batch_id(Self) -> String
+pub fn ExecutionCheckpoint::canonical_records(Self) -> Double
+pub fn ExecutionCheckpoint::operational(Self) -> Array[RecordEnvelope]
+pub fn ExecutionCheckpoint::original_sequence(Self) -> Double
+pub fn ExecutionCheckpoint::through_sequence(Self) -> Double
+
+#external
+pub type RecordEnvelope
+
+#external
+pub type ScheduleStoreFailure
+
+#external
+pub type SelectedReadOwner
+pub fn SelectedReadOwner::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn SelectedReadOwner::reference_id() -> String
+pub fn SelectedReadOwner::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for SelectedReadOwner
+
+#external
+pub type SqlActivityStoreMakeSqlActivityStoreResult
+
+#external
+pub type SqlActivityStoreTransact
+
+#external
+pub type SqlAdmissionFactsRow
+pub fn SqlAdmissionFactsRow::from_json(@json.Json) -> Self
+
+#external
+pub type SqlArchiveTransactions
+
+#external
+pub type SqlCanonicalStorageCapturePreparedRecordStorageResultItem
+pub fn SqlCanonicalStorageCapturePreparedRecordStorageResultItem::canonical(Self) -> RecordEnvelope
+pub fn SqlCanonicalStorageCapturePreparedRecordStorageResultItem::record_bytes(Self) -> Double
+pub fn SqlCanonicalStorageCapturePreparedRecordStorageResultItem::record_id(Self) -> String
+pub fn SqlCanonicalStorageCapturePreparedRecordStorageResultItem::record_json(Self) -> String
+
+#external
+pub type SqlCanonicalStorageCaptureRecordStorageResult
+pub fn SqlCanonicalStorageCaptureRecordStorageResult::created_at_json(Self) -> String
+pub fn SqlCanonicalStorageCaptureRecordStorageResult::envelope_digest(Self) -> String
+pub fn SqlCanonicalStorageCaptureRecordStorageResult::payload_json(Self) -> String
+pub fn SqlCanonicalStorageCaptureRecordStorageResult::record_id_json(Self) -> String
+
+#external
+pub type SqlCanonicalStorageMakeCanonicalStorageResult
+
+#external
+pub type SqlJournal
+
+#external
+pub type SqlJournalMakeSqlExecutionsResult
+
+#external
+pub type SqlJournalMakeSqlJournalKernelResult
+
+#external
+pub type SqlJournalMakeSqlJournalResult
+
+#external
+pub type SqlJournalOptions
+
+#external
+pub type SqlLifecyclePublicationInput
+
+#external
+pub type SqlLifecyclePublicationMakeSqlLifecyclePublicationResult
+
+#external
+pub type SqlLifecycleRetainer
+pub fn[R] SqlLifecycleRetainer::retain_many(Self, ArrayView[SqlLifecyclePublicationInput]) -> @Effect.Effect[Unit, @Agent.LifecyclePublicationError, R]
+pub fn SqlLifecycleRetainer::service_id() -> String
+pub impl @Effect.ServiceTag for SqlLifecycleRetainer
+
+#external
+pub type SqlLifecycleSource
+pub fn SqlLifecycleSource::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn SqlLifecycleSource::reference_id() -> String
+pub fn SqlLifecycleSource::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for SqlLifecycleSource
+
+#external
+pub type SqlMessageDeliveryStoreMakeSqlMessageDeliveryStoreResult
+
+#external
+pub type SqlMessageDeliveryStoreRecord
+
+#external
+pub type SqlMessageDeliveryStoreRecordsItem
+
+#external
+pub type SqlMessageDeliveryStoreStore
+
+#external
+pub type SqlObservationOffsetMakeObservationOffsetParserOut
+
+#external
+pub type SqlRunStorageJournalKernel
+
+#external
+pub type SqlRunStorageMakeSqlRunStorageResult
+pub fn SqlRunStorageMakeSqlRunStorageResult::owner(Self) -> StorageOwnerService
+
+#external
+pub type SqlScheduleStoreMakeSqlScheduleStoreResult
+
+#external
+pub type SqlScheduleWriteTransaction
+pub fn[A, R] SqlScheduleWriteTransaction::run(Self, @Effect.Effect[A, ScheduleStoreFailure, @Effect.NoEnv], String) -> @Effect.Effect[A, Error, R]
+pub fn SqlScheduleWriteTransaction::service_id() -> String
+pub impl @Effect.ServiceTag for SqlScheduleWriteTransaction
+
+#external
+pub type SqlStorageMakeRowDecoderOut
+
+#external
+pub type SqlStorageMakeSqlQueryResult
+
+#external
+pub type SqlStorageMakeSqlTransactionOut
+
+#external
+pub type SqlStorageProgress
+pub fn SqlStorageProgress::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn SqlStorageProgress::reference_id() -> String
+pub fn SqlStorageProgress::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for SqlStorageProgress
+
+#external
+pub type SqlSubmissionLedgerMakeSqlSubmissionLedgerKernelResult
+
+#external
+pub type SqlSubmissionLedgerMakeSqlSubmissionLedgerResult
+
+#external
+pub type SqlSubmissionLedgerOptions
+
+#external
+pub type SqlSubmissionRowsMakeSubmissionRowFieldsOut
+
+#external
+pub type SqlSubmissionRowsT0
+
+#external
+pub type SqlSubscriptionStoreMakeSqlSubscriptionStoreResult
+
+#external
+pub type SqlSubscriptionStoreOptions
+pub fn SqlSubscriptionStoreOptions::from_json(@json.Json) -> Self
+
+#external
+pub type SqlThreadArchiveRangeMakeSqlThreadArchiveRangeResult
+
+#external
+pub type SqlThreadImportMakeSqlThreadImportResult
+
+#external
+pub type SqlThreadImportOptions
+
+#external
+pub type SqlThreadNativeReadsCanonicalRecordMetadataOut
+pub fn SqlThreadNativeReadsCanonicalRecordMetadataOut::run_ids(Self) -> Array[String]
+
+#external
+pub type SqlThreadNativeReadsCanonicalRecordPointersOut
+pub fn SqlThreadNativeReadsCanonicalRecordPointersOut::refusal_reservation(Self) -> String?
+pub fn SqlThreadNativeReadsCanonicalRecordPointersOut::tool_settlements(Self) -> Array[String]
+
+#external
+pub type SqlThreadNativeReadsEnvelope
+
+#external
+pub type SqlThreadNativeReadsMakeExecutionReadResult
+
+#external
+pub type SqlThreadNativeReadsMakeInitialProgressReadResult
+
+#external
+pub type SqlThreadNativeReadsMakeSelectedReadsResult
+
+#external
+pub type SqlThreadNativeReadsRecord
+
+#external
+pub type SqlThreadStoreMakeSqlThreadStoreKernelResult
+
+#external
+pub type SqlThreadStoreMakeSqlThreadStoreResult
+
+#external
+pub type SqlThreadStoreOptions
+
+#external
+pub type SqlThreadStorePrepareSqlAppendResult
+pub fn SqlThreadStorePrepareSqlAppendResult::batch_bytes(Self) -> Double
+pub fn SqlThreadStorePrepareSqlAppendResult::batch_header_json(Self) -> String
+pub fn SqlThreadStorePrepareSqlAppendResult::batch_id(Self) -> String
+pub fn SqlThreadStorePrepareSqlAppendResult::batch_json(Self) -> String
+pub fn SqlThreadStorePrepareSqlAppendResult::commit_digest(Self) -> String
+pub fn SqlThreadStorePrepareSqlAppendResult::expected_tail_sequence(Self) -> Double
+pub fn SqlThreadStorePrepareSqlAppendResult::producer_id_json(Self) -> String
+pub fn SqlThreadStorePrepareSqlAppendResult::thread_id(Self) -> String
+
+#external
+pub type SqlThreadWorkMakeSqlThreadWorkResult
+
+#external
+pub type SqliteLayoutInspectionMakeSqliteLayoutInspectionOut
+
+#external
+pub type SqliteLayoutInspectionOptions
+
+#external
+pub type StorageOwnerService
+
+#external
+pub type ThreadAdmission
+pub fn ThreadAdmission::admission_group(Self) -> String?
+pub fn ThreadAdmission::agent_id(Self) -> String
+pub fn ThreadAdmission::created_at(Self) -> @Data.Utc
+pub fn ThreadAdmission::deployment_id(Self) -> String
+pub fn ThreadAdmission::idempotency_key(Self) -> String
+pub fn ThreadAdmission::input_digest(Self) -> String
+pub fn ThreadAdmission::input_payload(Self) -> AgentStorageSqlJson?
+pub fn ThreadAdmission::principal(Self) -> String
+pub fn ThreadAdmission::queue_sequence(Self) -> Double
+pub fn ThreadAdmission::receipt_id(Self) -> String
+pub fn ThreadAdmission::settled_at(Self) -> @Data.Utc?
+pub fn ThreadAdmission::submission_id(Self) -> String
+pub fn ThreadAdmission::thread_id(Self) -> String
+
+#external
+pub type UnknownResolutionIntent
+pub fn UnknownResolutionIntent::author(Self) -> String
+pub fn UnknownResolutionIntent::canonical_record_id(Self) -> String?
+pub fn UnknownResolutionIntent::reason(Self) -> String
+pub fn UnknownResolutionIntent::resolved_at(Self) -> @Data.Utc
+pub fn UnknownResolutionIntent::submission_id(Self) -> String
+pub fn UnknownResolutionIntent::tool_call_id(Self) -> String
+
+// Type aliases
+
+// Traits
+pub(open) trait HasSqlLifecycleRetainer {
+  fn sql_lifecycle_retainer_cap(Self) -> @Effect.Provided[SqlLifecycleRetainer]
+}
+pub impl HasSqlLifecycleRetainer for @Effect.Provided[SqlLifecycleRetainer]
+
+pub(open) trait HasSqlScheduleWriteTransaction {
+  fn sql_schedule_write_transaction_cap(Self) -> @Effect.Provided[SqlScheduleWriteTransaction]
+}
+pub impl HasSqlScheduleWriteTransaction for @Effect.Provided[SqlScheduleWriteTransaction]

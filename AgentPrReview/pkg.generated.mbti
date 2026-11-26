@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentPrReview"
+
+import {
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn review_is_commentable_line(String, Double) -> Bool
+
+pub fn review_make_reviewer(ReviewerOptions) -> ReviewMakeReviewerOut
+
+pub fn[E, R : HasReviewRepository] review_repository() -> @Effect.Effect[ReviewRepository, E, R]
+
+// Errors
+pub(all) suberror ReviewContextError {
+  ReviewContextError(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn ReviewContextError::from_raw(@Effect.RawError) -> Self
+pub impl Show for ReviewContextError
+
+// Types and methods
+#external
+pub type ReviewFileList
+pub fn ReviewFileList::paths(Self) -> Array[String]
+pub fn ReviewFileList::truncated(Self) -> Bool
+
+#external
+pub type ReviewMakeReviewerOut
+
+#external
+pub type ReviewRepository
+pub fn[R] ReviewRepository::find_files(Self, source? : String, query~ : String, revision~ : String) -> @Effect.Effect[ReviewFileList, ReviewContextError, R]
+pub fn[R] ReviewRepository::read_file(Self, source? : String, path~ : String, revision~ : String, start_line~ : Double, line_count~ : Double) -> @Effect.Effect[ReviewSource, ReviewContextError, R]
+pub fn[R] ReviewRepository::search_code(Self, source? : String, query~ : String, path~ : String, revision~ : String, cursor~ : Double) -> @Effect.Effect[ReviewSearchResult, ReviewContextError, R]
+pub fn ReviewRepository::service_id() -> String
+pub impl @Effect.ServiceTag for ReviewRepository
+
+#external
+pub type ReviewSearchResult
+pub fn ReviewSearchResult::next_cursor(Self) -> Double?
+pub fn ReviewSearchResult::truncated(Self) -> Bool
+pub fn ReviewSearchResult::unreadable_paths(Self) -> Array[String]
+
+#external
+pub type ReviewSource
+pub fn ReviewSource::content(Self) -> String
+pub fn ReviewSource::path(Self) -> String
+pub fn ReviewSource::revision(Self) -> String
+pub fn ReviewSource::source(Self) -> String?
+pub fn ReviewSource::start_line(Self) -> Double
+pub fn ReviewSource::total_lines(Self) -> Double
+
+#external
+pub type ReviewerOptions
+
+// Type aliases
+
+// Traits
+pub(open) trait HasReviewRepository {
+  fn review_repository_cap(Self) -> @Effect.Provided[ReviewRepository]
+}
+pub impl HasReviewRepository for @Effect.Provided[ReviewRepository]

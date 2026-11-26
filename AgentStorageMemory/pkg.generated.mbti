@@ -1,0 +1,60 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentStorageMemory"
+
+import {
+  "opraying/agent/Agent",
+  "opraying/effect/Crypto",
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[RIn] memory_message_delivery_store_layer(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double, max_stored_value_bytes? : Double) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], @Agent.MessageDeliveryError, RIn]
+
+pub fn[RIn] memory_message_delivery_store_live() -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], @Agent.MessageDeliveryError, RIn]
+
+pub fn[E, RIn] memory_schedule_store_layer() -> @Effect.Layer[@Effect.Provided[@Agent.ScheduleStore], E, RIn]
+
+pub fn[E, RIn] memory_schedule_store_live() -> @Effect.Layer[@Effect.Provided[@Agent.ScheduleStore], E, RIn]
+
+pub fn[RIn] memory_semantic_index_in_memory_semantic_index_layer(SemanticMemoryProfile, InMemorySemanticIndexCapacity) -> @Effect.Layer[@Effect.Provided[@Agent.SemanticMemoryIndex], @Agent.MemoryIndexError, RIn]
+
+pub fn[E, RIn : @Crypto.HasSecureRandom] memory_submission_ledger_layer(resolve_admission_fault? : @Effect.Effect[String?, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Layer[MemorySubmissionLedgerProvided, E, RIn]
+
+pub fn[E, RIn : @Crypto.HasSecureRandom] memory_submission_ledger_live() -> @Effect.Layer[MemorySubmissionLedgerProvided, E, RIn]
+
+pub fn[RIn] memory_subscription_store_layer(tenant_id~ : String, address~ : String) -> @Effect.Layer[@Effect.Provided[@Agent.SubscriptionStore], @Agent.SubscriptionError, RIn]
+
+pub fn[E, RIn : @Crypto.HasDigest] memory_thread_store_layer(max_threads? : Double) -> @Effect.Layer[MemoryThreadStoreProvided, E, RIn]
+
+pub fn[E, RIn : @Crypto.HasDigest] memory_thread_store_live() -> @Effect.Layer[MemoryThreadStoreProvided, E, RIn]
+
+// Errors
+
+// Types and methods
+#external
+pub type InMemorySemanticIndexCapacity
+
+pub struct MemorySubmissionLedgerProvided {
+  settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
+  submission_ledger : @Effect.Provided[@Agent.SubmissionLedger]
+}
+pub impl @Agent.HasSettlementPublisher for MemorySubmissionLedgerProvided
+pub impl @Agent.HasSubmissionLedger for MemorySubmissionLedgerProvided
+
+pub struct MemoryThreadStoreProvided {
+  storage_owner : @Effect.Provided[@Agent.StorageOwner]
+  thread_import : @Effect.Provided[@Agent.ThreadImport]
+  thread_reader : @Effect.Provided[@Agent.ThreadReader]
+  thread_store : @Effect.Provided[@Agent.ThreadStore]
+}
+pub impl @Agent.HasStorageOwner for MemoryThreadStoreProvided
+pub impl @Agent.HasThreadImport for MemoryThreadStoreProvided
+pub impl @Agent.HasThreadReader for MemoryThreadStoreProvided
+pub impl @Agent.HasThreadStore for MemoryThreadStoreProvided
+
+#external
+pub type SemanticMemoryProfile
+
+// Type aliases
+
+// Traits

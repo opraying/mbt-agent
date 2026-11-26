@@ -1,0 +1,473 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/agent/AgentTesting"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/agent/Agent",
+  "opraying/effect/Ai",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn[E, R : HasActivityCatalog] activity_catalog() -> @Effect.Effect[ActivityCatalog, E, R]
+
+pub fn code_executor_conformance_cases(CodeExecutorConformanceOptions) -> Array[CodeExecutorConformanceCase]
+
+pub fn[E, RIn] code_executor_substitute_in_process_code_executor_layer() -> @Effect.Layer[@Effect.Provided[@Agent.CodeExecutor], E, RIn]
+
+pub fn[E, R : HasDestinationGuide] destination_guide() -> @Effect.Effect[DestinationGuide, E, R]
+
+pub fn[E, RIn] docs_researcher_doc_content_toolkit_layer() -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+
+pub fn[E, RIn] docs_researcher_docs_summary_handlers_layer(RuntimeBinding) -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+
+pub fn docs_researcher_document_body_phrase(String) -> String
+
+pub fn docs_researcher_document_summary_for(String) -> DocumentSummary
+
+pub fn docs_researcher_encoded_document_summary(String) -> String
+
+pub fn docs_researcher_expected_research_digest(document_ids? : ArrayView[String]) -> ResearchDigest
+
+pub fn docs_researcher_fetch_call_id(String) -> String
+
+pub fn[E, R] docs_researcher_make_docs_researcher_harness(document_ids? : ArrayView[String]) -> @Effect.Effect[DocsResearcherHarness, E, R]
+
+pub fn[R] docs_researcher_map_summary_child_failure(tag~ : String) -> @Effect.Effect[Unit, DocumentSummaryFailed, R]
+
+pub fn[R : @Agent.HasRedactor] docs_researcher_redacted_document_preview(String) -> @Effect.Effect[String, @Agent.RedactionError, R]
+
+pub fn docs_researcher_research_document_for(String) -> ResearchDocument
+
+pub fn[R] docs_researcher_research_document_lookup(DocumentQuery) -> @Effect.Effect[ResearchDocument, DocumentUnavailable, R]
+
+pub fn docs_researcher_submit_options(String, String) -> DurableSubmitOptions
+
+pub fn docs_researcher_summarize_call_id(String) -> String
+
+pub fn[E, R : HasDocumentLibrary] document_library() -> @Effect.Effect[DocumentLibrary, E, R]
+
+pub fn[E, R : HasFlightCatalog] flight_catalog() -> @Effect.Effect[FlightCatalog, E, R]
+
+pub fn[E, R : HasLodgingCatalog] lodging_catalog() -> @Effect.Effect[LodgingCatalog, E, R]
+
+pub fn[E, R : HasResearchDispatchGate] research_dispatch_gate() -> @Effect.Effect[ResearchDispatchGate, E, R]
+
+pub fn[E, RIn] scripted_layer(ArrayView[ScriptedTurn], provider? : String, model? : String) -> @Effect.Layer[ScriptedAgentEnv, E, RIn]
+
+pub fn[E, R : HasScriptedModel] scripted_model() -> @Effect.Effect[ScriptedModel, E, R]
+
+pub fn[E, RIn] scripted_model_layer(ArrayView[ScriptedTurn], provider? : String, model? : String) -> @Effect.Layer[ScriptedModelEnv, E, RIn]
+
+pub fn[E, RIn] scripted_tool_layer(ArrayView[ScriptedTurn], handlers~ : @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, ScriptedAgentEnv], provider? : String, model? : String) -> @Effect.Layer[ScriptedToolEnv, E, RIn]
+
+pub fn[E, R : HasTravelGuidance] travel_guidance() -> @Effect.Effect[TravelGuidance, E, R]
+
+pub fn[E, RIn] travel_planner_activity_catalog_layer() -> @Effect.Layer[@Effect.Provided[ActivityCatalog], E, RIn]
+
+pub fn travel_planner_coordinator_research_turn(ArrayView[DestinationResearchCall]) -> ScriptedTurnInput
+
+pub fn travel_planner_coordinator_shortlist_turn(DestinationShortlist) -> ScriptedTurnInput
+
+pub fn[E, RIn] travel_planner_destination_guide_layer() -> @Effect.Layer[@Effect.Provided[DestinationGuide], E, RIn]
+
+pub fn[R] travel_planner_destination_lookup(DestinationQuery) -> @Effect.Effect[DestinationFacts, DestinationGuideUnavailable, R]
+
+pub fn travel_planner_destination_report_for(String) -> DestinationReport
+
+pub fn[E, RIn] travel_planner_destination_research_handlers_layer(RuntimeBinding) -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+
+pub fn[E, RIn] travel_planner_destination_research_support_layer() -> @Effect.Layer[TravelPlannerProvided3, E, RIn]
+
+pub fn[E, RIn] travel_planner_destination_researcher_toolkit_layer() -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+
+pub fn[E, RIn] travel_planner_deterministic_id_generator_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn travel_planner_durable_child_lookup_call_id(String) -> String
+
+pub fn[E, RIn] travel_planner_durable_destination_research_handlers_layer(RuntimeBinding) -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+
+pub fn travel_planner_durable_research_finding(String) -> TravelPlannerDurableResearchFindingOut
+
+pub fn travel_planner_durable_research_shortlist(String) -> DestinationShortlist
+
+pub fn travel_planner_encoded_destination_facts(String) -> @Schema.Unknown
+
+pub fn travel_planner_encoded_destination_report(String) -> String
+
+pub fn[E, RIn] travel_planner_flight_catalog_layer() -> @Effect.Layer[@Effect.Provided[FlightCatalog], E, RIn]
+
+pub fn[E, RIn] travel_planner_lodging_catalog_layer() -> @Effect.Layer[@Effect.Provided[LodgingCatalog], E, RIn]
+
+pub fn[E, R] travel_planner_make_destination_researcher_model(ArrayView[String]) -> @Effect.Effect[TravelPlannerMakeDestinationResearcherModelResult, E, R]
+
+pub fn[E, R] travel_planner_make_durable_research_harness(destination? : String, focus? : String) -> @Effect.Effect[DurableResearchHarness, E, R]
+
+pub fn[E, R] travel_planner_make_invocation_counting_model(String, (Double) -> Array[StreamPartEncoded]) -> @Effect.Effect[TravelPlannerMakeInvocationCountingModelResult, E, R]
+
+pub fn[R] travel_planner_map_research_child_failure(tag~ : String) -> @Effect.Effect[Unit, DestinationResearchFailed, R]
+
+pub fn[E, RIn] travel_planner_phase4_toolkit_layer() -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+
+pub fn travel_planner_phase4_travel_planner_submit_options(String, String) -> DurableSubmitOptions
+
+pub fn[E, RIn] travel_planner_phase4_travel_planner_worker_layer() -> @Effect.Layer[TravelPlannerProvided2, E, RIn]
+
+pub fn[E, RIn] travel_planner_phase6_planner_model() -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn travel_planner_researcher_happy_path_turns(String) -> TravelPlannerResearcherHappyPathTurnsOut
+
+pub fn[E, RIn] travel_planner_runtime_layer() -> @Effect.Layer[TravelPlannerProvided, E, RIn]
+
+pub fn travel_planner_s2_travel_planner_submit_options(String, String) -> DurableSubmitOptions
+
+pub fn[E, RIn] travel_planner_toolkit_layer() -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+
+pub fn[E, RIn] travel_planner_travel_guidance_layer() -> @Effect.Layer[@Effect.Provided[TravelGuidance], E, RIn]
+
+// Errors
+pub(all) suberror ActivityUnavailable {
+  ActivityUnavailable(query~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn ActivityUnavailable::from_raw(@Effect.RawError) -> Self
+pub impl Show for ActivityUnavailable
+
+pub(all) suberror CodeExecutorConformanceViolation {
+  CodeExecutorConformanceViolation(case_name~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn CodeExecutorConformanceViolation::from_raw(@Effect.RawError) -> Self
+pub impl Show for CodeExecutorConformanceViolation
+
+pub(all) suberror DestinationGuideUnavailable {
+  DestinationGuideUnavailable(destination~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DestinationGuideUnavailable::from_raw(@Effect.RawError) -> Self
+pub impl Show for DestinationGuideUnavailable
+
+pub(all) suberror DestinationResearchFailed {
+  DestinationResearchFailed(child_error_tag~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DestinationResearchFailed::from_raw(@Effect.RawError) -> Self
+pub impl Show for DestinationResearchFailed
+
+pub(all) suberror DocumentSummaryFailed {
+  DocumentSummaryFailed(child_error_tag~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DocumentSummaryFailed::from_raw(@Effect.RawError) -> Self
+pub impl Show for DocumentSummaryFailed
+
+pub(all) suberror DocumentUnavailable {
+  DocumentUnavailable(document_id~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn DocumentUnavailable::from_raw(@Effect.RawError) -> Self
+pub impl Show for DocumentUnavailable
+
+pub(all) suberror FlightUnavailable {
+  FlightUnavailable(query~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn FlightUnavailable::from_raw(@Effect.RawError) -> Self
+pub impl Show for FlightUnavailable
+
+pub(all) suberror GuidanceFailure {
+  GuidanceFailure(message~ : String, raw~ : @Effect.RawError)
+}
+pub fn GuidanceFailure::from_raw(@Effect.RawError) -> Self
+pub impl Show for GuidanceFailure
+
+pub(all) suberror LodgingUnavailable {
+  LodgingUnavailable(query~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn LodgingUnavailable::from_raw(@Effect.RawError) -> Self
+pub impl Show for LodgingUnavailable
+
+// Types and methods
+#external
+pub type ActivityCatalog
+pub fn[R] ActivityCatalog::search(Self, ActivityQuery) -> @Effect.Effect[ActivitySearchResult, ActivityUnavailable, R]
+pub fn ActivityCatalog::service_id() -> String
+pub impl @Effect.ServiceTag for ActivityCatalog
+
+#external
+pub type ActivityQuery
+
+#external
+pub type ActivitySearchResult
+pub fn ActivitySearchResult::activities(Self) -> Array[String]
+
+#external
+pub type CodeExecutorConformanceCase
+
+#external
+pub type CodeExecutorConformanceOptions
+
+#external
+pub type DestinationFacts
+pub fn DestinationFacts::advisory(Self) -> String
+pub fn DestinationFacts::destination(Self) -> String
+pub fn DestinationFacts::highlights(Self) -> Array[String]
+
+#external
+pub type DestinationGuide
+pub fn[R] DestinationGuide::lookup(Self, DestinationQuery) -> @Effect.Effect[DestinationFacts, DestinationGuideUnavailable, R]
+pub fn DestinationGuide::service_id() -> String
+pub impl @Effect.ServiceTag for DestinationGuide
+
+#external
+pub type DestinationQuery
+
+#external
+pub type DestinationReport
+pub fn DestinationReport::advisory(Self) -> String
+pub fn DestinationReport::destination(Self) -> String
+pub fn DestinationReport::highlights(Self) -> Array[String]
+
+#external
+pub type DestinationResearchCall
+
+#external
+pub type DestinationShortlist
+pub fn DestinationShortlist::next_action(Self) -> String
+
+#external
+pub type DocsResearcherHarness
+
+#external
+pub type DocumentLibrary
+pub fn[R] DocumentLibrary::fetch(Self, DocumentQuery) -> @Effect.Effect[ResearchDocument, DocumentUnavailable, R]
+pub fn DocumentLibrary::service_id() -> String
+pub impl @Effect.ServiceTag for DocumentLibrary
+
+#external
+pub type DocumentQuery
+
+#external
+pub type DocumentSummary
+pub fn DocumentSummary::document_id(Self) -> String
+pub fn DocumentSummary::summary(Self) -> String
+
+#external
+pub type DurableResearchHarness
+
+#external
+pub type DurableSubmitOptions
+pub fn DurableSubmitOptions::admission_group(Self) -> String?
+pub fn DurableSubmitOptions::idempotency_key(Self) -> String
+pub fn DurableSubmitOptions::principal(Self) -> String
+pub fn DurableSubmitOptions::thread_id(Self) -> String
+
+#external
+pub type FlightCatalog
+pub fn[R] FlightCatalog::search(Self, FlightQuery) -> @Effect.Effect[FlightOption, FlightUnavailable, R]
+pub fn FlightCatalog::service_id() -> String
+pub impl @Effect.ServiceTag for FlightCatalog
+
+#external
+pub type FlightOption
+pub fn FlightOption::currency(Self) -> String
+pub fn FlightOption::estimated_cents(Self) -> Double
+pub fn FlightOption::flight(Self) -> String
+pub fn FlightOption::quote_id(Self) -> String
+
+#external
+pub type FlightQuery
+
+#external
+pub type LodgingCatalog
+pub fn[R] LodgingCatalog::search(Self, LodgingQuery) -> @Effect.Effect[LodgingOption, LodgingUnavailable, R]
+pub fn LodgingCatalog::service_id() -> String
+pub impl @Effect.ServiceTag for LodgingCatalog
+
+#external
+pub type LodgingOption
+pub fn LodgingOption::currency(Self) -> String
+pub fn LodgingOption::estimated_cents(Self) -> Double
+pub fn LodgingOption::lodging(Self) -> String
+
+#external
+pub type LodgingQuery
+
+#external
+pub type ResearchDigest
+pub fn ResearchDigest::next_action(Self) -> String
+
+#external
+pub type ResearchDispatchGate
+pub fn[E, R] ResearchDispatchGate::await_dispatch(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn ResearchDispatchGate::service_id() -> String
+pub impl @Effect.ServiceTag for ResearchDispatchGate
+
+#external
+pub type ResearchDocument
+pub fn ResearchDocument::body(Self) -> String
+pub fn ResearchDocument::document_id(Self) -> String
+pub fn ResearchDocument::title(Self) -> String
+
+#external
+pub type RuntimeBinding
+
+pub struct ScriptedAgentEnv {
+  language_model : @Effect.Provided[@Ai.LanguageModel]
+  provider_name : @Effect.Provided[@Ai.ProviderName]
+  model_name : @Effect.Provided[@Ai.ModelName]
+  scripted_model : @Effect.Provided[ScriptedModel]
+  store : @Effect.Provided[@Agent.Store]
+  subagent_reservations : @Effect.Provided[@Agent.SubagentReservations]
+  thread_history : @Effect.Provided[@Agent.ThreadHistory]
+}
+pub impl @Agent.HasStore for ScriptedAgentEnv
+pub impl @Agent.HasSubagentReservations for ScriptedAgentEnv
+pub impl @Agent.HasThreadHistory for ScriptedAgentEnv
+pub impl HasScriptedModel for ScriptedAgentEnv
+pub impl @Ai.HasLanguageModel for ScriptedAgentEnv
+pub impl @Ai.HasModelName for ScriptedAgentEnv
+pub impl @Ai.HasProviderName for ScriptedAgentEnv
+
+#external
+pub type ScriptedModel
+pub fn[R] ScriptedModel::assert_exhausted(Self) -> @Effect.Effect[Unit, @Ai.AiError, R]
+pub fn[E, R] ScriptedModel::remaining(Self) -> @Effect.Effect[Int32, E, R]
+pub fn ScriptedModel::service_id() -> String
+pub impl @Effect.ServiceTag for ScriptedModel
+
+pub struct ScriptedModelEnv {
+  language_model : @Effect.Provided[@Ai.LanguageModel]
+  provider_name : @Effect.Provided[@Ai.ProviderName]
+  model_name : @Effect.Provided[@Ai.ModelName]
+  scripted_model : @Effect.Provided[ScriptedModel]
+}
+pub impl HasScriptedModel for ScriptedModelEnv
+pub impl @Ai.HasLanguageModel for ScriptedModelEnv
+pub impl @Ai.HasModelName for ScriptedModelEnv
+pub impl @Ai.HasProviderName for ScriptedModelEnv
+
+pub struct ScriptedToolEnv {
+  env : ScriptedAgentEnv
+  tools : @Effect.Provided[@Ai.ToolHandlers]
+}
+pub impl @Agent.HasStore for ScriptedToolEnv
+pub impl @Agent.HasSubagentReservations for ScriptedToolEnv
+pub impl @Agent.HasThreadHistory for ScriptedToolEnv
+pub impl HasScriptedModel for ScriptedToolEnv
+pub impl @Ai.HasLanguageModel for ScriptedToolEnv
+pub impl @Ai.HasModelName for ScriptedToolEnv
+pub impl @Ai.HasProviderName for ScriptedToolEnv
+pub impl @Ai.HasToolHandlers for ScriptedToolEnv
+
+pub(all) enum ScriptedTurn {
+  Text(String)
+  Output(@json.Json)
+  ToolCall(id~ : String, name~ : String, params~ : @json.Json)
+  Fail(String)
+}
+
+#external
+pub type ScriptedTurnInput
+
+#external
+pub type StreamPartEncoded
+
+#external
+pub type TravelGuidance
+pub fn[R] TravelGuidance::instructions(Self, TripRequest) -> @Effect.Effect[String, GuidanceFailure, R]
+pub fn TravelGuidance::service_id() -> String
+pub impl @Effect.ServiceTag for TravelGuidance
+
+#external
+pub type TravelPlannerDurableResearchFindingOut
+pub fn TravelPlannerDurableResearchFindingOut::destination(Self) -> String
+pub fn TravelPlannerDurableResearchFindingOut::summary(Self) -> String
+
+#external
+pub type TravelPlannerMakeDestinationResearcherModelResult
+
+#external
+pub type TravelPlannerMakeInvocationCountingModelResult
+
+pub struct TravelPlannerProvided {
+  activity_catalog : @Effect.Provided[ActivityCatalog]
+  flight_catalog : @Effect.Provided[FlightCatalog]
+  lodging_catalog : @Effect.Provided[LodgingCatalog]
+  run_context_preparation : @Effect.Provided[@Agent.RunContextPreparation]
+  store : @Effect.Provided[@Agent.Store]
+  thread_history : @Effect.Provided[@Agent.ThreadHistory]
+  travel_guidance : @Effect.Provided[TravelGuidance]
+  tool_handlers : @Effect.Provided[@Ai.ToolHandlers]
+}
+pub impl @Agent.HasRunContextPreparation for TravelPlannerProvided
+pub impl @Agent.HasStore for TravelPlannerProvided
+pub impl @Agent.HasThreadHistory for TravelPlannerProvided
+pub impl HasActivityCatalog for TravelPlannerProvided
+pub impl HasFlightCatalog for TravelPlannerProvided
+pub impl HasLodgingCatalog for TravelPlannerProvided
+pub impl HasTravelGuidance for TravelPlannerProvided
+pub impl @Ai.HasToolHandlers for TravelPlannerProvided
+
+pub struct TravelPlannerProvided2 {
+  activity_catalog : @Effect.Provided[ActivityCatalog]
+  flight_catalog : @Effect.Provided[FlightCatalog]
+  lodging_catalog : @Effect.Provided[LodgingCatalog]
+  travel_guidance : @Effect.Provided[TravelGuidance]
+  tool_handlers : @Effect.Provided[@Ai.ToolHandlers]
+}
+pub impl HasActivityCatalog for TravelPlannerProvided2
+pub impl HasFlightCatalog for TravelPlannerProvided2
+pub impl HasLodgingCatalog for TravelPlannerProvided2
+pub impl HasTravelGuidance for TravelPlannerProvided2
+pub impl @Ai.HasToolHandlers for TravelPlannerProvided2
+
+pub struct TravelPlannerProvided3 {
+  destination_guide : @Effect.Provided[DestinationGuide]
+  tool_handlers : @Effect.Provided[@Ai.ToolHandlers]
+}
+pub impl HasDestinationGuide for TravelPlannerProvided3
+pub impl @Ai.HasToolHandlers for TravelPlannerProvided3
+
+#external
+pub type TravelPlannerResearcherHappyPathTurnsOut
+
+#external
+pub type TripRequest
+
+// Type aliases
+
+// Traits
+pub(open) trait HasActivityCatalog {
+  fn activity_catalog_cap(Self) -> @Effect.Provided[ActivityCatalog]
+}
+pub impl HasActivityCatalog for @Effect.Provided[ActivityCatalog]
+
+pub(open) trait HasDestinationGuide {
+  fn destination_guide_cap(Self) -> @Effect.Provided[DestinationGuide]
+}
+pub impl HasDestinationGuide for @Effect.Provided[DestinationGuide]
+
+pub(open) trait HasDocumentLibrary {
+  fn document_library_cap(Self) -> @Effect.Provided[DocumentLibrary]
+}
+pub impl HasDocumentLibrary for @Effect.Provided[DocumentLibrary]
+
+pub(open) trait HasFlightCatalog {
+  fn flight_catalog_cap(Self) -> @Effect.Provided[FlightCatalog]
+}
+pub impl HasFlightCatalog for @Effect.Provided[FlightCatalog]
+
+pub(open) trait HasLodgingCatalog {
+  fn lodging_catalog_cap(Self) -> @Effect.Provided[LodgingCatalog]
+}
+pub impl HasLodgingCatalog for @Effect.Provided[LodgingCatalog]
+
+pub(open) trait HasResearchDispatchGate {
+  fn research_dispatch_gate_cap(Self) -> @Effect.Provided[ResearchDispatchGate]
+}
+pub impl HasResearchDispatchGate for @Effect.Provided[ResearchDispatchGate]
+
+pub(open) trait HasScriptedModel {
+  fn scripted_model_cap(Self) -> @Effect.Provided[ScriptedModel]
+}
+pub impl HasScriptedModel for @Effect.Provided[ScriptedModel]
+
+pub(open) trait HasTravelGuidance {
+  fn travel_guidance_cap(Self) -> @Effect.Provided[TravelGuidance]
+}
+pub impl HasTravelGuidance for @Effect.Provided[TravelGuidance]
