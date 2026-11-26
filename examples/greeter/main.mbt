@@ -11,6 +11,55 @@ fn greeter() -> @Agent.Agent[String, String] {
 }
 
 ///|
+struct AddInput {
+  a : Int
+  b : Int
+}
+
+///|
+/// An agent with a tool: `AgentTool` pairs the tool with its MoonBit handler, so the agent
+/// carries its own handlers and runs in the same environment as `greeter`.
+fn calculator(calls : Array[Int]) -> @Agent.Agent[String, Int] {
+  let params : @Schema.Schema[AddInput, @Schema.Wire] = @Schema.struct2(
+    fn(a, b) -> AddInput { { a, b } },
+    @Schema.field("a", @Schema.int(), fn(x) { x.a }),
+    @Schema.field("b", @Schema.int(), fn(x) { x.b }),
+  )
+  let add = @Agent.AgentTool::new(
+    @Ai.Tool::make("add", description="Sum two integers", parameters=params, success=@Schema.int()),
+    fn(i) {
+      calls.push(i.a + i.b)
+      @Effect.succeed(i.a + i.b)
+    },
+  )
+  @Agent.Agent::new(
+    "calculator",
+    input=@Schema.string(),
+    output=@Schema.int(),
+    instructions="Use the add tool.",
+    tools=[add],
+  )
+}
+
+///|
+fn calculator_program() -> @Effect.Effect[Unit, Error, @Effect.NoEnv] {
+  let calls : Array[Int] = []
+  let env : @Effect.Layer[@AgentTesting.ScriptedAgentEnv, Error, @Effect.NoEnv] = @AgentTesting.scripted_layer([
+    ToolCall(id="call-1", name="add", params={ "a": 2, "b": 3 }),
+    Output(Json::number(5.0)),
+  ])
+  let program : @Effect.Effect[Unit, Error, @Effect.NoEnv] = calculator(calls)
+    .run("What is 2 + 3?")
+    .map(fn(result) {
+      println(
+        "calculator: output=\{result.output} turns=\{result.turns} tool_calls=\{calls.length()}",
+      )
+    })
+    .provide_layer(env)
+  program
+}
+
+///|
 fn main {
   let env : @Effect.Layer[@AgentTesting.ScriptedAgentEnv, Error, @Effect.NoEnv] = @AgentTesting.scripted_layer([
     Output(Json::string("Hello, Ada!")),
@@ -23,6 +72,7 @@ fn main {
       )
     })
     .provide_layer(env)
+    .flat_map(fn(_) { calculator_program() })
   let done : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = program
     .exit()
     .map(fn(exit) {

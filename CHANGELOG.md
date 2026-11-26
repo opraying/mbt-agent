@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+
+- **`@Agent.AgentTool`**: `AgentTool::new(tool, handler)` pairs an `@Ai.Tool` with its MoonBit handler. `Agent::new(..., tools=[...])` builds the toolkit from those pairs and provides the handlers to every `run` / `stream` of that agent. No tool can be missing a handler, and the environment needs no `@Ai.HasToolHandlers`. Handlers are kept in a `WeakMap` beside the upstream definition, because `Agent.make` returns a frozen object. Covered by a run + stream test and inference case 100.
+- Test: a second run with `thread_id` continues the same thread (same `thread_id`, new `run_id`).
+- `examples/greeter` also runs a tool-using calculator agent.
+- Additive (`tools?` is a new optional parameter of `Agent::new`).
+
 ## 0.3.1
 
 - **Depends on `opraying/effect@0.3.12`.** `effect`'s `TimeoutError` in error channels (Cloudflare alarm handler) now decodes into `@Effect.TimeoutError`. Every concrete error-union member now has a MoonBit error type; the only names without one are TypeScript type parameters (user errors, which pass through unchanged).

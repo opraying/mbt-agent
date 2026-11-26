@@ -122,3 +122,71 @@ async test "ToolAgent::run calls a MoonBit tool handler, then returns the script
   assert_eq(result.output, 5)
   assert_eq(result.turns, 2)
 }
+///|
+async test "Agent with AgentTools provides its own handlers (no HasToolHandlers needed)" {
+  let add_schema : @Schema.Schema[AddInput, @Schema.Wire] = @Schema.struct2(
+    fn(a, b) -> AddInput { { a, b } },
+    @Schema.field("a", @Schema.int(), fn(x) { x.a }),
+    @Schema.field("b", @Schema.int(), fn(x) { x.b }),
+  )
+  let calls : Array[Int] = []
+  let add = @Agent.AgentTool::new(
+    @Ai.Tool::make(
+      "add",
+      description="Sum two integers",
+      parameters=add_schema,
+      success=@Schema.int(),
+    ),
+    fn(inp) {
+      calls.push(inp.a + inp.b)
+      @Effect.succeed(inp.a + inp.b)
+    },
+  )
+  let calculator : @Agent.Agent[String, Int] = @Agent.Agent::new(
+    "calculator",
+    input=@Schema.string(),
+    output=@Schema.int(),
+    instructions="Use the add tool.",
+    tools=[add],
+  )
+  let turns = [
+    @AgentTesting.ScriptedTurn::ToolCall(id="call-1", name="add", params={ "a": 4, "b": 5 }),
+    Output(Json::number(9.0)),
+  ]
+  // run: only the plain scripted environment.
+  let env : @Effect.Layer[@AgentTesting.ScriptedAgentEnv, Error, @Effect.NoEnv] = @AgentTesting.scripted_layer(
+    turns,
+  )
+  let result = @Async.wait(calculator.run("4 + 5?").provide_layer(env))
+  assert_eq(result.output, 9)
+  // stream: same agent, events include the tool call.
+  let env2 : @Effect.Layer[@AgentTesting.ScriptedAgentEnv, Error, @Effect.NoEnv] = @AgentTesting.scripted_layer(
+    turns,
+  )
+  let events = @Async.wait(calculator.stream("4 + 5?").run_collect().provide_layer(env2))
+  let succeeded = events.filter(fn(e) { e is ToolCallSucceeded(tool_name="add", ..) })
+  assert_eq(succeeded.length(), 1)
+  assert_eq(calls, [9, 9])
+}
+///|
+async test "a second run with thread_id continues the same thread" {
+  let greeter : @Agent.Agent[String, String] = @Agent.Agent::new(
+    "greeter",
+    input=@Schema.string(),
+    output=@Schema.string(),
+    instructions="Greet the user by name.",
+  )
+  let env : @Effect.Layer[@AgentTesting.ScriptedAgentEnv, Error, @Effect.NoEnv] = @AgentTesting.scripted_layer([
+    Output(Json::string("Hello, Ada!")),
+    Output(Json::string("Welcome back, Ada!")),
+  ])
+  let program : @Effect.Effect[(@Agent.RunResult[String], @Agent.RunResult[String]), Error, @AgentTesting.ScriptedAgentEnv] = @Effect.gen(g => {
+    let first = greeter.run("Ada").bind(g)
+    let second = greeter.run("Ada again", thread_id=first.thread_id).bind(g)
+    (first, second)
+  })
+  let (first, second) = @Async.wait(program.provide_layer(env))
+  assert_eq(second.thread_id, first.thread_id)
+  assert_true(second.run_id != first.run_id)
+  assert_eq(second.output, "Welcome back, Ada!")
+}

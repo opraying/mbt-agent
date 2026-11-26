@@ -147,7 +147,61 @@ fn make_definition(
 }
 
 ///|
-/// Define an agent: `input` / `output` schemas type what `run` takes and returns.
+/// A tool together with its MoonBit handler. An agent built from `AgentTool`s carries its own
+/// handlers, so a tool can never be declared without one, and `run` needs no
+/// `@Ai.HasToolHandlers` in the environment.
+pub struct AgentTool {
+  priv add : (@Ai.Toolkit) -> @Ai.Toolkit
+  priv handler : @Ai.ToolHandler
+}
+
+///|
+/// Pair `tool` with the effect that answers its calls.
+///
+/// ```mbt nocheck
+/// let add = @Agent.AgentTool::new(add_tool, fn(i) { @Effect.succeed(i.a + i.b) })
+/// ```
+///
+/// - **Extension**: `Toolkit::add` + `Tool::handler` fused, so tool and handler cannot drift apart.
+pub fn[P, O, E] AgentTool::new(
+  tool : @Ai.Tool[P, O, E],
+  handle : (P) -> @Effect.Effect[O, E, @Effect.NoEnv],
+) -> AgentTool {
+  { add: fn(toolkit) { toolkit.add(tool) }, handler: tool.handler(handle) }
+}
+
+///|
+extern "js" fn ffi_def_attach_handlers(def : @ffi.Js, layer : @ffi.Js) -> @ffi.Js =
+  #| (def, layer) => {
+  #|   // Definitions may be frozen: keep the handlers beside them, not on them.
+  #|   const k = Symbol.for("opraying/agent/handlers");
+  #|   (globalThis[k] ??= new WeakMap()).set(def, layer);
+  #|   return def;
+  #| }
+
+///|
+extern "js" fn ffi_def_handlers(def : @ffi.Js) -> @ffi.Js =
+  #| (def) => globalThis[Symbol.for("opraying/agent/handlers")]?.get(def)
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_def_stream_provide(stream : @ffi.Js, layer : @ffi.Js) -> @ffi.Js = "provide"
+
+///|
+fn build_tools(tools : ArrayView[AgentTool]) -> (@Ai.Toolkit, @ffi.Js) {
+  let mut toolkit = @Ai.Toolkit::empty()
+  for t in tools {
+    toolkit = (t.add)(toolkit)
+  }
+  let layer : @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], Error, @Effect.NoEnv] = toolkit.to_layer(
+    tools.iter().map(fn(t) { t.handler }).collect(),
+  )
+  (toolkit, @ffi.js(layer))
+}
+
+///|
+/// Define an agent: `input` / `output` schemas type what `run` takes and returns. `tools` pairs
+/// each tool with its handler (`AgentTool::new`); the agent then provides them to itself.
 ///
 /// ```mbt nocheck
 /// let greeter = @Agent.Agent::new(
@@ -165,15 +219,33 @@ pub fn[In, InEnc, Out, OutEnc] Agent::new(
   output~ : @Schema.Schema[Out, OutEnc],
   instructions~ : String,
   description? : String,
+  tools? : ArrayView[AgentTool],
 ) -> Agent[In, Out] {
-  make_definition(
-    id,
-    @ffi.js(input),
-    @ffi.js(output),
-    instructions,
-    ffi_def_empty_toolkit(),
-    description,
-  ).cast()
+  match tools {
+    None | Some([]) =>
+      make_definition(
+        id,
+        @ffi.js(input),
+        @ffi.js(output),
+        instructions,
+        ffi_def_empty_toolkit(),
+        description,
+      ).cast()
+    Some(tools) => {
+      let (toolkit, layer) = build_tools(tools)
+      ffi_def_attach_handlers(
+        make_definition(
+          id,
+          @ffi.js(input),
+          @ffi.js(output),
+          instructions,
+          @ffi.js(toolkit),
+          description,
+        ),
+        layer,
+      ).cast()
+    }
+  }
 }
 
 ///|
@@ -293,6 +365,12 @@ fn[In, Out, R] run_agent(
   let raw = @ffi.ffi_flat_map(ffi_def_apply1(encode, @ffi.js(input)), fn(encoded) {
     ffi_def_run(agent, encoded, options)
   })
+  let handlers = ffi_def_handlers(agent)
+  let raw = if @ffi.ffi_is_nullish(handlers) {
+    raw
+  } else {
+    @ffi.ffi_provide_layer(raw, handlers)
+  }
   let run : @Effect.Effect[@ffi.Js, Error, R] = @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(raw),
     decode_run_failure,
@@ -573,6 +651,12 @@ fn[In, R] stream_agent(
   let raw = ffi_def_stream_from_promise(
     ffi_def_promise(fn() { ffi_def_stream(agent, @ffi.js(input), options) }),
   )
+  let handlers = ffi_def_handlers(agent)
+  let raw = if @ffi.ffi_is_nullish(handlers) {
+    raw
+  } else {
+    ffi_def_stream_provide(raw, handlers)
+  }
   let events : @Stream.Stream[@ffi.Js, Error, R] = @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(raw, decode_run_failure_js),
   )

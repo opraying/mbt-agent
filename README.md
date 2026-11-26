@@ -44,7 +44,16 @@ let result = @Async.wait(greeter.run("Ada").provide_layer(env))
 // result.output == "Hello, Ada!", result.turns == 1, result.usage.model_calls == 1
 ```
 
-`@Agent.ToolAgent::new(..., toolkit~)` builds an agent with tools. Its `run` also requires `@Ai.HasToolHandlers`: `@Ai.Toolkit::to_layer` with MoonBit handlers, or a generated toolkit layer such as `@Agent.context_tools_layer()`. Offline, `@AgentTesting.scripted_tool_layer(turns, handlers~)` combines the two:
+To give an agent tools, pair each tool with its handler: `@Agent.AgentTool::new(tool, fn(params) { ... })`, then pass `Agent::new(..., tools=[...])`. The agent then provides its own handlers. A tool cannot be declared without a handler, and `run` / `stream` need nothing beyond the model and the thread history:
+
+```mbt nocheck
+let add = @Agent.AgentTool::new(add_tool, fn(i) { @Effect.succeed(i.a + i.b) })
+let calculator : @Agent.Agent[String, Int] = @Agent.Agent::new(
+  "calculator", input=@Schema.string(), output=@Schema.int(), instructions="Use the add tool.", tools=[add],
+)
+```
+
+`@Agent.ToolAgent::new(..., toolkit~)` is the variant whose handlers come from the environment. Its `run` also requires `@Ai.HasToolHandlers`: `@Ai.Toolkit::to_layer` with MoonBit handlers, or a generated toolkit layer such as `@Agent.context_tools_layer()`. Offline, `@AgentTesting.scripted_tool_layer(turns, handlers~)` combines the two:
 
 ```mbt nocheck
 let env = @AgentTesting.scripted_tool_layer(
