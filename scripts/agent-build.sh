@@ -48,7 +48,7 @@ Effect & quality commands:
   check-infer-env          Self-test of infer-env on tests/infer-env (--update rewrites expected.mbt).
   dts <pkg> <out>          A typed .d.ts for a package with link.js.exports (for TypeScript modules next to it).
   inspect <filter...>      Inspect tsrs-resolved TypeScript types, channels, and exports of Effect/@effect modules.
-  example                  Run examples/app on Node (output compared) and examples/module (.js + .d.ts + tsc).
+  example                  Run examples/app, examples/greeter, and examples/travel-planner on Node (output compared) and examples/module (.js + .d.ts + tsc).
   hermes                   examples/app -> IIFE (rolldown) -> bare-context run -> Hermes bytecode when hermesc exists.
   parity [args...]         Compare upstream TypeScript effect/* exports against MoonBit packages.
   publish-check            Verify tree, extern ABI, generated freshness, 0-warning check, and .moonignore archive.
@@ -250,12 +250,14 @@ case "${cmd}" in
     ;;
   example)
     need_npm
-    moon build examples/app examples/greeter examples/module --target "${TARGET}" --release
+    moon build examples/app examples/greeter examples/travel-planner examples/module --target "${TARGET}" --release
     out="_build/js/release/build/examples"
     "${JS_RUN}" "${out}/app/app.js" | diff -u examples/app/expected.txt -
     echo "example: examples/app prints examples/app/expected.txt"
     "${JS_RUN}" "${out}/greeter/greeter.js" | diff -u examples/greeter/expected.txt -
     echo "example: examples/greeter prints examples/greeter/expected.txt"
+    "${JS_RUN}" "${out}/travel-planner/travel-planner.js" | diff -u examples/travel-planner/expected.txt -
+    echo "example: examples/travel-planner prints examples/travel-planner/expected.txt"
     moon info --target "${TARGET}" >/dev/null
     mkdir -p examples/module/dist
     cp "${out}/module/module.js" examples/module/dist/settings.js
@@ -318,6 +320,12 @@ case "${cmd}" in
     ;;
   pack)
     ./scripts/pack-sdk.sh "$@"
+    ;;
+  fmt)
+    ./scripts/check-fmt.sh write
+    ;;
+  fmt-check)
+    ./scripts/check-fmt.sh check
     ;;
   -h | --help | help | "")
     usage

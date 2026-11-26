@@ -18,6 +18,9 @@ echo "==> 1b. extern \"js\" ABI lint (scripts/check-extern-abi.mjs)"
 echo "==> 1c. MoonBit idiom & overlay ratchet (scripts/check-mbt-idioms.mjs)"
 node scripts/check-mbt-idioms.mjs
 
+echo "==> 1c2. moonfmt (tracked MoonBit sources)"
+./scripts/check-fmt.sh
+
 echo "==> 1d. UpstreamReference default drift check (scripts/check-ref-defaults.mjs)"
 ./scripts/agent-build.sh ref-defaults
 
