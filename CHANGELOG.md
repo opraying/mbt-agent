@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.5
+
+- **`Agent::observe(receipt, after?)`** returns a `Stream[DurableRecord, Error, R : HasDurableAgentRuntime]`. It follows the submission's thread in the durable log and ends with that submission's `SubmissionSettled` record, whereas the upstream `observe` never ends. Each `DurableRecord` carries `sequence`, `offset`, `kind` (the payload tag), `run_id`, `created_at` and `payload : Json`. Pass `after=record.offset` to resume.
+- **Durable `ToolAgent`**: `ToolAgent::register(model~, handlers~, version~)` merges the handler layer into every attempt's model layer. `ToolAgent::submit`, `ToolAgent::await_settled` and `ToolAgent::observe` match the `Agent` versions.
+- **Tests:**
+  - durable tool calls through `AgentTool` handlers and through a `ToolAgent` handler layer;
+  - `observe` from the start and resumed after an offset.
+
 ## 0.3.4
 
 - **Restores `DurableAgentRuntime::submit_registered`, `DurableAgentRuntime::await_settlement_record` and `DurableAgentRuntimeOptions`.** 0.3.3 dropped them by mistake: the new `Agent::submit` / `Agent::await_settled` overlays recorded those upstream methods as their own, and the generator then skipped the generated bindings. The overlays are now marked as extensions, so both layers exist.

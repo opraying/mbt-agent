@@ -91,3 +91,5 @@ let program = @Effect.gen(g => {
 - **Settling is final.** A failed or aborted run is a `Settled` value, not an error. Errors only come from reaching the settlement (`OperationDenied`, `LedgerError`, …) or from admission (`AgentInputError`, `AdmissionConflict`, …).
 - **The model layer.** `register` takes the model layer that each attempt is built from; it can't fail. The agent's own `AgentTool` handlers are merged in. For offline tests, use `@AgentTesting.scripted_model_layer(turns)`.
 - **Crypto.** `node_host_layer` provides the host's WebCrypto services itself.
+- **Following progress.** `agent.observe(receipt, after?)` streams the thread's committed records (`DurableRecord`: `sequence`, `offset`, `kind`, `run_id`, `payload`). The stream ends with this submission's `SubmissionSettled` record. To resume, pass a record's `offset` as `after`.
+- **ToolAgent.** `ToolAgent::register(model~, handlers=toolkit.to_layer([...]))` makes a `ToolAgent` durable too, with the same `submit`, `await_settled` and `observe`.

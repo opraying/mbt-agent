@@ -11,6 +11,7 @@ import {
 
 import {
   "opraying/agent/AgentTesting",
+  "opraying/effect/Ai",
   "opraying/effect/Async",
   "opraying/effect/Schema",
   "moonbitlang/async",

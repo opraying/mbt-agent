@@ -63,6 +63,36 @@ pub fn[In, Out, M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
     ffi_durable_tool_names(def),
   ).cast()
 }
+
+///|
+/// Register a `ToolAgent` for durable execution: like `Agent::register`, plus the toolkit's
+/// handlers (`toolkit.to_layer(...)`), merged into every attempt's model layer.
+///
+/// - **Extension**: `AgentRegistration` entry whose model layer also provides `ToolHandlers`.
+pub fn[In, Out, M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName] ToolAgent::register(
+  self : ToolAgent[In, Out],
+  model~ : @Effect.Layer[M, @Effect.NoError, @Effect.NoEnv],
+  handlers~ : @Effect.Layer[
+    @Effect.Provided[@Ai.ToolHandlers],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ],
+  version~ : String = "1",
+) -> Registration {
+  let _lm : (M) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
+  let _provider : (M) -> @Effect.Provided[@Ai.ProviderName] = @Ai.HasProviderName::provider_name_cap
+  let _model : (M) -> @Effect.Provided[@Ai.ModelName] = @Ai.HasModelName::model_name_cap
+  ignore((_lm, _provider, _model))
+  let def = @ffi.js(self)
+  ffi_durable_registration(
+    def,
+    @ffi.js(model),
+    @ffi.js(handlers),
+    version,
+    ffi_durable_tool_names(def),
+  ).cast()
+}
+
 ///|
 extern "js" fn ffi_durable_entries(regs : FixedArray[Registration]) -> HostRegistrations =
   #| (regs) => import("effect/Layer").then((Layer) => Array.from(regs, (r) => ({
@@ -251,4 +281,128 @@ fn decode_durable_failure(raw : @Effect.RawError) -> Error? {
     _ => return None
   }
   Some(e)
+}
+///|
+/// `Agent::submit` for a `ToolAgent`.
+///
+/// - **Extension**: typed front for `DurableAgentRuntime.submitRegistered`.
+pub fn[In, Out, R : HasDurableAgentRuntime] ToolAgent::submit(
+  self : ToolAgent[In, Out],
+  input : In,
+  thread_id~ : String,
+  idempotency_key~ : String,
+  principal~ : String = "app",
+) -> @Effect.Effect[Receipt, Error, R] {
+  let agent : Agent[In, Out] = @ffi.js(self).cast()
+  agent.submit(input, thread_id~, idempotency_key~, principal~)
+}
+
+///|
+/// `Agent::await_settled` for a `ToolAgent`.
+///
+/// - **Extension**: typed front for `DurableAgentRuntime.awaitSettlementRecord`.
+pub fn[In, Out, R : HasDurableAgentRuntime] ToolAgent::await_settled(
+  self : ToolAgent[In, Out],
+  receipt : Receipt,
+) -> @Effect.Effect[Settled[Out], Error, R] {
+  let agent : Agent[In, Out] = @ffi.js(self).cast()
+  agent.await_settled(receipt)
+}
+///|
+/// One canonical record of a durable thread, as `Agent::observe` yields it.
+pub struct DurableRecord {
+  /// Position in the thread (1-based, gapless).
+  sequence : Int
+  /// Adapter offset: pass it as `after` to resume observing after this record.
+  offset : String
+  /// The record's payload tag: `ThreadCreated`, `UserInputRecorded`, `ModelResponseRecorded`,
+  /// `ToolResultRecorded`, `SubmissionSettled`, …
+  kind : String
+  /// The run the record belongs to, when it belongs to one.
+  run_id : String?
+  /// ISO-8601 timestamp at which the record was committed.
+  created_at : String
+  /// The full payload.
+  payload : Json
+}
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_durable_take_until(stream : @ffi.Js, pred : @ffi.Js) -> @ffi.Js = "takeUntil"
+
+///|
+extern "js" fn ffi_durable_observe(
+  runtime : @ffi.Js,
+  receipt : @ffi.Js,
+  after : @ffi.Js,
+) -> @ffi.Js =
+  #| (rt, receipt, after) => rt.observe(receipt, after === undefined ? undefined : { after })
+
+///|
+extern "js" fn ffi_durable_settles(receipt : @ffi.Js) -> @ffi.Js =
+  #| (receipt) => (e) => e?.record?.payload?._tag === "SubmissionSettled" &&
+  #|   e.record.payload.submissionId === receipt.submissionId
+
+///|
+fn decode_durable_record(e : @ffi.Js) -> DurableRecord {
+  let record = @ffi.ffi_get(e, "record")
+  let payload = @ffi.ffi_get(record, "payload")
+  let run_id = @ffi.ffi_get(payload, "runId")
+  {
+    sequence: ffi_def_int(e, "sequence"),
+    offset: ffi_def_str(e, "offset"),
+    kind: ffi_def_str(payload, "_tag"),
+    run_id: if @ffi.ffi_is_nullish(run_id) { None } else { Some(run_id.cast()) },
+    created_at: ffi_def_str(record, "createdAt"),
+    payload: @ffi.ffi_js_to_json(payload),
+  }
+}
+
+///|
+/// Follow the thread of the submission behind `receipt`, from its start (or after the record
+/// at offset `after`), and end with this submission's `SubmissionSettled` record. Records come
+/// from the durable log, so observing again replays them, and a restarted host continues.
+///
+/// - **Extension**: typed front for `DurableAgentRuntime.observe`, bounded by the settlement.
+pub fn[In, Out, R : HasDurableAgentRuntime] Agent::observe(
+  self : Agent[In, Out],
+  receipt : Receipt,
+  after? : String,
+) -> @Stream.Stream[DurableRecord, Error, R] {
+  ignore(self)
+  let start : @Effect.Effect[@Stream.Stream[DurableRecord, Error, R], Error, R] = durable_agent_runtime().map(fn(
+    runtime,
+  ) {
+    let raw = ffi_durable_take_until(
+      ffi_durable_observe(@ffi.js(runtime), @ffi.js(receipt), opt_js(after)),
+      ffi_durable_settles(@ffi.js(receipt)),
+    )
+    let records : @Stream.Stream[@ffi.Js, Error, R] = @Stream.unsafe_from_js(
+      @ffi.ffi_stream_map_error(raw, decode_durable_failure_js),
+    )
+    records.map(decode_durable_record)
+  })
+  @Stream.unwrap(start)
+}
+
+///|
+fn decode_durable_failure_js(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(@Effect.raw_error_or_upstream(e.cast(), decode_durable_failure))
+  }
+}
+
+///|
+/// `Agent::observe` for a `ToolAgent`.
+///
+/// - **Extension**: typed front for `DurableAgentRuntime.observe`, bounded by the settlement.
+pub fn[In, Out, R : HasDurableAgentRuntime] ToolAgent::observe(
+  self : ToolAgent[In, Out],
+  receipt : Receipt,
+  after? : String,
+) -> @Stream.Stream[DurableRecord, Error, R] {
+  let agent : Agent[In, Out] = @ffi.js(self).cast()
+  agent.observe(receipt, after?)
 }
