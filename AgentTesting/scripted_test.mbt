@@ -46,3 +46,79 @@ async test "Agent::run surfaces invalid model output as AgentOutputError" {
   }
   assert_eq(outcome, "output error")
 }
+///|
+async test "Agent::stream emits typed run events ending in RunCompleted" {
+  let greeter : @Agent.Agent[String, String] = @Agent.Agent::new(
+    "greeter",
+    input=@Schema.string(),
+    output=@Schema.string(),
+    instructions="Greet the user by name.",
+  )
+  let env : @Effect.Layer[@AgentTesting.ScriptedAgentEnv, Error, @Effect.NoEnv] = @AgentTesting.scripted_layer([
+    Output(Json::string("Hello, Ada!")),
+  ])
+  let events = @Async.wait(
+    greeter.stream("Ada").run_collect().provide_layer(env),
+  )
+  let tags = events.map(fn(e) {
+    match e {
+      RunStarted(..) => "RunStarted"
+      TurnStarted(..) => "TurnStarted"
+      TextDelta(_) => "TextDelta"
+      TurnCompleted(finish_reason~, ..) => "TurnCompleted:\{finish_reason}"
+      RunCompleted(output~, turns~) => "RunCompleted:\{output.stringify()}:\{turns}"
+      Other(tag~, ..) => "Other:\{tag}"
+      _ => "?"
+    }
+  })
+  assert_true(tags.contains("RunStarted"))
+  assert_true(tags.contains("TextDelta"))
+  assert_true(tags.contains("TurnCompleted:stop"))
+  assert_eq(tags[tags.length() - 1], "RunCompleted:\"Hello, Ada!\":1")
+}
+///|
+struct AddInput {
+  a : Int
+  b : Int
+}
+
+///|
+async test "ToolAgent::run calls a MoonBit tool handler, then returns the scripted output" {
+  let add_schema : @Schema.Schema[AddInput, @Schema.Wire] = @Schema.struct2(
+    fn(a, b) -> AddInput { { a, b } },
+    @Schema.field("a", @Schema.int(), fn(x) { x.a }),
+    @Schema.field("b", @Schema.int(), fn(x) { x.b }),
+  )
+  let add_tool = @Ai.Tool::make(
+    "add",
+    description="Sum two integers",
+    parameters=add_schema,
+    success=@Schema.int(),
+  )
+  let toolkit = @Ai.Toolkit::empty().add(add_tool)
+  let calls : Array[Int] = []
+  let handlers : @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], Error, @AgentTesting.ScriptedAgentEnv] = toolkit.to_layer([
+    add_tool.handler(fn(inp) {
+      calls.push(inp.a + inp.b)
+      @Effect.succeed(inp.a + inp.b)
+    }),
+  ])
+  let calculator : @Agent.ToolAgent[String, Int] = @Agent.ToolAgent::new(
+    "calculator",
+    input=@Schema.string(),
+    output=@Schema.int(),
+    instructions="Use the add tool.",
+    toolkit~,
+  )
+  let env : @Effect.Layer[@AgentTesting.ScriptedToolEnv, Error, @Effect.NoEnv] = @AgentTesting.scripted_tool_layer(
+    [
+      ToolCall(id="call-1", name="add", params={ "a": 2, "b": 3 }),
+      Output(Json::number(5.0)),
+    ],
+    handlers~,
+  )
+  let result = @Async.wait(calculator.run("what is 2 + 3?").provide_layer(env))
+  assert_eq(calls, [5])
+  assert_eq(result.output, 5)
+  assert_eq(result.turns, 2)
+}

@@ -6,6 +6,7 @@ import {
   "opraying/effect/Effect",
   "opraying/effect/Stream",
   "opraying/agent/Agent",
+  "opraying/agent/AgentStorageSqlite",
 }
 
 supported_targets = "js"

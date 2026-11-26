@@ -351,3 +351,212 @@ pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
     tool_call_allowance,
   )
 }
+///|
+/// One event of a streaming run (upstream `RunEvent`): the variants an application usually
+/// renders, with `Other` carrying every remaining event (updates, budget warnings, compaction,
+/// subagent progress) as its encoded JSON.
+#derive(Eq, Debug)
+pub(all) enum RunEvent {
+  RunStarted(run_id~ : String, thread_id~ : String)
+  TurnStarted(turn~ : Int)
+  TextDelta(String)
+  ReasoningDelta(String)
+  ToolCallStarted(tool_call_id~ : String, tool_name~ : String)
+  ToolCallSucceeded(tool_call_id~ : String, tool_name~ : String, result~ : Json)
+  ToolCallFailed(
+    tool_call_id~ : String,
+    tool_name~ : String,
+    error_tag~ : String,
+    message~ : String
+  )
+  ApprovalRequested(tool_call_id~ : String, tool_name~ : String)
+  TurnCompleted(turn~ : Int, finish_reason~ : String)
+  RunCompleted(output~ : Json, turns~ : Int)
+  RunFailed(error_tag~ : String, message~ : String)
+  RunInterrupted(message~ : String)
+  RunSuspended(reason~ : String)
+  Other(tag~ : String, event~ : Json)
+}
+
+///|
+fn json_str(o : Map[String, Json], key : String) -> String {
+  match o.get(key) {
+    Some(String(s)) => s
+    _ => ""
+  }
+}
+
+///|
+fn json_int(o : Map[String, Json], key : String) -> Int {
+  match o.get(key) {
+    Some(Number(n, ..)) => n.to_int()
+    _ => 0
+  }
+}
+
+///|
+/// Decode one encoded upstream `RunEvent` (`Schema.encodeSync(RunEvent)` JSON).
+///
+/// - **Extension**: sum view over the upstream `_tag` union.
+pub fn RunEvent::from_json(event : Json) -> RunEvent {
+  guard event is Object(o) else { Other(tag="", event~) }
+  match json_str(o, "_tag") {
+    "RunStarted" =>
+      RunStarted(run_id=json_str(o, "runId"), thread_id=json_str(o, "threadId"))
+    "TurnStarted" => TurnStarted(turn=json_int(o, "turn"))
+    "TextDelta" => TextDelta(json_str(o, "text"))
+    "ReasoningDelta" => ReasoningDelta(json_str(o, "text"))
+    "ToolCallStarted" =>
+      ToolCallStarted(
+        tool_call_id=json_str(o, "toolCallId"),
+        tool_name=json_str(o, "toolName"),
+      )
+    "ToolCallSucceeded" =>
+      ToolCallSucceeded(
+        tool_call_id=json_str(o, "toolCallId"),
+        tool_name=json_str(o, "toolName"),
+        result=o.get("result").unwrap_or(Json::null()),
+      )
+    "ToolCallFailed" =>
+      ToolCallFailed(
+        tool_call_id=json_str(o, "toolCallId"),
+        tool_name=json_str(o, "toolName"),
+        error_tag=json_str(o, "errorTag"),
+        message=json_str(o, "message"),
+      )
+    "ApprovalRequested" =>
+      ApprovalRequested(
+        tool_call_id=json_str(o, "toolCallId"),
+        tool_name=json_str(o, "toolName"),
+      )
+    "TurnCompleted" =>
+      TurnCompleted(
+        turn=json_int(o, "turn"),
+        finish_reason=json_str(o, "finishReason"),
+      )
+    "RunCompleted" =>
+      RunCompleted(
+        output=o.get("output").unwrap_or(Json::null()),
+        turns=json_int(o, "turns"),
+      )
+    "RunFailed" =>
+      RunFailed(error_tag=json_str(o, "errorTag"), message=json_str(o, "message"))
+    "RunInterrupted" => RunInterrupted(message=json_str(o, "message"))
+    "RunSuspended" => RunSuspended(reason=json_str(o, "reason"))
+    tag => Other(tag~, event~)
+  }
+}
+
+///|
+extern "js" fn ffi_def_stream(
+  agent : @ffi.Js,
+  input : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (agent, input, options) => Promise.all([
+  #|   import("effect/Effect"),
+  #|   import("effect/Schema"),
+  #|   import("effect/Stream"),
+  #|   import("@yielded/agent/agent-runtime"),
+  #|   import("@yielded/agent/run-event"),
+  #| ]).then(([Effect, Schema, Stream, AR, RE]) => {
+  #|   const encodeEvent = Schema.encodeSync(RE.RunEvent);
+  #|   return Stream.unwrap(Effect.map(
+  #|     Schema.encodeUnknownEffect(agent.input)(input),
+  #|     (encoded) => Stream.map(AR.stream(agent, encoded, options), (ev) => encodeEvent(ev)),
+  #|   ));
+  #| })
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_def_stream_from_promise(p : @ffi.Js) -> @ffi.Js = "unwrap"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_def_promise(thunk : () -> @ffi.Js) -> @ffi.Js = "promise"
+
+///|
+fn decode_run_failure_js(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(@Effect.raw_error_or_upstream(e.cast(), decode_run_failure))
+  }
+}
+
+///|
+fn[In, R] stream_agent(
+  agent : @ffi.Js,
+  input : In,
+  thread_id : String?,
+  turn_allowance : Int?,
+  tool_call_allowance : Int?,
+) -> @Stream.Stream[RunEvent, Error, R] {
+  let options = ffi_def_run_options(
+    opt_js(thread_id),
+    opt_int_js(turn_allowance),
+    opt_int_js(tool_call_allowance),
+  )
+  let raw = ffi_def_stream_from_promise(
+    ffi_def_promise(fn() { ffi_def_stream(agent, @ffi.js(input), options) }),
+  )
+  let events : @Stream.Stream[@ffi.Js, Error, R] = @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map_error(raw, decode_run_failure_js),
+  )
+  events.map(fn(ev) { RunEvent::from_json(@ffi.ffi_js_to_json(ev)) })
+}
+
+///|
+/// Stream the run's events (text deltas, tool calls, turn boundaries, completion) instead of
+/// waiting for the final result. Same environment and failures as `Agent::run`.
+///
+/// - **Upstream**: `@yielded/agent/agent-runtime.stream`
+pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + HasThreadHistory] Agent::stream(
+  self : Agent[In, Out],
+  input : In,
+  thread_id? : String,
+  turn_allowance? : Int,
+  tool_call_allowance? : Int,
+) -> @Stream.Stream[RunEvent, Error, R] {
+  // Bounds are type-level proofs: naming each capability keeps them checked and costs nothing.
+  let _lm : (R) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
+  let _provider : (R) -> @Effect.Provided[@Ai.ProviderName] = @Ai.HasProviderName::provider_name_cap
+  let _model : (R) -> @Effect.Provided[@Ai.ModelName] = @Ai.HasModelName::model_name_cap
+  let _history : (R) -> @Effect.Provided[ThreadHistory] = HasThreadHistory::thread_history_cap
+  ignore((_lm, _provider, _model, _history))
+  stream_agent(
+    @ffi.js(self),
+    input,
+    thread_id,
+    turn_allowance,
+    tool_call_allowance,
+  )
+}
+
+///|
+/// Stream a tool-using agent's events; as `Agent::stream`, plus the toolkit handlers.
+///
+/// - **Upstream**: `@yielded/agent/agent-runtime.stream`
+pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + @Ai.HasToolHandlers + HasThreadHistory] ToolAgent::stream(
+  self : ToolAgent[In, Out],
+  input : In,
+  thread_id? : String,
+  turn_allowance? : Int,
+  tool_call_allowance? : Int,
+) -> @Stream.Stream[RunEvent, Error, R] {
+  // Bounds are type-level proofs: naming each capability keeps them checked and costs nothing.
+  let _lm : (R) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
+  let _provider : (R) -> @Effect.Provided[@Ai.ProviderName] = @Ai.HasProviderName::provider_name_cap
+  let _model : (R) -> @Effect.Provided[@Ai.ModelName] = @Ai.HasModelName::model_name_cap
+  let _history : (R) -> @Effect.Provided[ThreadHistory] = HasThreadHistory::thread_history_cap
+  ignore((_lm, _provider, _model, _history))
+  let _tools : (R) -> @Effect.Provided[@Ai.ToolHandlers] = @Ai.HasToolHandlers::tool_handlers_cap
+  ignore(_tools)
+  stream_agent(
+    @ffi.js(self),
+    input,
+    thread_id,
+    turn_allowance,
+    tool_call_allowance,
+  )
+}

@@ -75,6 +75,68 @@ import {
 import { AGENT_PACKAGE_NAMES, YIELDED_PACKAGES } from "./agent-manifest.mjs"
 import { loadTsrsIR } from "./tsrs-ir.mjs"
 
+// Non-generic type aliases declared in the upstream `.d.mts` files (`type ThreadError = A | B`).
+// Type-only exports are not in the IR, so an error channel naming such an alias would otherwise
+// degrade to `UpstreamError`; classifyTsError expands it into its members. Names declared with
+// conflicting bodies in different files are dropped (ambiguous).
+const DTS_SCHEMA_UNIONS = new Map()
+const UPSTREAM_TYPE_ALIASES = (() => {
+  const found = new Map()
+  const root = join("node_modules", "@yielded")
+  const visit = (dir) => {
+    let entries
+    try { entries = readdirSync(dir, { withFileTypes: true }) } catch { return }
+    for (const e of entries) {
+      const p = join(dir, e.name)
+      if (e.isDirectory()) { if (e.name !== "node_modules" && e.name !== "src") visit(p) }
+      else if (e.name.endsWith(".d.mts") || e.name.endsWith(".d.ts")) {
+        const text = readFileSync(p, "utf8")
+        // `declare const HostFailure: Schema.Union<readonly [typeof A, typeof B]>` (often not exported).
+        for (const m of text.matchAll(/^(?:export\s+)?declare\s+const\s+([A-Z][A-Za-z0-9_]*)\s*:\s*Schema\.Union<readonly \[([^\]]+)\]>;/gm)) {
+          const members = [...m[2].matchAll(/typeof\s+(?:\w+\.)*([A-Z]\w*)/g)].map((x) => x[1])
+          if (members.length > 0) DTS_SCHEMA_UNIONS.set(m[1], members)
+        }
+        for (const m of text.matchAll(/^(?:export\s+)?(?:declare\s+)?type\s+([A-Z][A-Za-z0-9_]*)\s*=\s*([^;]+);/gm)) {
+          const body = m[2].replace(/\s+/g, " ").trim()
+          if (!found.has(m[1])) found.set(m[1], new Set())
+          found.get(m[1]).add(body)
+        }
+      }
+    }
+  }
+  try { for (const pkg of readdirSync(root)) visit(join(root, pkg, "dist")) } catch {}
+  const out = new Map()
+  for (const [name, bodies] of found) if (bodies.size === 1) out.set(name, [...bodies][0])
+  return out
+})()
+
+// `_tag`s of exported schema constants whose encoded form is a union of tagged structs
+// (`const HostFailure = Schema.Union([A, B])`), so `typeof HostFailure.Type` in an error channel
+// expands to `A | B`. Filled from the IR by the driver before packages are generated.
+const SCHEMA_UNION_TAGS = new Map()
+
+function indexSchemaUnionTags(ir) {
+  for (const mod of Object.values(ir.modules ?? {})) {
+    for (const e of mod?.exports ?? []) {
+      if (e.kind !== "schema" || typeof e.encoded !== "string" || SCHEMA_UNION_TAGS.has(e.name)) continue
+      const tags = [...e.encoded.matchAll(/readonly _tag: "([A-Za-z0-9_]+)"/g)].map((m) => m[1])
+      if (tags.length > 1 && /\}\s*\|\s*\{/.test(e.encoded)) SCHEMA_UNION_TAGS.set(e.name, [...new Set(tags)])
+    }
+  }
+}
+
+// One expansion step for an error-channel member: a non-generic alias body, or the tags of a
+// `typeof Union.Type` schema union. null when the member is not expandable.
+function expandErrorMember(item) {
+  const mUnion = /^typeof\s+(?:[A-Za-z_]\w*\.)*([A-Za-z_]\w*)\.Type$/.exec(item)
+  if (mUnion) return SCHEMA_UNION_TAGS.get(mUnion[1]) ?? DTS_SCHEMA_UNIONS.get(mUnion[1]) ?? null
+  const aliasName = /^(?:[A-Za-z_]\w*\.)*([A-Z]\w*)$/.exec(item)?.[1]
+  if (!aliasName || Object.hasOwn(ERROR_DECODER_REGISTRY, aliasName) || !UPSTREAM_TYPE_ALIASES.has(aliasName)) return null
+  const body = UPSTREAM_TYPE_ALIASES.get(aliasName)
+  if (new RegExp(`\\b${aliasName}\\b`).test(body)) return null
+  return splitTop(body, "|").map((s) => s.trim())
+}
+
 const argv = process.argv.slice(2)
 const checkMode = argv.includes("--check")
 const dryRun = argv.includes("--dry-run")
@@ -409,6 +471,17 @@ export function collectDomainErrors(ir, byPkg, pkgLayer) {
     if (v && typeof v === "object") for (const [kk, vv] of Object.entries(v)) walk(vv, kk)
   }
   walk(ir.modules, "")
+  indexSchemaUnionTags(ir)
+  // Members hidden behind aliases / schema unions count as error-channel names too.
+  for (let changed = true; changed; ) {
+    changed = false
+    for (const n of [...errorChannelNames]) {
+      const members = SCHEMA_UNION_TAGS.get(n) ?? (UPSTREAM_TYPE_ALIASES.has(n) ? expandErrorMember(n) : null)
+      for (const m of members ?? []) for (const id of m.match(/[A-Z][A-Za-z0-9_]*/g) ?? []) {
+        if (!errorChannelNames.has(id)) { errorChannelNames.add(id); changed = true }
+      }
+    }
+  }
   const owners = new Map()
   const pkgsByLayer = [...byPkg.keys()].sort((a, b) => (pkgLayer[a] ?? 9) - (pkgLayer[b] ?? 9) || a.localeCompare(b))
   for (const pkg of pkgsByLayer) {
@@ -1010,6 +1083,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const trueBr = item.slice(qIdx + 1, cIdx).trim()
         const falseBr = item.slice(cIdx + 1).trim()
         queue.push(...splitTop(trueBr, "|"), ...splitTop(falseBr, "|"))
+        continue
+      }
+      const expanded = expandErrorMember(item)
+      if (expanded) {
+        queue.push(...expanded)
         continue
       }
       out.push(item)
@@ -3296,8 +3374,38 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
 
   const resolveLayerMeta = (modSpec, exp, ctx = undefined) => {
     const provServices = []
-    for (const raw of splitTop(exp.rOut ?? "never", "|")) {
+    // Expand non-generic aliases (`CloudflareBootstrapServices`) and `Exclude<Alias, X>`; a
+    // toolkit's `HandlersFor<..>` / `Handler<"name">` output is `@Ai.ToolHandlers` (the proof
+    // `Toolkit::to_layer` provides and `HasToolHandlers` consumes).
+    const outParts = []
+    const outQueue = splitTop(exp.rOut ?? "never", "|").map((s) => s.trim())
+    const excluded = new Set()
+    for (let guard = 0; outQueue.length > 0 && guard < 128; guard++) {
+      const part = outQueue.shift()
+      const mEx = /^Exclude<([\s\S]+)>$/.exec(part)
+      if (mEx) {
+        const [a, b] = splitTop(mEx[1], ",").map((s) => s.trim())
+        for (const x of splitTop(b ?? "", "|")) excluded.add(x.trim().replace(/.*\./, ""))
+        outQueue.push(...splitTop(a ?? "", "|").map((s) => s.trim()))
+        continue
+      }
+      if (/^(?:[\w.]+\.)?(?:HandlersFor|Handler)</.test(part)) {
+        outParts.push("ToolHandlers")
+        continue
+      }
+      const alias = /^(?:[A-Za-z_]\w*\.)*([A-Z]\w*)$/.exec(part)?.[1]
+      if (alias && UPSTREAM_TYPE_ALIASES.has(alias) && !lookupProvidedService(alias) && !resolveServiceRef(alias)) {
+        const body = UPSTREAM_TYPE_ALIASES.get(alias)
+        if (!new RegExp(`\\b${alias}\\b`).test(body)) {
+          outQueue.push(...splitTop(body, "|").map((s) => s.trim()))
+          continue
+        }
+      }
+      outParts.push(part)
+    }
+    for (const raw of outParts) {
       const clean = raw.replace(/.*\./, "").replace(/<[\s\S]*>$/, "").trim()
+      if (excluded.has(clean)) continue
       if (!clean || clean === "never") continue
       const mapped = DRIVER_PROVIDED_SERVICES[clean] ?? clean
       const ref = lookupProvidedService(mapped) ?? resolveServiceRef(mapped)

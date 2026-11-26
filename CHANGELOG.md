@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- **No generated public API fails with `UpstreamError` any more (92 → 0).** Error channels that name a type alias (`ThreadError = ThreadNotFound | …`), or a schema union (`typeof ClientObserveHostFailure.Type`), are expanded from the upstream `.d.mts` files. They decode into the member suberrors: `Store::record_history` now fails with `ThreadNotFound`, for example. 171 suberrors in total (up from 154). 246 of 256 error unions are fully typed; the other 10 include `effect-cf` `Data.TaggedError` classes, which this module does not bind.
+- **Layer outputs**: `NoEnv` went from 22 to 9, and the 9 left are upstream `Layer<never, …>` or the unbound `DecisionModel`. Toolkit `HandlersFor<…>` / `Handler<…>` layers (`context_tools_layer`, `memory_notes_layer`, `browser_use_layer`, …) provide `@Ai.ToolHandlers` and satisfy `ToolAgent::run`. `CloudflareBootstrapServices` and `Exclude<…>` outputs list their services.
+- **`Agent::stream` / `ToolAgent::stream`** return `@Stream.Stream[RunEvent, Error, R]`, a MoonBit sum type over the upstream `RunEvent` union.
+- **`@AgentTesting.scripted_tool_layer(turns, handlers~)`** and `ScriptedToolEnv`: offline tool-using runs. A test runs a MoonBit tool handler end to end.
+- Inference cases 99 (generated toolkit layer satisfies `HasToolHandlers`).
+- Source-breaking vs 0.1.0: functions that returned `@Effect.UpstreamError` now return `Error` or a specific suberror, and several layer output types changed. Released as 0.2.0.
+
 ## 0.1.0
 
 First release of `opraying/agent`: typed MoonBit bindings for `@yielded/agent@0.1.0-beta.192` and its storage, platform, review, and testing packages, on `opraying/effect@0.3.10`.

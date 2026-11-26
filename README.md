@@ -44,7 +44,17 @@ let result = @Async.wait(greeter.run("Ada").provide_layer(env))
 // result.output == "Hello, Ada!", result.turns == 1, result.usage.model_calls == 1
 ```
 
-`@Agent.ToolAgent::new(..., toolkit~)` builds an agent with tools. Its `run` also requires `@Ai.HasToolHandlers` (`@Ai.Toolkit::to_layer`). `.definition()` gives the untyped `Definition` that the generated registration and durable-host APIs take. See `examples/greeter`.
+`@Agent.ToolAgent::new(..., toolkit~)` builds an agent with tools. Its `run` also requires `@Ai.HasToolHandlers`: `@Ai.Toolkit::to_layer` with MoonBit handlers, or a generated toolkit layer such as `@Agent.context_tools_layer()`. Offline, `@AgentTesting.scripted_tool_layer(turns, handlers~)` combines the two:
+
+```mbt nocheck
+let env = @AgentTesting.scripted_tool_layer(
+  [ToolCall(id="c1", name="add", params={ "a": 2, "b": 3 }), Output(Json::number(5.0))],
+  handlers=toolkit.to_layer([add_tool.handler(fn(i) { @Effect.succeed(i.a + i.b) })]),
+)
+let result = @Async.wait(calculator.run("what is 2 + 3?").provide_layer(env)) // output 5, turns 2
+```
+
+`stream(input)` returns `@Stream.Stream[@Agent.RunEvent, Error, R]`. Its variants are `TextDelta`, `ToolCallStarted`, `ToolCallSucceeded`, `TurnCompleted`, `RunCompleted`, `RunFailed`, and others; `Other(tag~, event~)` carries the rest. `.definition()` gives the untyped `Definition` that the generated registration and durable-host APIs take. See `examples/greeter`.
 
 Await effects with `opraying/effect/Async`. This module does not declare a second `Async` package: MoonBit names both `@Async`, and `import ... as` is not available.
 

@@ -31,3 +31,18 @@ async test "Store::snapshot of a missing thread fails with ThreadNotFound" {
   }
   assert_eq(outcome, "not found: missing")
 }
+///|
+async test "Store::record_history decodes its ThreadError alias members (was UpstreamError)" {
+  let layer : @Effect.Layer[@Effect.Provided[@Agent.Store], Error, @Effect.NoEnv] = @Agent.thread_layer_memory()
+  let program : @Effect.Effect[@Agent.Thread, Error, @Effect.Provided[@Agent.Store]] = @Agent.store().flat_map(fn(store) {
+    store.record_history("missing", "run-1", @Ai.Prompt::user("hi"))
+  })
+  let outcome = try {
+    let _ = @Async.wait(program.provide_layer(layer))
+    "succeeded"
+  } catch {
+    @Agent.ThreadNotFound(thread_id~, ..) => "not found: \{thread_id}"
+    e => "other: \{e}"
+  }
+  assert_eq(outcome, "not found: missing")
+}

@@ -182,3 +182,80 @@ pub fn[R] ScriptedModel::assert_exhausted(
     @Ai.AiError::from_raw,
   )
 }
+///|
+/// `ScriptedAgentEnv` plus toolkit handlers: the environment a `@Agent.ToolAgent::run` needs.
+/// Phantom.
+#warnings("-struct_never_constructed")
+pub struct ScriptedToolEnv {
+  env : ScriptedAgentEnv
+  tools : @Effect.Provided[@Ai.ToolHandlers]
+}
+
+///|
+pub impl @Ai.HasLanguageModel for ScriptedToolEnv with fn language_model_cap(self) {
+  self.env.language_model
+}
+
+///|
+pub impl @Ai.HasProviderName for ScriptedToolEnv with fn provider_name_cap(self) {
+  self.env.provider_name
+}
+
+///|
+pub impl @Ai.HasModelName for ScriptedToolEnv with fn model_name_cap(self) {
+  self.env.model_name
+}
+
+///|
+pub impl HasScriptedModel for ScriptedToolEnv with fn scripted_model_cap(self) {
+  self.env.scripted_model
+}
+
+///|
+pub impl @Agent.HasStore for ScriptedToolEnv with fn store_cap(self) {
+  self.env.store
+}
+
+///|
+pub impl @Agent.HasSubagentReservations for ScriptedToolEnv with fn subagent_reservations_cap(
+  self,
+) {
+  self.env.subagent_reservations
+}
+
+///|
+pub impl @Agent.HasThreadHistory for ScriptedToolEnv with fn thread_history_cap(
+  self,
+) {
+  self.env.thread_history
+}
+
+///|
+pub impl @Ai.HasToolHandlers for ScriptedToolEnv with fn tool_handlers_cap(self) {
+  self.tools
+}
+
+///|
+/// `scripted_layer` plus the toolkit `handlers` (`@Ai.Toolkit::to_layer`), which may themselves
+/// use the scripted environment.
+///
+/// ```mbt nocheck
+/// let env = @AgentTesting.scripted_tool_layer(
+///   [ToolCall(id="c1", name="add", params={ "a": 2, "b": 3 }), Output(Json::number(5.0))],
+///   handlers=toolkit.to_layer([add_tool.handler(fn(i) { @Effect.succeed(i.a + i.b) })]),
+/// )
+/// ```
+///
+/// - **Extension**: `Layer::provide_merge` of the handlers over `scripted_layer`.
+pub fn[E, RIn] scripted_tool_layer(
+  turns : ArrayView[ScriptedTurn],
+  handlers~ : @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, ScriptedAgentEnv],
+  provider~ : String = "scripted",
+  model~ : String = "scripted-model",
+) -> @Effect.Layer[ScriptedToolEnv, E, RIn] {
+  @Effect.Layer::provide_merge(
+    handlers,
+    scripted_layer(turns, provider~, model~),
+    fn(tools, env) { { env, tools } },
+  )
+}

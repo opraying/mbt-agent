@@ -9,8 +9,8 @@ Sibling conventions follow `mbt-effect` / `mbt-alchemy`.
 | Path | Role |
 | --- | --- |
 | `internal/ffi/ffi.mbt` | Shared `extern "js"` helpers (module-private). Marshaling calls npm `effect` |
-| `Agent/` | Generated bindings of `@yielded/agent` export subpaths, plus the hand-written `agent.mbt` overlay (typed `Agent[In, Out]` / `ToolAgent[In, Out]`, `run`) |
-| `AgentStorage*/`, `AgentPlatform*/`, `AgentAiDecision/`, `AgentPrReview/`, `AgentTesting/` | Generated bindings of the other published `@yielded/agent-*` packages. `AgentTesting/scripted.mbt` is a hand-written overlay (`scripted_layer`, `ScriptedTurn`) |
+| `Agent/` | Generated bindings of `@yielded/agent` export subpaths, plus the hand-written `agent.mbt` overlay (typed `Agent[In, Out]` / `ToolAgent[In, Out]`, `run`, `stream` → `RunEvent`) |
+| `AgentStorage*/`, `AgentPlatform*/`, `AgentAiDecision/`, `AgentPrReview/`, `AgentTesting/` | Generated bindings of the other published `@yielded/agent-*` packages. `AgentTesting/scripted.mbt` is a hand-written overlay (`scripted_layer`, `scripted_tool_layer`, `ScriptedTurn`) |
 | `examples/` | `app/` (in-memory layer), `greeter/` (typed agent run on a scripted model), and `module/` (`.d.ts` consumer) |
 | `tests/` | Schema/service derive fixtures, inference matrix, `infer-env` |
 | `scripts/` | `agent-build.sh`, `ci.sh`, `check-tree.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh`, `abi.mjs`, `check-extern-abi.mjs`, `tsrs-ir.mjs`, `gen-agent.mjs`, `agent-manifest.mjs`, `effect-manifest.mjs` (Effect type map only), `gen-schema.mjs`, `gen-service.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-*.mjs`, `TRANSLATOR.md` |
@@ -24,6 +24,7 @@ Sibling conventions follow `mbt-effect` / `mbt-alchemy`.
 - **Discovery uses `package.json` `exports`.** Hashed rolldown chunks (`dist/*-Hash.d.mts`) are not modules. `#module` specifiers are the export subpaths (`@yielded/agent/in-memory`).
 - **Generated bindings are not tracked.** `**/*.generated.mbt` is git-ignored (same policy as `mbt-alchemy` / `opraying/js`); `ci.sh` step 1 regenerates them and `.moonignore` ships them.
 - **Service keys come from the runtime.** `service_id` / `reference_id` must equal the upstream tag's `.key` (rolldown chunks are followed; class-extends `Context.Service()("key")` and effect-cf `Tag()(id)` forms are recognised). `scripts/check-service-keys.mjs` (ci step 1d2) imports every module and fails on a mismatch. A wrong key type-checks and dies with "Service not found".
+- **Type aliases are expanded.** Type-only exports are not in the IR, so `gen-agent.mjs` reads non-generic `type X = A | B` aliases and `declare const X: Schema.Union<[…]>` from the upstream `.d.mts` files. They are expanded in error channels (`ThreadError`, `typeof HostFailure.Type`) and layer outputs (`CloudflareBootstrapServices`, `Exclude<…>`). A toolkit `HandlersFor<…>` / `Handler<…>` layer output is `@Ai.ToolHandlers`.
 - **Upstream tagged errors are suberrors.** `Schema.TaggedErrorClass` exports become `pub(all) suberror X { X(fields..., message~, raw~) }` in `<Pkg>/errors.generated.mbt` and are registered as decoders; no generated effect keeps a no-op error decoder.
 - **Hand-written overlays** carry `/// - **Overlay**:` and per-fn `- **Upstream**:` / `- **Extension**:` records and a runtime test (`node scripts/check-mbt-idioms.mjs`).
 - **Handles are `#external` types.** `@ffi.Js` never appears in a public `*.mbti`.
