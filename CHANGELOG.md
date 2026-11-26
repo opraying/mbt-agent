@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.3
+
+- **Durable submission for typed agents.**
+  - `Agent::register(model~, version~)` builds a host registration. The agent's own `AgentTool` handlers are merged into the model layer.
+  - `Agent::submit(input, thread_id~, idempotency_key~, principal~)` returns a `Receipt` and needs `HasDurableAgentRuntime`.
+  - `Agent::await_settled(receipt)` returns a `Settled[Out]`: `outcome : Outcome[Out]` is `Completed(Out)`, `Failed(error_tag~, message~)` or `Aborted(message~)`, plus `submission_id`, `run_id` and `usage`. The completed output is decoded with the agent's output schema. Admission and settlement failures decode into their suberrors.
+- **`@AgentPlatformNode.node_host_layer(registrations, filename~, deployment_id~, producer_id~, worker_concurrency?)`**: a Node durable host over one SQLite file, with WebCrypto provided.
+- **`@AgentTesting.scripted_model_layer(turns)`**: the scripted model without thread stores, which is what a durable host needs.
+- **Tests:** offline end-to-end test on a temporary SQLite file covering a completed run with typed output, idempotent resubmission, and a failed run. Inference cases 101 (`submit` needs a durable host) and 102 (the Node host satisfies `submit` and `await_settled`).
+- Additive.
+
 ## 0.3.2
 
 - **`@Agent.AgentTool`**: `AgentTool::new(tool, handler)` pairs an `@Ai.Tool` with its MoonBit handler. `Agent::new(..., tools=[...])` builds the toolkit from those pairs and provides the handlers to every `run` / `stream` of that agent. No tool can be missing a handler, and the environment needs no `@Ai.HasToolHandlers`. Handlers are kept in a `WeakMap` beside the upstream definition, because `Agent.make` returns a frozen object. Covered by a run + stream test and inference case 100.

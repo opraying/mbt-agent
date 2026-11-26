@@ -89,8 +89,9 @@ extern "js" fn ffi_scripted_layer(
   turns_json : String,
   provider : String,
   model : String,
+  with_memory : Bool,
 ) -> @ffi.Js =
-  #| (turnsJson, provider, model) => Promise.all([
+  #| (turnsJson, provider, model, withMemory) => Promise.all([
   #|   import("@yielded/agent-testing/scripted-model"),
   #|   import("@yielded/agent/in-memory"),
   #|   import("effect/Layer"),
@@ -122,12 +123,12 @@ extern "js" fn ffi_scripted_layer(
   #|     };
   #|     return { _tag: "Stream", parts: [], termination: { _tag: "Fail", description: t.description } };
   #|   });
-  #|   return Layer.mergeAll(
+  #|   const modelLayers = [
   #|     scripted.ScriptedModel.layer(turns),
-  #|     memory.layer,
   #|     Layer.succeed(Model.ProviderName, provider),
   #|     Layer.succeed(Model.ModelName, model),
-  #|   );
+  #|   ];
+  #|   return withMemory ? Layer.mergeAll(...modelLayers, memory.layer) : Layer.mergeAll(...modelLayers);
   #| })
 
 ///|
@@ -147,7 +148,59 @@ pub fn[E, RIn] scripted_layer(
 ) -> @Effect.Layer[ScriptedAgentEnv, E, RIn] {
   let turns_json = Json::array(turns.iter().map(ScriptedTurn::to_json).collect()).stringify()
   @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_scripted_layer(turns_json, provider, model)
+    ffi_scripted_layer(turns_json, provider, model, true)
+  })
+}
+
+///|
+/// Environment of `scripted_model_layer`: the scripted language model with provider/model
+/// names and the `ScriptedModel` inspection service, without thread stores. Phantom.
+#warnings("-struct_never_constructed")
+pub struct ScriptedModelEnv {
+  language_model : @Effect.Provided[@Ai.LanguageModel]
+  provider_name : @Effect.Provided[@Ai.ProviderName]
+  model_name : @Effect.Provided[@Ai.ModelName]
+  scripted_model : @Effect.Provided[ScriptedModel]
+}
+
+///|
+pub impl @Ai.HasLanguageModel for ScriptedModelEnv with fn language_model_cap(self) {
+  self.language_model
+}
+
+///|
+pub impl @Ai.HasProviderName for ScriptedModelEnv with fn provider_name_cap(self) {
+  self.provider_name
+}
+
+///|
+pub impl @Ai.HasModelName for ScriptedModelEnv with fn model_name_cap(self) {
+  self.model_name
+}
+
+///|
+pub impl HasScriptedModel for ScriptedModelEnv with fn scripted_model_cap(self) {
+  self.scripted_model
+}
+
+///|
+/// The scripted model alone (no thread stores): the `model~` for `@Agent.Agent::register` on a
+/// durable host, which brings its own storage. Durable hosts build the model once per attempt,
+/// so each attempt replays `turns` from the first.
+///
+/// ```mbt nocheck
+/// let reg = greeter.register(model=@AgentTesting.scripted_model_layer([Output(Json::string("Hi"))]))
+/// ```
+///
+/// - **Upstream**: `@yielded/agent-testing/scripted-model.ScriptedModel.layer`
+pub fn[E, RIn] scripted_model_layer(
+  turns : ArrayView[ScriptedTurn],
+  provider~ : String = "scripted",
+  model~ : String = "scripted-model",
+) -> @Effect.Layer[ScriptedModelEnv, E, RIn] {
+  let turns_json = Json::array(turns.iter().map(ScriptedTurn::to_json).collect()).stringify()
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_scripted_layer(turns_json, provider, model, false)
   })
 }
 

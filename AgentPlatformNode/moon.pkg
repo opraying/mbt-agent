@@ -9,4 +9,11 @@ import {
   "opraying/agent/AgentStorageSqlite",
 }
 
+import {
+  "opraying/agent/AgentTesting",
+  "opraying/effect/Async",
+  "opraying/effect/Schema",
+  "moonbitlang/async",
+} for "test"
+
 supported_targets = "js"

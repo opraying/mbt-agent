@@ -68,3 +68,26 @@ let result = @Async.wait(calculator.run("what is 2 + 3?").provide_layer(env)) //
 Await effects with `opraying/effect/Async`. This module does not declare a second `Async` package: MoonBit names both `@Async`, and `import ... as` is not available.
 
 License: Apache-2.0 for this binding. The upstream packages are MIT.
+## Durable submission
+
+To keep work across restarts, register agents on a durable host. You submit typed input and get back a typed settlement. Submissions are idempotent per `(thread_id, idempotency_key)`, and those on one thread run in order. The Node host keeps everything in one SQLite file and recovers unsettled work when it starts again.
+
+```mbt nocheck
+let host = @AgentPlatformNode.node_host_layer(
+  [greeter.register(model=provider_model_layer)], filename="agents.sqlite",
+)
+let program = @Effect.gen(g => {
+  let receipt = greeter.submit("Ada", thread_id="t-1", idempotency_key="req-1").bind(g)
+  let settled = greeter.await_settled(receipt).bind(g)
+  match settled.outcome {
+    Completed(greeting) => println(greeting)
+    Failed(error_tag~, message~) => println("\{error_tag}: \{message}")
+    Aborted(message~) => println("aborted: \{message}")
+  }
+})
+@Async.wait(program.provide_layer(host))
+```
+
+- **Settling is final.** A failed or aborted run is a `Settled` value, not an error. Errors only come from reaching the settlement (`OperationDenied`, `LedgerError`, …) or from admission (`AgentInputError`, `AdmissionConflict`, …).
+- **The model layer.** `register` takes the model layer that each attempt is built from; it can't fail. The agent's own `AgentTool` handlers are merged in. For offline tests, use `@AgentTesting.scripted_model_layer(turns)`.
+- **Crypto.** `node_host_layer` provides the host's WebCrypto services itself.

@@ -1,0 +1,252 @@
+// Durable submission for typed agents: register an `Agent` with a model on a durable host,
+// submit typed input, and await a typed settlement.
+
+///|
+/// One agent registered on a durable host (`@AgentPlatformNode.node_host_layer`, …): the agent
+/// definition, the model layer every attempt is built with, and the definition versions the
+/// host records with each submission.
+#external
+pub type Registration
+
+///|
+extern "js" fn ffi_durable_registration(
+  def : @ffi.Js,
+  model : @ffi.Js,
+  handlers : @ffi.Js,
+  version : String,
+  tool_names : FixedArray[String],
+) -> @ffi.Js =
+  #| (def, model, handlers, version, toolNames) => ({
+  #|   agent: def,
+  #|   model,
+  #|   // Hosts merge these into `model` (see `registration_entries`).
+  #|   handlers: handlers ?? undefined,
+  #|   definitions: {
+  #|     agent: { id: def.id, version },
+  #|     model: { version },
+  #|     tools: { names: Array.from(toolNames) },
+  #|   },
+  #| })
+
+///|
+extern "js" fn ffi_durable_tool_names(def : @ffi.Js) -> FixedArray[String] =
+  #| (def) => Object.keys(def.toolkit?.tools ?? {})
+
+///|
+/// Register this agent for durable execution. Every attempt gets a fresh instance of `model`
+/// (with the agent's own `AgentTool` handlers merged in), so a scripted model replays from its
+/// first turn on each attempt. The layer cannot fail (upstream requires `Layer<…, never>`):
+/// acquire fallible resources lazily inside the model or tools. `version` is recorded with every submission; bump it when the
+/// instructions, model or tools change in ways retained work must notice.
+///
+/// ```mbt nocheck
+/// let reg = greeter.register(model=@AgentTesting.scripted_model_layer([Output(Json::string("Hi"))]))
+/// ```
+///
+/// - **Extension**: builds an `@yielded/agent/agent-registration.AgentRegistration` entry
+///   (agent + model + definition digest input) from a typed `Agent`.
+pub fn[In, Out, M : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName] Agent::register(
+  self : Agent[In, Out],
+  model~ : @Effect.Layer[M, @Effect.NoError, @Effect.NoEnv],
+  version~ : String = "1",
+) -> Registration {
+  let _lm : (M) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
+  let _provider : (M) -> @Effect.Provided[@Ai.ProviderName] = @Ai.HasProviderName::provider_name_cap
+  let _model : (M) -> @Effect.Provided[@Ai.ModelName] = @Ai.HasModelName::model_name_cap
+  ignore((_lm, _provider, _model))
+  let def = @ffi.js(self)
+  ffi_durable_registration(
+    def,
+    @ffi.js(model),
+    ffi_def_handlers(def),
+    version,
+    ffi_durable_tool_names(def),
+  ).cast()
+}
+///|
+extern "js" fn ffi_durable_entries(regs : FixedArray[Registration]) -> HostRegistrations =
+  #| (regs) => import("effect/Layer").then((Layer) => Array.from(regs, (r) => ({
+  #|   agent: r.agent,
+  #|   model: r.handlers === undefined ? r.model : Layer.merge(r.model, r.handlers),
+  #|   definitions: r.definitions,
+  #| })))
+
+///|
+/// The `AgentRegistration[]` a durable host layer expects, still loading (host layers are built
+/// lazily and await it). Host overlays such as `@AgentPlatformNode.node_host_layer` consume it.
+#external
+pub type HostRegistrations
+
+///|
+/// Prepare `registrations` for a durable host layer.
+///
+/// - **Extension**: merges each agent's own tool handlers into its model layer.
+pub fn registration_entries(registrations : ArrayView[Registration]) -> HostRegistrations {
+  ffi_durable_entries(FixedArray::from_iter(registrations.iter()))
+}
+
+///|
+/// How a durable submission settled.
+pub(all) enum Outcome[Out] {
+  /// The run finished; its output, decoded with the agent's output schema.
+  Completed(Out)
+  /// The run failed. `error_tag` names the failure (`AiError`, `AgentOutputError`, …).
+  Failed(error_tag~ : String, message~ : String)
+  /// The submission was aborted before it finished.
+  Aborted(message~ : String)
+}
+
+///|
+/// A settled durable submission.
+pub struct Settled[Out] {
+  submission_id : String
+  run_id : String?
+  outcome : Outcome[Out]
+  usage : RunUsage
+}
+
+///|
+extern "js" fn ffi_durable_submit(
+  runtime : @ffi.Js,
+  def : @ffi.Js,
+  input : @ffi.Js,
+  thread_id : String,
+  principal : String,
+  idempotency_key : String,
+) -> @ffi.Js =
+  #| (rt, def, input, threadId, principal, idempotencyKey) =>
+  #|   rt.submitRegistered({ definition: def }, input, { threadId, principal, idempotencyKey })
+
+///|
+/// Submit `input` to this agent on the durable host in the environment. The agent must be one
+/// of the host's registrations (`Agent::register`). Submissions are idempotent per
+/// (`thread_id`, `idempotency_key`): resubmitting returns the original receipt. Submissions on
+/// one thread run in order and share its history.
+///
+/// - **Upstream**: `@yielded/agent/durable-agent-runtime.DurableAgentRuntime.submitRegistered`
+pub fn[In, Out, R : HasDurableAgentRuntime] Agent::submit(
+  self : Agent[In, Out],
+  input : In,
+  thread_id~ : String,
+  idempotency_key~ : String,
+  principal~ : String = "app",
+) -> @Effect.Effect[Receipt, Error, R] {
+  let def = @ffi.js(self)
+  @Effect.gen(g => {
+    let runtime = durable_agent_runtime().bind(g)
+    let submitted : @Effect.Effect[@ffi.Js, Error, R] = @Effect.Effect::decode_error_or_upstream_raw(
+      @Effect.unsafe_from_js(
+        ffi_durable_submit(
+          @ffi.js(runtime),
+          def,
+          @ffi.js(input),
+          thread_id,
+          principal,
+          idempotency_key,
+        ),
+      ),
+      decode_durable_failure,
+    )
+    submitted.bind(g).cast()
+  })
+}
+
+///|
+extern "js" fn ffi_durable_await(
+  runtime : @ffi.Js,
+  def : @ffi.Js,
+  receipt : @ffi.Js,
+) -> @ffi.Js =
+  #| (rt, def, receipt) => Promise.all([import("effect/Effect"), import("effect/Schema")])
+  #|   .then(([Effect, Schema]) => Effect.flatMap(rt.awaitSettlementRecord(receipt), (rec) => {
+  #|     const usage = rec.usageSummary ?? {};
+  #|     const base = {
+  #|       submissionId: rec.submissionId,
+  #|       runId: rec.runId,
+  #|       usage: {
+  #|         modelCalls: usage.modelCalls ?? 0,
+  #|         inputTokens: usage.inputTokens?.total ?? 0,
+  #|         outputTokens: usage.outputTokens?.total ?? 0,
+  #|         costMicrousd: usage.costMicrousd ?? 0,
+  #|       },
+  #|     };
+  #|     if (rec.outcome === "completed") {
+  #|       const decode = Schema.decodeUnknownEffect(Schema.toCodecJson(def.output));
+  #|       return Effect.map(decode(rec.result), (output) => ({ ...base, outcome: "completed", output }));
+  #|     }
+  #|     const reason = rec.result?.diagnostic?.reasons?.[0];
+  #|     const error = reason?.error?.cause ?? reason?.error ?? reason?.defect ?? rec.result ?? {};
+  #|     return Effect.succeed({
+  #|       ...base,
+  #|       outcome: rec.outcome,
+  #|       errorTag: String(error.errorTag ?? error._tag ?? reason?._tag ?? "Unknown"),
+  #|       message: String(error.message ?? rec.result?.reason ?? rec.outcome),
+  #|     });
+  #|   }))
+
+///|
+/// Wait until the submission behind `receipt` settles and decode its output with this agent's
+/// output schema. Settling is final: a failed or aborted run is a `Settled` value with that
+/// `outcome`, not an error. Errors are about reaching the settlement (`OperationDenied`,
+/// storage failures) or decoding the stored output.
+///
+/// - **Upstream**: `@yielded/agent/durable-agent-runtime.DurableAgentRuntime.awaitSettlementRecord`
+pub fn[In, Out, R : HasDurableAgentRuntime] Agent::await_settled(
+  self : Agent[In, Out],
+  receipt : Receipt,
+) -> @Effect.Effect[Settled[Out], Error, R] {
+  let def = @ffi.js(self)
+  @Effect.gen(g => {
+    let runtime = durable_agent_runtime().bind(g)
+    // The settlement effect is built after its modules load: run the Promise, then the effect.
+    let raw = @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_durable_await(@ffi.js(runtime), def, @ffi.js(receipt))
+      }),
+      fn(eff) { eff },
+    )
+    let rec : @Effect.Effect[@ffi.Js, Error, R] = @Effect.Effect::decode_error_or_upstream_raw(
+      @Effect.unsafe_from_js(raw),
+      decode_durable_failure,
+    )
+    decode_settled(rec.bind(g))
+  })
+}
+
+///|
+fn[Out] decode_settled(r : @ffi.Js) -> Settled[Out] {
+  let run_id = @ffi.ffi_get(r, "runId")
+  {
+    submission_id: ffi_def_str(r, "submissionId"),
+    run_id: if @ffi.ffi_is_nullish(run_id) { None } else { Some(run_id.cast()) },
+    outcome: match ffi_def_str(r, "outcome") {
+      "completed" => Completed(@ffi.ffi_get(r, "output").cast())
+      "failed" =>
+        Failed(error_tag=ffi_def_str(r, "errorTag"), message=ffi_def_str(r, "message"))
+      _ => Aborted(message=ffi_def_str(r, "message"))
+    },
+    usage: decode_run_usage(@ffi.ffi_get(r, "usage")),
+  }
+}
+
+///|
+/// `DurableSubmitFailure | BindingUnavailable` and `DurableAwaitFailure`, decoded.
+fn decode_durable_failure(raw : @Effect.RawError) -> Error? {
+  let e : Error = match raw.tag() {
+    "AgentInputError" => AgentInputError::from_raw(raw)
+    "DigestError" => DigestError::from_raw(raw)
+    "AdmissionConflict" => AdmissionConflict::from_raw(raw)
+    "AdmissionPolicyError" => AdmissionPolicyError::from_raw(raw)
+    "LedgerError" => LedgerError::from_raw(raw)
+    "OwnershipLost" => OwnershipLost::from_raw(raw)
+    "ThreadStoreError" => ThreadStoreError::from_raw(raw)
+    "ThreadNotMaterialized" => ThreadNotMaterialized::from_raw(raw)
+    "AppendConflict" => AppendConflict::from_raw(raw)
+    "DurableRuntimeFailpointError" => DurableRuntimeFailpointError::from_raw(raw)
+    "BindingUnavailable" => BindingUnavailable::from_raw(raw)
+    "SettlementConflict" => SettlementConflict::from_raw(raw)
+    "OperationDenied" => OperationDenied::from_raw(raw)
+    _ => return None
+  }
+  Some(e)
+}
