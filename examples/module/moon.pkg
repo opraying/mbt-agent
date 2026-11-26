@@ -1,0 +1,16 @@
+// A MoonBit module consumed from TypeScript. gen-dts writes dist/settings.d.ts.
+
+import {
+  "opraying/effect/Schema",
+}
+
+supported_targets = "js"
+
+options(
+  link: {
+    "js": {
+      "exports": ["note_title"],
+      "format": "esm",
+    },
+  },
+)

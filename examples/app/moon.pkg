@@ -1,0 +1,10 @@
+// In-memory agent layer. Output is compared with expected.txt.
+
+import {
+  "opraying/agent/Agent",
+  "opraying/effect/Effect",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

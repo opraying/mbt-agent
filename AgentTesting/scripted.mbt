@@ -1,0 +1,184 @@
+/// - **Overlay**: builder-values — deterministic offline models for agent tests over
+/// `@yielded/agent-testing/scripted-model` (`ScriptedModel.layer`, a static class method the
+/// generator cannot bind). Turns are MoonBit values; the layer also supplies the provider/model
+/// names and in-memory thread history an `@Agent.Agent::run` needs.
+
+///|
+/// One scripted model invocation.
+pub(all) enum ScriptedTurn {
+  /// The model streams `text` verbatim, then stops.
+  Text(String)
+  /// The model answers with `value` serialized as JSON: the form an agent's final output takes.
+  Output(Json)
+  /// The model calls tool `name` with `params`, then stops for the tool result.
+  ToolCall(id~ : String, name~ : String, params~ : Json)
+  /// The stream fails with `description` (surfaces as an `@Ai.AiError`).
+  Fail(String)
+}
+
+///|
+fn ScriptedTurn::to_json(self : ScriptedTurn) -> Json {
+  match self {
+    Text(text) => { "kind": "text", "text": text }
+    Output(value) => { "kind": "text", "text": value.stringify() }
+    ToolCall(id~, name~, params~) => {
+      "kind": "tool-call",
+      "id": id,
+      "name": name,
+      "params": params,
+    }
+    Fail(description) => { "kind": "fail", "description": description }
+  }
+}
+
+///|
+/// Environment of `scripted_layer`: the scripted language model with provider/model names,
+/// the `ScriptedModel` inspection service, and the in-memory `@Agent` stores. Phantom.
+#warnings("-struct_never_constructed")
+pub struct ScriptedAgentEnv {
+  language_model : @Effect.Provided[@Ai.LanguageModel]
+  provider_name : @Effect.Provided[@Ai.ProviderName]
+  model_name : @Effect.Provided[@Ai.ModelName]
+  scripted_model : @Effect.Provided[ScriptedModel]
+  store : @Effect.Provided[@Agent.Store]
+  subagent_reservations : @Effect.Provided[@Agent.SubagentReservations]
+  thread_history : @Effect.Provided[@Agent.ThreadHistory]
+}
+
+///|
+pub impl @Ai.HasLanguageModel for ScriptedAgentEnv with fn language_model_cap(self) {
+  self.language_model
+}
+
+///|
+pub impl @Ai.HasProviderName for ScriptedAgentEnv with fn provider_name_cap(self) {
+  self.provider_name
+}
+
+///|
+pub impl @Ai.HasModelName for ScriptedAgentEnv with fn model_name_cap(self) {
+  self.model_name
+}
+
+///|
+pub impl HasScriptedModel for ScriptedAgentEnv with fn scripted_model_cap(self) {
+  self.scripted_model
+}
+
+///|
+pub impl @Agent.HasStore for ScriptedAgentEnv with fn store_cap(self) {
+  self.store
+}
+
+///|
+pub impl @Agent.HasSubagentReservations for ScriptedAgentEnv with fn subagent_reservations_cap(
+  self,
+) {
+  self.subagent_reservations
+}
+
+///|
+pub impl @Agent.HasThreadHistory for ScriptedAgentEnv with fn thread_history_cap(
+  self,
+) {
+  self.thread_history
+}
+
+///|
+extern "js" fn ffi_scripted_layer(
+  turns_json : String,
+  provider : String,
+  model : String,
+) -> @ffi.Js =
+  #| (turnsJson, provider, model) => Promise.all([
+  #|   import("@yielded/agent-testing/scripted-model"),
+  #|   import("@yielded/agent/in-memory"),
+  #|   import("effect/Layer"),
+  #|   import("effect/ai/Model"),
+  #| ]).then(([scripted, memory, Layer, Model]) => {
+  #|   const usage = {
+  #|     inputTokens: { uncached: 0, total: 0, cacheRead: 0, cacheWrite: 0 },
+  #|     outputTokens: { total: 0, text: 0, reasoning: 0 },
+  #|   };
+  #|   const turns = JSON.parse(turnsJson).map((t, i) => {
+  #|     const id = "part-" + i;
+  #|     if (t.kind === "text") return {
+  #|       _tag: "Stream",
+  #|       parts: [
+  #|         { type: "text-start", id },
+  #|         { type: "text-delta", id, delta: t.text },
+  #|         { type: "text-end", id },
+  #|         { type: "finish", reason: "stop", usage },
+  #|       ],
+  #|       termination: { _tag: "Complete" },
+  #|     };
+  #|     if (t.kind === "tool-call") return {
+  #|       _tag: "Stream",
+  #|       parts: [
+  #|         { type: "tool-call", id: t.id, name: t.name, params: t.params },
+  #|         { type: "finish", reason: "tool-calls", usage },
+  #|       ],
+  #|       termination: { _tag: "Complete" },
+  #|     };
+  #|     return { _tag: "Stream", parts: [], termination: { _tag: "Fail", description: t.description } };
+  #|   });
+  #|   return Layer.mergeAll(
+  #|     scripted.ScriptedModel.layer(turns),
+  #|     memory.layer,
+  #|     Layer.succeed(Model.ProviderName, provider),
+  #|     Layer.succeed(Model.ModelName, model),
+  #|   );
+  #| })
+
+///|
+/// A deterministic model that answers successive calls with `turns`, plus everything else an
+/// `@Agent.Agent::run` needs offline (provider/model names, in-memory thread history).
+///
+/// ```mbt nocheck
+/// let env = @AgentTesting.scripted_layer([Output(Json::string("Hello, Ada!"))])
+/// let result = @Async.wait(greeter.run("Ada").provide_layer(env))
+/// ```
+///
+/// - **Upstream**: `@yielded/agent-testing/scripted-model.ScriptedModel.layer`
+pub fn[E, RIn] scripted_layer(
+  turns : ArrayView[ScriptedTurn],
+  provider~ : String = "scripted",
+  model~ : String = "scripted-model",
+) -> @Effect.Layer[ScriptedAgentEnv, E, RIn] {
+  let turns_json = Json::array(turns.iter().map(ScriptedTurn::to_json).collect()).stringify()
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_scripted_layer(turns_json, provider, model)
+  })
+}
+
+///|
+extern "js" fn ffi_scripted_remaining(model : ScriptedModel) -> @ffi.Js =
+  #| (m) => m.remaining
+
+///|
+extern "js" fn ffi_scripted_assert_exhausted(model : ScriptedModel) -> @ffi.Js =
+  #| (m) => m.assertExhausted
+
+///|
+/// Number of scripted turns not consumed yet.
+///
+/// - **Upstream**: `@yielded/agent-testing/scripted-model.ScriptedModel.remaining`
+pub fn[E, R] ScriptedModel::remaining(self : ScriptedModel) -> @Effect.Effect[Int, E, R] {
+  let raw : @Effect.Effect[Double, E, R] = @Effect.unsafe_from_js(
+    ffi_scripted_remaining(self),
+  )
+  raw.map(fn(n) { n.to_int() })
+}
+
+///|
+/// Fail with `@Ai.AiError` when scripted turns remain.
+///
+/// - **Upstream**: `@yielded/agent-testing/scripted-model.ScriptedModel.assertExhausted`
+pub fn[R] ScriptedModel::assert_exhausted(
+  self : ScriptedModel,
+) -> @Effect.Effect[Unit, @Ai.AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_scripted_assert_exhausted(self)),
+    @Ai.AiError::from_raw,
+  )
+}

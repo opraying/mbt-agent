@@ -1,0 +1,16 @@
+// Binding package AgentTesting generated from tsrs semantic IR.
+
+import {
+  "opraying/agent/internal/ffi",
+  "opraying/effect/Ai",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/agent/Agent",
+}
+
+import {
+  "opraying/effect/Async",
+  "moonbitlang/async",
+} for "test"
+
+supported_targets = "js"

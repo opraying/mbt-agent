@@ -1,0 +1,1 @@
+greeter: output=Hello, Ada! turns=1 finish=model-stop model_calls=1

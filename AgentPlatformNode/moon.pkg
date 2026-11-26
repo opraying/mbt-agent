@@ -1,0 +1,11 @@
+// Binding package AgentPlatformNode generated from tsrs semantic IR.
+
+import {
+  "opraying/agent/internal/ffi",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/Stream",
+  "opraying/agent/Agent",
+}
+
+supported_targets = "js"

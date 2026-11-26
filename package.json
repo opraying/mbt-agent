@@ -1,0 +1,33 @@
+{
+  "name": "mbt-agent",
+  "private": true,
+  "type": "module",
+  "description": "npm side of opraying/agent: @yielded/agent runtime (no UI), effect, and the tsrs checkers",
+  "dependencies": {
+    "@yielded/agent": "0.1.0-beta.192",
+    "@yielded/agent-ai-decision": "0.1.0-beta.192",
+    "@yielded/agent-platform-cloudflare": "0.1.0-beta.192",
+    "@yielded/agent-platform-node": "0.1.0-beta.192",
+    "@yielded/agent-pr-review": "0.1.0-beta.192",
+    "@yielded/agent-storage-cloudflare": "0.1.0-beta.192",
+    "@yielded/agent-storage-memory": "0.1.0-beta.192",
+    "@yielded/agent-storage-postgres": "0.1.0-beta.192",
+    "@yielded/agent-storage-sql": "0.1.0-beta.192",
+    "@yielded/agent-storage-sqlite": "0.1.0-beta.192",
+    "@yielded/agent-testing": "0.1.0-beta.192",
+    "effect": "4.1.5",
+    "puppeteer-core": "24.29.0"
+  },
+  "devDependencies": {
+    "@effect/platform-browser": "4.1.5",
+    "@effect/platform-node": "4.1.5",
+    "@effect/sql-pg": "4.1.5",
+    "@effect/sql-sqlite-do": "4.1.5",
+    "@effect/sql-sqlite-node": "4.1.5",
+    "effect-cf": "0.59.0",
+    "rolldown": "^1.2.5",
+    "tsrs": "7.1.0-beta.tsrs4",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "bun"
+}

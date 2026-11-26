@@ -1,0 +1,26 @@
+.direnv/
+.DS_Store
+_build/
+_cache/
+_release/
+target/
+.mooncakes/
+node_modules/
+scratchpad/
+
+# moon-written interfaces (`moon info`); scripts/gen-dts.mjs reads them.
+**/pkg.generated.mbti
+
+# Translator output, same policy as opraying/effect, opraying/alchemy, and opraying/js: git tracks
+# neither the generated bindings (`<Pkg>/*.generated.mbt`, derive outputs under tests/) nor the
+# moon-written interfaces. `./scripts/agent-build.sh generate` recreates them (write-if-changed);
+# `moon package` uses .moonignore (which replaces this file) and ships them. Per-package
+# `moon.pkg` files stay tracked. The public-API review copy lives outside the repo
+# (scripts/api-snapshot.sh -> mbt-platforms/api-baselines/agent/<version>).
+**/*.generated.mbt
+
+# Example bundles for TypeScript (`./scripts/agent-build.sh example`).
+/examples/*/dist/
+
+# scripts/check-inference.mjs work area.
+/tests/inference/_gen/

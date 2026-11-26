@@ -1,0 +1,51 @@
+# opraying/agent
+
+Yielded Agent for MoonBit. MoonBit compiles **to JavaScript**. An agent service is the `@yielded/agent` object itself, typed with `Effect` from [`opraying/effect`](https://github.com/opraying/mbt-effect). There is no second agent runtime in this repository.
+
+Upstream: [`yielded-dev/agent`](https://github.com/yielded-dev/agent) `@0.1.0-beta.192` (`@yielded/agent` and the storage, platform, review, and testing packages). `@yielded/ui` is not bound. `puppeteer-core` is a runtime of the Cloudflare browser host, not a MoonBit package.
+
+```bash
+./scripts/agent-build.sh setup
+./scripts/agent-build.sh generate
+./scripts/agent-build.sh check
+./scripts/agent-build.sh test
+```
+
+`moon.mod` depends on `opraying/effect@0.3.10` and `moonbitlang/async@0.22.10`. The npm side pins `effect@4.1.5` (the same runtime `opraying/effect` calls) and `puppeteer-core@24.29.0` so the Cloudflare browser modules resolve. Alchemy deploys stay on `opraying/alchemy`.
+
+| Package | npm |
+| --- | --- |
+| `Agent` | `@yielded/agent` |
+| `AgentStorageSql` | `@yielded/agent-storage-sql` |
+| `AgentStorageMemory` | `@yielded/agent-storage-memory` |
+| `AgentStorageSqlite` | `@yielded/agent-storage-sqlite` |
+| `AgentStoragePostgres` | `@yielded/agent-storage-postgres` |
+| `AgentStorageCloudflare` | `@yielded/agent-storage-cloudflare` |
+| `AgentAiDecision` | `@yielded/agent-ai-decision` |
+| `AgentPrReview` | `@yielded/agent-pr-review` |
+| `AgentTesting` | `@yielded/agent-testing` |
+| `AgentPlatformNode` | `@yielded/agent-platform-node` |
+| `AgentPlatformCloudflare` | `@yielded/agent-platform-cloudflare` |
+
+## Define and run an agent
+
+`@Agent.Agent[In, Out]` is typed by its `@Schema` input and output. `run` needs a language model with its provider and model names, plus a `ThreadHistory`. Leaving one out is a compile error, not a runtime "Service not found". Failures arrive as suberrors you can match: `AgentOutputError`, `ModelProtocolError`, `@Ai.AiError`, and the rest.
+
+```mbt nocheck
+let greeter : @Agent.Agent[String, String] = @Agent.Agent::new(
+  "greeter",
+  input=@Schema.string(),
+  output=@Schema.string(),
+  instructions="Greet the user by name.",
+)
+// Offline: a scripted model, its provider/model names, and in-memory threads in one layer.
+let env = @AgentTesting.scripted_layer([Output(Json::string("Hello, Ada!"))])
+let result = @Async.wait(greeter.run("Ada").provide_layer(env))
+// result.output == "Hello, Ada!", result.turns == 1, result.usage.model_calls == 1
+```
+
+`@Agent.ToolAgent::new(..., toolkit~)` builds an agent with tools. Its `run` also requires `@Ai.HasToolHandlers` (`@Ai.Toolkit::to_layer`). `.definition()` gives the untyped `Definition` that the generated registration and durable-host APIs take. See `examples/greeter`.
+
+Await effects with `opraying/effect/Async`. This module does not declare a second `Async` package: MoonBit names both `@Async`, and `import ... as` is not available.
+
+License: Apache-2.0 for this binding. The upstream packages are MIT.

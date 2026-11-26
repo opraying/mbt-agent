@@ -1,0 +1,17 @@
+// Binding package AgentPlatformCloudflare generated from tsrs semantic IR.
+
+import {
+  "opraying/agent/internal/ffi",
+  "opraying/effect/Crypto",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+  "opraying/effect/Stream",
+  "opraying/agent/Agent",
+  "opraying/agent/AgentStorageCloudflare",
+}
+
+supported_targets = "js"

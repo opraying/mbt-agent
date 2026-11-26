@@ -1,0 +1,11 @@
+// Binding package AgentStoragePostgres generated from tsrs semantic IR.
+
+import {
+  "opraying/agent/internal/ffi",
+  "opraying/effect/Crypto",
+  "opraying/effect/Effect",
+  "opraying/effect/Sql",
+  "opraying/agent/Agent",
+}
+
+supported_targets = "js"

@@ -1,0 +1,353 @@
+/// - **Overlay**: builder-values — typed agent definitions and runs over `@yielded/agent`
+/// (`Agent.make`, `AgentRuntime.run`). The generated `make` / `runtime_run` take opaque option
+/// handles that MoonBit cannot build; these take MoonBit values and `@Schema` schemas, and type the
+/// run's environment and failures.
+
+///|
+/// An agent definition reading `In` and producing `Out`, with no application tools
+/// (upstream `Agent.Definition` from `Agent.make` with an empty toolkit). `definition()`
+/// gives the untyped `Definition` the generated APIs (registration, durable hosts) take.
+///
+/// - **Upstream**: `@yielded/agent/agent.Definition`
+#external
+pub type Agent[In, Out]
+
+///|
+/// An agent definition whose toolkit has application tools: running it also needs the tool
+/// handlers (`@Ai.Toolkit::to_layer`) in the environment.
+///
+/// - **Upstream**: `@yielded/agent/agent.Definition`
+#external
+pub type ToolAgent[In, Out]
+
+///|
+/// The outcome of one agent run (upstream `AgentResult<Output>`).
+pub struct RunResult[Out] {
+  output : Out
+  thread_id : String
+  run_id : String
+  turns : Int
+  finish_reason : String
+  usage : RunUsage
+}
+
+///|
+/// Model usage accumulated by one run (upstream `RunPolicyUsage`).
+#derive(Eq, Debug)
+pub(all) struct RunUsage {
+  model_calls : Int
+  input_tokens : Int
+  output_tokens : Int
+  cost_microusd : Int
+}
+
+///|
+#module("@yielded/agent/agent")
+extern "js" fn ffi_def_make(id : String, options : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+#module("@yielded/agent/agent-runtime")
+extern "js" fn ffi_def_run(
+  agent : @ffi.Js,
+  input : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "run"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_def_encode_unknown_effect(schema : @ffi.Js) -> @ffi.Js = "encodeUnknownEffect"
+
+///|
+extern "js" fn ffi_def_apply1(f : @ffi.Js, a : @ffi.Js) -> @ffi.Js =
+  #| (f, a) => f(a)
+
+///|
+extern "js" fn ffi_def_undefined() -> @ffi.Js =
+  #| () => undefined
+
+///|
+extern "js" fn ffi_def_options(
+  input : @ffi.Js,
+  output : @ffi.Js,
+  instructions : String,
+  toolkit : @ffi.Js,
+  description : @ffi.Js,
+) -> @ffi.Js =
+  #| (input, output, instructions, toolkit, description) => {
+  #|   const o = { input, output, instructions, toolkit };
+  #|   if (description !== undefined) o.description = description;
+  #|   return o;
+  #| }
+
+///|
+extern "js" fn ffi_def_run_options(
+  thread_id : @ffi.Js,
+  turn_allowance : @ffi.Js,
+  tool_call_allowance : @ffi.Js,
+) -> @ffi.Js =
+  #| (threadId, turnAllowance, toolCallAllowance) => {
+  #|   const o = {};
+  #|   if (threadId !== undefined) o.threadId = threadId;
+  #|   if (turnAllowance !== undefined) o.turnAllowance = turnAllowance;
+  #|   if (toolCallAllowance !== undefined) o.toolCallAllowance = toolCallAllowance;
+  #|   return o;
+  #| }
+
+///|
+extern "js" fn ffi_def_str(o : @ffi.Js, key : String) -> String =
+  #| (o, k) => (o == null || o[k] == null ? "" : String(o[k]))
+
+///|
+extern "js" fn ffi_def_num(o : @ffi.Js, key : String) -> @ffi.Js =
+  #| (o, k) => (o == null || typeof o[k] !== "number" ? 0 : o[k])
+
+///|
+fn ffi_def_int(o : @ffi.Js, key : String) -> Int {
+  @ffi.ffi_to_int32(ffi_def_num(o, key))
+}
+
+///|
+#module("effect/ai/Toolkit")
+extern "js" fn ffi_def_empty_toolkit() -> @ffi.Js = "make"
+
+///|
+fn opt_js(v : String?) -> @ffi.Js {
+  match v {
+    Some(s) => @ffi.js(s)
+    None => ffi_def_undefined()
+  }
+}
+
+///|
+fn opt_int_js(v : Int?) -> @ffi.Js {
+  match v {
+    Some(n) => @ffi.js(n.to_double())
+    None => ffi_def_undefined()
+  }
+}
+
+///|
+fn make_definition(
+  id : String,
+  input : @ffi.Js,
+  output : @ffi.Js,
+  instructions : String,
+  toolkit : @ffi.Js,
+  description : String?,
+) -> @ffi.Js {
+  ffi_def_make(
+    id,
+    ffi_def_options(input, output, instructions, toolkit, opt_js(description)),
+  )
+}
+
+///|
+/// Define an agent: `input` / `output` schemas type what `run` takes and returns.
+///
+/// ```mbt nocheck
+/// let greeter = @Agent.Agent::new(
+///   "greeter",
+///   input=@Schema.string(),
+///   output=@Schema.string(),
+///   instructions="Greet the user by name.",
+/// )
+/// ```
+///
+/// - **Upstream**: `@yielded/agent/agent.make`
+pub fn[In, InEnc, Out, OutEnc] Agent::new(
+  id : String,
+  input~ : @Schema.Schema[In, InEnc],
+  output~ : @Schema.Schema[Out, OutEnc],
+  instructions~ : String,
+  description? : String,
+) -> Agent[In, Out] {
+  make_definition(
+    id,
+    @ffi.js(input),
+    @ffi.js(output),
+    instructions,
+    ffi_def_empty_toolkit(),
+    description,
+  ).cast()
+}
+
+///|
+/// Define an agent with application tools. Its `run` also requires the toolkit's handlers.
+///
+/// - **Upstream**: `@yielded/agent/agent.make`
+pub fn[In, InEnc, Out, OutEnc] ToolAgent::new(
+  id : String,
+  input~ : @Schema.Schema[In, InEnc],
+  output~ : @Schema.Schema[Out, OutEnc],
+  instructions~ : String,
+  toolkit~ : @Ai.Toolkit,
+  description? : String,
+) -> ToolAgent[In, Out] {
+  make_definition(
+    id,
+    @ffi.js(input),
+    @ffi.js(output),
+    instructions,
+    @ffi.js(toolkit),
+    description,
+  ).cast()
+}
+
+///|
+/// The validated agent id.
+///
+/// - **Upstream**: `@yielded/agent/agent.Definition.id`
+pub fn[In, Out] Agent::id(self : Agent[In, Out]) -> String {
+  ffi_def_str(@ffi.js(self), "id")
+}
+
+///|
+/// The validated agent id.
+///
+/// - **Upstream**: `@yielded/agent/agent.Definition.id`
+pub fn[In, Out] ToolAgent::id(self : ToolAgent[In, Out]) -> String {
+  ffi_def_str(@ffi.js(self), "id")
+}
+
+///|
+/// The untyped upstream definition, for generated APIs that take `Definition`.
+///
+/// - **Extension**: phantom-type erasure (no runtime cost).
+pub fn[In, Out] Agent::definition(self : Agent[In, Out]) -> Definition {
+  @ffi.js(self).cast()
+}
+
+///|
+/// The untyped upstream definition, for generated APIs that take `Definition`.
+///
+/// - **Extension**: phantom-type erasure (no runtime cost).
+pub fn[In, Out] ToolAgent::definition(self : ToolAgent[In, Out]) -> Definition {
+  @ffi.js(self).cast()
+}
+
+///|
+fn decode_run_usage(u : @ffi.Js) -> RunUsage {
+  {
+    model_calls: ffi_def_int(u, "modelCalls"),
+    input_tokens: ffi_def_int(u, "inputTokens"),
+    output_tokens: ffi_def_int(u, "outputTokens"),
+    cost_microusd: ffi_def_int(u, "costMicrousd"),
+  }
+}
+
+///|
+fn[Out] decode_run_result(r : @ffi.Js) -> RunResult[Out] {
+  {
+    output: @ffi.ffi_get(r, "output").cast(),
+    thread_id: ffi_def_str(r, "threadId"),
+    run_id: ffi_def_str(r, "runId"),
+    turns: ffi_def_int(r, "turns"),
+    finish_reason: ffi_def_str(r, "finishReason"),
+    usage: decode_run_usage(@ffi.ffi_get(r, "usage")),
+  }
+}
+
+///|
+/// Failures `AgentRuntime.run` declares (`AgentRuntimeFailure`), decoded into their suberrors.
+fn decode_run_failure(raw : @Effect.RawError) -> Error? {
+  let e : Error = match raw.tag() {
+    "AgentInputError" => AgentInputError::from_raw(raw)
+    "AgentInputDecodeError" => AgentInputDecodeError::from_raw(raw)
+    "AgentOutputError" => AgentOutputError::from_raw(raw)
+    "AgentPolicyError" => AgentPolicyError::from_raw(raw)
+    "ContextBudgetError" => ContextBudgetError::from_raw(raw)
+    "ContextOverflowError" => ContextOverflowError::from_raw(raw)
+    "CompactionError" => CompactionError::from_raw(raw)
+    "AgentToolAuthorizationCheckError" =>
+      AgentToolAuthorizationCheckError::from_raw(raw)
+    "ModelProtocolError" => ModelProtocolError::from_raw(raw)
+    "AgentPersistenceCapacityError" =>
+      AgentPersistenceCapacityError::from_raw(raw)
+    "AgentApprovalDenied" => AgentApprovalDenied::from_raw(raw)
+    "AgentChildPending" => AgentChildPending::from_raw(raw)
+    "AiError" => @Ai.AiError::from_raw(raw)
+    _ => return None
+  }
+  Some(e)
+}
+
+///|
+fn[In, Out, R] run_agent(
+  agent : @ffi.Js,
+  input : In,
+  thread_id : String?,
+  turn_allowance : Int?,
+  tool_call_allowance : Int?,
+) -> @Effect.Effect[RunResult[Out], Error, R] {
+  let encode = ffi_def_encode_unknown_effect(@ffi.ffi_get(agent, "input"))
+  let options = ffi_def_run_options(
+    opt_js(thread_id),
+    opt_int_js(turn_allowance),
+    opt_int_js(tool_call_allowance),
+  )
+  let raw = @ffi.ffi_flat_map(ffi_def_apply1(encode, @ffi.js(input)), fn(encoded) {
+    ffi_def_run(agent, encoded, options)
+  })
+  let run : @Effect.Effect[@ffi.Js, Error, R] = @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(raw),
+    decode_run_failure,
+  )
+  run.map(decode_run_result)
+}
+
+///|
+/// Run the agent once on `input`. The environment must supply a language model with its
+/// provider/model names (a provider layer or `@AgentTesting.scripted_layer`) and a
+/// `ThreadHistory` (`in_memory_layer` or a storage layer). Failures arrive as the
+/// `AgentRuntimeFailure` suberrors (`AgentOutputError`, `ModelProtocolError`, `@Ai.AiError`, …).
+///
+/// - **Upstream**: `@yielded/agent/agent-runtime.run`
+pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + HasThreadHistory] Agent::run(
+  self : Agent[In, Out],
+  input : In,
+  thread_id? : String,
+  turn_allowance? : Int,
+  tool_call_allowance? : Int,
+) -> @Effect.Effect[RunResult[Out], Error, R] {
+  // Bounds are type-level proofs: naming each capability keeps them checked and costs nothing.
+  let _lm : (R) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
+  let _provider : (R) -> @Effect.Provided[@Ai.ProviderName] = @Ai.HasProviderName::provider_name_cap
+  let _model : (R) -> @Effect.Provided[@Ai.ModelName] = @Ai.HasModelName::model_name_cap
+  let _history : (R) -> @Effect.Provided[ThreadHistory] = HasThreadHistory::thread_history_cap
+  ignore((_lm, _provider, _model, _history))
+  run_agent(
+    @ffi.js(self),
+    input,
+    thread_id,
+    turn_allowance,
+    tool_call_allowance,
+  )
+}
+
+///|
+/// Run a tool-using agent once on `input`; as `Agent::run`, plus the toolkit handlers.
+///
+/// - **Upstream**: `@yielded/agent/agent-runtime.run`
+pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelName + @Ai.HasToolHandlers + HasThreadHistory] ToolAgent::run(
+  self : ToolAgent[In, Out],
+  input : In,
+  thread_id? : String,
+  turn_allowance? : Int,
+  tool_call_allowance? : Int,
+) -> @Effect.Effect[RunResult[Out], Error, R] {
+  // Bounds are type-level proofs: naming each capability keeps them checked and costs nothing.
+  let _lm : (R) -> @Effect.Provided[@Ai.LanguageModel] = @Ai.HasLanguageModel::language_model_cap
+  let _provider : (R) -> @Effect.Provided[@Ai.ProviderName] = @Ai.HasProviderName::provider_name_cap
+  let _model : (R) -> @Effect.Provided[@Ai.ModelName] = @Ai.HasModelName::model_name_cap
+  let _history : (R) -> @Effect.Provided[ThreadHistory] = HasThreadHistory::thread_history_cap
+  ignore((_lm, _provider, _model, _history))
+  let _tools : (R) -> @Effect.Provided[@Ai.ToolHandlers] = @Ai.HasToolHandlers::tool_handlers_cap
+  ignore(_tools)
+  run_agent(
+    @ffi.js(self),
+    input,
+    thread_id,
+    turn_allowance,
+    tool_call_allowance,
+  )
+}

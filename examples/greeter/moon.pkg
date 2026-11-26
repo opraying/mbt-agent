@@ -1,0 +1,12 @@
+// A typed agent run against a scripted model. Output is compared with expected.txt.
+
+import {
+  "opraying/agent/Agent",
+  "opraying/agent/AgentTesting",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

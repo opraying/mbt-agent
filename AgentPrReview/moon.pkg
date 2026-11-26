@@ -1,0 +1,8 @@
+// Binding package AgentPrReview generated from tsrs semantic IR.
+
+import {
+  "opraying/agent/internal/ffi",
+  "opraying/effect/Effect",
+}
+
+supported_targets = "js"
