@@ -1,9 +1,0 @@
-// Fixture of scripts/gen-service.mjs: structs marked "/// @service" and "/// @env",
-// the generated service traits/layers/forwarding helpers/env impls, and runtime + CLI tests.
-
-import {
-  "opraying/effect/Effect",
-  "opraying/effect/FileSystem",
-}
-
-supported_targets = "js"

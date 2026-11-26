@@ -1,5 +1,4 @@
 ///|
-/// @schema
 pub(all) struct AgentNote {
   title : String
   score : Int32

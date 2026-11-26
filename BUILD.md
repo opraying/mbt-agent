@@ -29,7 +29,7 @@ Invariants live in [`AGENTS.md`](AGENTS.md). The generator contract lives in [`s
 | `./scripts/agent-build.sh ref-defaults` | Check `UpstreamReference` defaults against live modules. |
 | `./scripts/agent-build.sh inference` | Type-inference matrix over `opraying/effect`. |
 | `./scripts/agent-build.sh infer-env` / `check-infer-env` | Capability bounds. |
-| `./scripts/agent-build.sh gen-schema <dir>` / `gen-service <dir>` | `/// @schema` and `/// @service` / `/// @env`. |
+
 | `./scripts/agent-build.sh example` | `examples/app` output diff and `examples/module` `tsc`. |
 | `./scripts/agent-build.sh hermes` | Neutral IIFE of `examples/app`, then Hermes bytecode when `hermesc` exists. |
 | `./scripts/agent-build.sh parity [--check]` | Export-name coverage of `@yielded/*` against generated files. |

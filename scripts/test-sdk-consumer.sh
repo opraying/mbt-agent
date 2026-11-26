@@ -111,7 +111,7 @@ if [[ -z "${OUT_JS}" || ! -f "${OUT_JS}" ]]; then
   echo "error: built JS artifact not found under ${WORK}" >&2
   exit 1
 fi
-ACTUAL="$(node "${OUT_JS}")"
+ACTUAL="$("${MOON_NODE_OVERRIDE:-node}" "${OUT_JS}")"
 EXPECTED="agent sdk consumer: ok"
 if [[ "${ACTUAL}" != "${EXPECTED}" ]]; then
   echo "error: output mismatch: ${ACTUAL}" >&2

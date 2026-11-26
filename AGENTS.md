@@ -13,7 +13,7 @@ Sibling conventions follow `mbt-effect` / `mbt-alchemy`.
 | `AgentStorage*/`, `AgentPlatform*/`, `AgentAiDecision/`, `AgentPrReview/`, `AgentTesting/` | Generated bindings of the other published `@yielded/agent-*` packages. `AgentTesting/scripted.mbt` is a hand-written overlay (`scripted_layer`, `scripted_tool_layer`, `ScriptedTurn`) |
 | `examples/` | `app/` (in-memory layer), `greeter/` (typed agent run on a scripted model), and `module/` (`.d.ts` consumer) |
 | `tests/` | Schema/service derive fixtures, inference matrix, `infer-env` |
-| `scripts/` | `agent-build.sh`, `ci.sh`, `check-tree.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh`, `abi.mjs`, `check-extern-abi.mjs`, `tsrs-ir.mjs`, `gen-agent.mjs`, `agent-manifest.mjs`, `effect-manifest.mjs` (Effect type map only), `gen-schema.mjs`, `gen-service.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-*.mjs`, `TRANSLATOR.md` |
+| `scripts/` | `agent-build.sh`, `ci.sh`, `check-tree.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh`, `abi.mjs`, `check-extern-abi.mjs`, `tsrs-ir.mjs`, `gen-agent.mjs`, `agent-manifest.mjs`, `effect-manifest.mjs` (Effect type map only), `gen-dts.mjs`, `infer-env.mjs`, `check-*.mjs`, `TRANSLATOR.md` |
 
 ## Invariants
 
@@ -45,10 +45,10 @@ Sibling conventions follow `mbt-effect` / `mbt-alchemy`.
 | R6 | Full CI gate (**once** at the end) | `./scripts/ci.sh` | running `ci.sh` per file save |
 | R7 | Consumer SDK tarball and workspace consumer smoke | `./scripts/agent-build.sh pack --check` and `./scripts/test-sdk-consumer.sh` | packing without `--check` |
 | R14 | Force regeneration bypassing `_build/tsrs-ir.json` | `./scripts/agent-build.sh generate --force` | `rm -rf _build` |
-| R15 | Refresh `/// @schema` or `/// @service` / `/// @env` derived files | `./scripts/agent-build.sh gen-schema <dir>` / `gen-service <dir>` | a full `gen-agent` run |
+| R15 | Refresh a single upstream package | `./scripts/agent-build.sh generate <Pkg>` | a full `gen-agent` run |
 
 ## Emitter and performance guardrails
 
-- **Write-if-changed**: `gen-agent.mjs`, `gen-schema.mjs`, and `gen-service.mjs` compare formatted `.mbt` text and skip unchanged writes so warm `moon check` stays incremental.
+- **Write-if-changed**: `gen-agent.mjs` compares formatted `.mbt` text and skips unchanged writes so warm `moon check` stays incremental.
 - **IR cache**: `tsrs-ir.mjs` caches `_build/tsrs-ir.json` (schema 10). Pass `--force` (R14) rather than deleting `_build/`.
 - **Regression check**: After modifying build or generator scripts, run `../../mbt-platforms/verify-script-ux.sh` and `../../mbt-platforms/bench-platforms.py --only agent`.
