@@ -79,9 +79,30 @@ if [[ -z "$baseline" ]]; then
     fi
   fi
 fi
-if [[ -d "$baseline" ]]; then
+# An unreleased version has no baseline yet: diff against the newest earlier release instead.
+# A removal there is allowed only when the top CHANGELOG entry declares it (**Breaking**), so a
+# hand-written overlay cannot silently take over (and drop) a generated function.
+if [[ ! -d "$baseline" && -d "$(dirname "$baseline")" ]]; then
+  prev="$( (ls "$(dirname "$baseline")"; echo "$VERSION") | sort -V | awk -v v="$VERSION" '$0 == v { print last; exit } { last = $0 }')"
+  if [[ -n "$prev" ]]; then
+    echo "==> 12. public API diff vs previous release $prev (no baseline for $VERSION yet)"
+    top_entry="$(awk '/^## /{n++} n==1' CHANGELOG.md)"
+    if ! ./scripts/api-snapshot.sh diff "$(dirname "$baseline")/$prev"; then
+      if grep -q '\*\*Breaking' <<<"$top_entry"; then
+        echo "api diff: removals declared in CHANGELOG ($VERSION)"
+      else
+        echo "FAIL: public API removed vs $prev without a **Breaking** CHANGELOG entry for $VERSION" >&2
+        exit 1
+      fi
+    fi
+    baseline=""
+  fi
+fi
+if [[ -n "$baseline" && -d "$baseline" ]]; then
   echo "==> 12. public API diff vs $baseline"
   ./scripts/api-snapshot.sh diff "$baseline"
+elif [[ -z "$baseline" ]]; then
+  :
 else
   echo "==> 12. public API diff skipped (no baseline at $baseline; set API_BASELINE_DIR)"
 fi

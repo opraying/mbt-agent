@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- **Restores `DurableAgentRuntime::submit_registered`, `DurableAgentRuntime::await_settlement_record` and `DurableAgentRuntimeOptions`.** 0.3.3 dropped them by mistake: the new `Agent::submit` / `Agent::await_settled` overlays recorded those upstream methods as their own, and the generator then skipped the generated bindings. The overlays are now marked as extensions, so both layers exist.
+- `ci.sh` step 12: when the version has no API baseline yet, diff against the newest earlier release, and fail on removals unless the top CHANGELOG entry declares them (`**Breaking**`). This catches the 0.3.3 slip.
+
 ## 0.3.3
 
 - **Durable submission for typed agents.**

@@ -123,7 +123,8 @@ extern "js" fn ffi_durable_submit(
 /// (`thread_id`, `idempotency_key`): resubmitting returns the original receipt. Submissions on
 /// one thread run in order and share its history.
 ///
-/// - **Upstream**: `@yielded/agent/durable-agent-runtime.DurableAgentRuntime.submitRegistered`
+/// - **Extension**: typed front for `DurableAgentRuntime.submitRegistered` (the generated
+///   `DurableAgentRuntime::submit_registered` stays available).
 pub fn[In, Out, R : HasDurableAgentRuntime] Agent::submit(
   self : Agent[In, Out],
   input : In,
@@ -190,7 +191,8 @@ extern "js" fn ffi_durable_await(
 /// `outcome`, not an error. Errors are about reaching the settlement (`OperationDenied`,
 /// storage failures) or decoding the stored output.
 ///
-/// - **Upstream**: `@yielded/agent/durable-agent-runtime.DurableAgentRuntime.awaitSettlementRecord`
+/// - **Extension**: typed front for `DurableAgentRuntime.awaitSettlementRecord` (the generated
+///   `DurableAgentRuntime::await_settlement_record` stays available).
 pub fn[In, Out, R : HasDurableAgentRuntime] Agent::await_settled(
   self : Agent[In, Out],
   receipt : Receipt,

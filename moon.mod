@@ -6,7 +6,7 @@
 
 name = "opraying/agent"
 
-version = "0.3.3"
+version = "0.3.4"
 
 repository = "https://github.com/opraying/mbt-agent"
 
