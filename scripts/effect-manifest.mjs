@@ -594,6 +594,12 @@ export const ERROR_DECODER_REGISTRY = {
     tsTags: ["NoSuchElementError"],
     fromRawFn: "NoSuchElementError::from_raw",
   },
+  TimeoutError: {
+    pkg: "Effect",
+    mbtType: "TimeoutError",
+    tsTags: ["TimeoutError"],
+    fromRawFn: "TimeoutError::from_raw",
+  },
   ProtobufError: {
     pkg: "Protobuf",
     mbtType: "ProtobufError",

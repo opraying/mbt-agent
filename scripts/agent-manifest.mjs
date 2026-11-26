@@ -10,7 +10,7 @@
 //   not a prerequisite.
 // - `alchemy` — deploy tool of the upstream monorepo (`alchemy.run.ts`), not a
 //   library import of these packages. Use existing `opraying/alchemy`.
-// - `effect` / `@effect/*` — existing `opraying/effect@0.3.11` (npm `effect@4.1.5`).
+// - `effect` / `@effect/*` — existing `opraying/effect@0.3.12` (npm `effect@4.1.5`).
 
 export const YIELDED_PACKAGES = {
   "@yielded/agent": { pkg: "Agent", layer: 10 },

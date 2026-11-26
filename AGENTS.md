@@ -1,6 +1,6 @@
 # agent (`mbt-agent`)
 
-Yielded Agent (`@yielded/agent@0.1.0-beta.192` and sibling packages, no UI) for MoonBit: `opraying/agent`, built on `opraying/effect@0.3.11`. MoonBit compiles **to JS**. A service or layer is the JavaScript object itself with phantom `Effect` parameters. There is no second runtime and no generated `.ts`/`.js` glue.
+Yielded Agent (`@yielded/agent@0.1.0-beta.192` and sibling packages, no UI) for MoonBit: `opraying/agent`, built on `opraying/effect@0.3.12`. MoonBit compiles **to JS**. A service or layer is the JavaScript object itself with phantom `Effect` parameters. There is no second runtime and no generated `.ts`/`.js` glue.
 
 Sibling conventions follow `mbt-effect` / `mbt-alchemy`.
 

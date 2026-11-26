@@ -11,7 +11,7 @@ Upstream: [`yielded-dev/agent`](https://github.com/yielded-dev/agent) `@0.1.0-be
 ./scripts/agent-build.sh test
 ```
 
-`moon.mod` depends on `opraying/effect@0.3.11` and `moonbitlang/async@0.22.10`. The npm side pins `effect@4.1.5` (the same runtime `opraying/effect` calls) and `puppeteer-core@24.29.0` so the Cloudflare browser modules resolve. Alchemy deploys stay on `opraying/alchemy`.
+`moon.mod` depends on `opraying/effect@0.3.12` and `moonbitlang/async@0.22.10`. The npm side pins `effect@4.1.5` (the same runtime `opraying/effect` calls) and `puppeteer-core@24.29.0` so the Cloudflare browser modules resolve. Alchemy deploys stay on `opraying/alchemy`.
 
 | Package | npm |
 | --- | --- |

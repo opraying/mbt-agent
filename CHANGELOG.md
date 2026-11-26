@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- **Depends on `opraying/effect@0.3.12`.** `effect`'s `TimeoutError` in error channels (Cloudflare alarm handler) now decodes into `@Effect.TimeoutError`. Every concrete error-union member now has a MoonBit error type; the only names without one are TypeScript type parameters (user errors, which pass through unchanged).
+- With `@Ai.DecisionSpec` in `opraying/effect@0.3.12`, `AgentAiDecision.language_model_decision_model_layer()` can be used from MoonBit end to end: `spec.decide(input).provide_layer(language_model_decision_model_layer())`.
+
 ## 0.3.0
 
 - **Depends on `opraying/effect@0.3.11`**, which binds `effect/ai/DecisionModel`. `AgentAiDecision.language_model_decision_model_layer` now provides `@Ai.DecisionModel` (it was `NoEnv`), so it satisfies `@Ai.HasDecisionModel` (`@Ai.decision_model_decide`). `NoEnv` layer outputs went from 9 to 8, and every one left is an upstream `Layer<never, …>`.
