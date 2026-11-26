@@ -38,7 +38,7 @@ pub(all) struct RunUsage {
   model_calls : Int
   input_tokens : Int
   output_tokens : Int
-  cost_microusd : Int
+  cost_microusd : Int64
 }
 
 ///|
@@ -100,6 +100,11 @@ extern "js" fn ffi_def_str(o : @ffi.Js, key : String) -> String =
 ///|
 extern "js" fn ffi_def_num(o : @ffi.Js, key : String) -> @ffi.Js =
   #| (o, k) => (o == null || typeof o[k] !== "number" ? 0 : o[k])
+
+///|
+fn ffi_def_double(o : @ffi.Js, key : String) -> Double {
+  ffi_def_num(o, key).cast()
+}
 
 ///|
 fn ffi_def_int(o : @ffi.Js, key : String) -> Int {
@@ -231,7 +236,7 @@ fn decode_run_usage(u : @ffi.Js) -> RunUsage {
     model_calls: ffi_def_int(u, "modelCalls"),
     input_tokens: ffi_def_int(u, "inputTokens"),
     output_tokens: ffi_def_int(u, "outputTokens"),
-    cost_microusd: ffi_def_int(u, "costMicrousd"),
+    cost_microusd: ffi_def_double(u, "costMicrousd").to_int64(),
   }
 }
 
@@ -352,16 +357,19 @@ pub fn[In, Out, R : @Ai.HasLanguageModel + @Ai.HasProviderName + @Ai.HasModelNam
   )
 }
 ///|
-/// One event of a streaming run (upstream `RunEvent`): the variants an application usually
-/// renders, with `Other` carrying every remaining event (updates, budget warnings, compaction,
-/// subagent progress) as its encoded JSON.
+/// One event of a streaming run (upstream `RunEvent`). `Subagent` covers the seven
+/// `Subagent*` events (`kind` is the tag without the prefix); `Other` carries any event this
+/// version does not model (e.g. `ModelRestarted`, events added upstream later) as encoded JSON.
 #derive(Eq, Debug)
 pub(all) enum RunEvent {
   RunStarted(run_id~ : String, thread_id~ : String)
   TurnStarted(turn~ : Int)
+  ModelStarted(turn~ : Int)
   TextDelta(String)
   ReasoningDelta(String)
+  ToolCallDeclared(tool_call_id~ : String, tool_name~ : String, parameters~ : Json)
   ToolCallStarted(tool_call_id~ : String, tool_name~ : String)
+  ToolProgress(tool_call_id~ : String, tool_name~ : String, result~ : Json)
   ToolCallSucceeded(tool_call_id~ : String, tool_name~ : String, result~ : Json)
   ToolCallFailed(
     tool_call_id~ : String,
@@ -371,6 +379,21 @@ pub(all) enum RunEvent {
   )
   ApprovalRequested(tool_call_id~ : String, tool_name~ : String)
   TurnCompleted(turn~ : Int, finish_reason~ : String)
+  BudgetWarning(limit~ : String, consumed~ : Int, limit_value~ : Int)
+  CompactionPerformed(
+    turn~ : Int,
+    kind~ : String,
+    tokens_before~ : Int,
+    tokens_after~ : Int
+  )
+  AgentUpdate(update~ : Json)
+  Subagent(
+    kind~ : String,
+    target_agent_id~ : String,
+    child_thread_id~ : String,
+    child_run_id~ : String,
+    detail~ : String
+  )
   RunCompleted(output~ : Json, turns~ : Int)
   RunFailed(error_tag~ : String, message~ : String)
   RunInterrupted(message~ : String)
@@ -404,6 +427,56 @@ pub fn RunEvent::from_json(event : Json) -> RunEvent {
     "RunStarted" =>
       RunStarted(run_id=json_str(o, "runId"), thread_id=json_str(o, "threadId"))
     "TurnStarted" => TurnStarted(turn=json_int(o, "turn"))
+    "ModelStarted" => ModelStarted(turn=json_int(o, "turn"))
+    "ToolCallDeclared" =>
+      ToolCallDeclared(
+        tool_call_id=json_str(o, "toolCallId"),
+        tool_name=json_str(o, "toolName"),
+        parameters=o.get("parameters").unwrap_or(Json::null()),
+      )
+    "ToolProgress" =>
+      ToolProgress(
+        tool_call_id=json_str(o, "toolCallId"),
+        tool_name=json_str(o, "toolName"),
+        result=o.get("result").unwrap_or(Json::null()),
+      )
+    "BudgetWarning" =>
+      BudgetWarning(
+        limit=json_str(o, "limit"),
+        consumed=json_int(o, "consumed"),
+        limit_value=json_int(o, "limitValue"),
+      )
+    "CompactionPerformed" =>
+      CompactionPerformed(
+        turn=json_int(o, "turn"),
+        kind=json_str(o, "kind"),
+        tokens_before=json_int(o, "tokensBeforeEstimate"),
+        tokens_after=json_int(o, "tokensAfterEstimate"),
+      )
+    "AgentUpdateEmitted" => AgentUpdate(update=o.get("update").unwrap_or(Json::null()))
+    "SubagentRequested"
+    | "SubagentStarted"
+    | "SubagentProgress"
+    | "SubagentCompleted"
+    | "SubagentFailed"
+    | "SubagentInterrupted"
+    | "SubagentJoined" as tag => {
+      let detail = match o.get("summary") {
+        Some(String(s)) => s
+        _ =>
+          match o.get("message") {
+            Some(String(s)) => s
+            _ => json_str(o, "reason")
+          }
+      }
+      Subagent(
+        kind=tag.clamped_view(start=8, end=tag.length()).to_owned(),
+        target_agent_id=json_str(o, "targetAgentId"),
+        child_thread_id=json_str(o, "childThreadId"),
+        child_run_id=json_str(o, "childRunId"),
+        detail~,
+      )
+    }
     "TextDelta" => TextDelta(json_str(o, "text"))
     "ReasoningDelta" => ReasoningDelta(json_str(o, "text"))
     "ToolCallStarted" =>

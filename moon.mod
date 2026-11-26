@@ -6,7 +6,7 @@
 
 name = "opraying/agent"
 
-version = "0.2.0"
+version = "0.3.0"
 
 repository = "https://github.com/opraying/mbt-agent"
 
@@ -23,6 +23,6 @@ supported_targets = "js"
 description = "Yielded Agent for MoonBit: typed Effect services over @yielded/agent, without the React UI"
 
 import {
-  "opraying/effect@0.3.10",
+  "opraying/effect@0.3.11",
   "moonbitlang/async@0.22.10",
 }

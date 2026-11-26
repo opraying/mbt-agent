@@ -80,6 +80,9 @@ import { loadTsrsIR } from "./tsrs-ir.mjs"
 // degrade to `UpstreamError`; classifyTsError expands it into its members. Names declared with
 // conflicting bodies in different files are dropped (ambiguous).
 const DTS_SCHEMA_UNIONS = new Map()
+// `Data.TaggedError` classes declared only in `.d.mts` (effect-cf and non-schema upstream errors):
+// name -> { tag, encoded: "{ readonly _tag: \"T\"; fields }", spec }.
+const DTS_TAGGED_CLASSES = new Map()
 const UPSTREAM_TYPE_ALIASES = (() => {
   const found = new Map()
   const root = join("node_modules", "@yielded")
@@ -96,6 +99,12 @@ const UPSTREAM_TYPE_ALIASES = (() => {
           const members = [...m[2].matchAll(/typeof\s+(?:\w+\.)*([A-Z]\w*)/g)].map((x) => x[1])
           if (members.length > 0) DTS_SCHEMA_UNIONS.set(m[1], members)
         }
+        for (const m of text.matchAll(/^declare const ([A-Z]\w*)_base: new <A extends Record<string, any> = \{\}>[^\n]*\n\s*readonly _tag: "([A-Za-z0-9_]+)";\n\} & Readonly<A>;\n(?:export )?declare class \1 extends \1_base<\{([\s\S]*?)\}>/gm)) {
+          if (DTS_TAGGED_CLASSES.has(m[1])) continue
+          const rel = p.split(join("node_modules", ""))[1] ?? p
+          const spec = rel.replace(/^[\\/]+/, "").replace(/\/dist\//, "/").replace(/\.d\.mts$|\.d\.ts$/, "").replace(/\\/g, "/")
+          DTS_TAGGED_CLASSES.set(m[1], { tag: m[2], encoded: `{ readonly _tag: "${m[2]}"; ${m[3].replace(/\s+/g, " ").trim()} }`, spec })
+        }
         for (const m of text.matchAll(/^(?:export\s+)?(?:declare\s+)?type\s+([A-Z][A-Za-z0-9_]*)\s*=\s*([^;]+);/gm)) {
           const body = m[2].replace(/\s+/g, " ").trim()
           if (!found.has(m[1])) found.set(m[1], new Set())
@@ -105,6 +114,8 @@ const UPSTREAM_TYPE_ALIASES = (() => {
     }
   }
   try { for (const pkg of readdirSync(root)) visit(join(root, pkg, "dist")) } catch {}
+  // effect-cf is the Cloudflare peer runtime @yielded/agent-*-cloudflare re-expose in their channels.
+  visit(join("node_modules", "effect-cf", "dist"))
   const out = new Map()
   for (const [name, bodies] of found) if (bodies.size === 1) out.set(name, [...bodies][0])
   return out
@@ -476,7 +487,7 @@ export function collectDomainErrors(ir, byPkg, pkgLayer) {
   for (let changed = true; changed; ) {
     changed = false
     for (const n of [...errorChannelNames]) {
-      const members = SCHEMA_UNION_TAGS.get(n) ?? (UPSTREAM_TYPE_ALIASES.has(n) ? expandErrorMember(n) : null)
+      const members = SCHEMA_UNION_TAGS.get(n) ?? DTS_SCHEMA_UNIONS.get(n) ?? (UPSTREAM_TYPE_ALIASES.has(n) ? expandErrorMember(n) : null)
       for (const m of members ?? []) for (const id of m.match(/[A-Z][A-Za-z0-9_]*/g) ?? []) {
         if (!errorChannelNames.has(id)) { errorChannelNames.add(id); changed = true }
       }
@@ -484,6 +495,28 @@ export function collectDomainErrors(ir, byPkg, pkgLayer) {
   }
   const owners = new Map()
   const pkgsByLayer = [...byPkg.keys()].sort((a, b) => (pkgLayer[a] ?? 9) - (pkgLayer[b] ?? 9) || a.localeCompare(b))
+  // Error-channel names per package (aliases / schema unions expanded), for owning errors that
+  // exist only in `.d.mts` (DTS_TAGGED_CLASSES): the lowest-layer package that mentions them.
+  const namesOfPkg = (pkg) => {
+    const s = new Set()
+    const w = (v, k) => {
+      if (typeof v === "string") {
+        if (k === "e" || k === "eResolved") for (const n of v.match(/[A-Z][A-Za-z0-9_]*/g) ?? []) s.add(n)
+        return
+      }
+      if (Array.isArray(v)) return v.forEach((x) => w(x, k))
+      if (v && typeof v === "object") for (const [kk, vv] of Object.entries(v)) w(vv, kk)
+    }
+    for (const spec of byPkg.get(pkg).specs) w(ir.modules[spec], "")
+    for (let changed = true; changed; ) {
+      changed = false
+      for (const n of [...s]) {
+        const members = SCHEMA_UNION_TAGS.get(n) ?? DTS_SCHEMA_UNIONS.get(n) ?? (UPSTREAM_TYPE_ALIASES.has(n) ? expandErrorMember(n) : null)
+        for (const m of members ?? []) for (const id of m.match(/[A-Z][A-Za-z0-9_]*/g) ?? []) if (!s.has(id)) { s.add(id); changed = true }
+      }
+    }
+    return s
+  }
   for (const pkg of pkgsByLayer) {
     for (const spec of [...byPkg.get(pkg).specs].sort()) {
       const mod = ir.modules[spec]
@@ -495,6 +528,17 @@ export function collectDomainErrors(ir, byPkg, pkgLayer) {
         if (!t || !enc.endsWith("}") || /\}\s*\|\s*\{/.test(enc)) continue
         if (!/^[A-Z][A-Za-z0-9]+$/.test(e.name)) continue
         owners.set(e.name, { name: e.name, tag: t[1], pkg, spec, doc: e.doc ?? "", fields: domainErrorFields(enc) })
+      }
+    }
+  }
+  const pending = [...DTS_TAGGED_CLASSES.keys()].filter((n) => errorChannelNames.has(n) && !owners.has(n))
+  if (pending.length > 0) {
+    for (const pkg of pkgsByLayer) {
+      const names = namesOfPkg(pkg)
+      for (const n of pending) {
+        if (owners.has(n) || !names.has(n)) continue
+        const c = DTS_TAGGED_CLASSES.get(n)
+        owners.set(n, { name: n, tag: c.tag, pkg, spec: c.spec, doc: "", fields: domainErrorFields(c.encoded) })
       }
     }
   }

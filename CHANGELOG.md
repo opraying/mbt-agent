@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- **Depends on `opraying/effect@0.3.11`**, which binds `effect/ai/DecisionModel`. `AgentAiDecision.language_model_decision_model_layer` now provides `@Ai.DecisionModel` (it was `NoEnv`), so it satisfies `@Ai.HasDecisionModel` (`@Ai.decision_model_decide`). `NoEnv` layer outputs went from 9 to 8, and every one left is an upstream `Layer<never, …>`.
+- **`effect-cf` errors are typed.** `Data.TaggedError` classes that exist only in `.d.mts` (`StorageOperationError`, `InvalidAlarmRefError`, `InvalidAlarmPayloadError`, `InvalidRepeatEveryError`, `InvalidScheduleConfigurationError`, …) become suberrors in the lowest package whose channels name them. `DurableObjectAlarmError` is expanded. 179 suberrors in total. 251 of 255 error unions are fully typed; the remaining members are TypeScript type parameters (user errors pass through unchanged) and `effect`'s `TimeoutError`.
+- **`RunEvent`** gains `ModelStarted`, `ToolCallDeclared`, `ToolProgress`, `BudgetWarning`, `CompactionPerformed`, `AgentUpdate`, and `Subagent(kind~, …)` (all seven `Subagent*` events). `Other` now carries only events this version does not model.
+- **`RunUsage.cost_microusd` is `Int64`** (it was `Int`, which wrapped above about $2,100).
+- Source-breaking vs 0.2.0 (new enum variants, `Int64` cost, the layer output type): released as 0.3.0.
+
 ## 0.2.0
 
 - **No generated public API fails with `UpstreamError` any more (92 → 0).** Error channels that name a type alias (`ThreadError = ThreadNotFound | …`), or a schema union (`typeof ClientObserveHostFailure.Type`), are expanded from the upstream `.d.mts` files. They decode into the member suberrors: `Store::record_history` now fails with `ThreadNotFound`, for example. 171 suberrors in total (up from 154). 246 of 256 error unions are fully typed; the other 10 include `effect-cf` `Data.TaggedError` classes, which this module does not bind.
