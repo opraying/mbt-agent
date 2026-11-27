@@ -14,4 +14,9 @@ import {
   "opraying/agent/AgentStorageCloudflare",
 }
 
+import {
+  "opraying/effect/Async",
+  "moonbitlang/async",
+} for "test"
+
 supported_targets = "js"

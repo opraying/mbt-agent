@@ -2,6 +2,10 @@
 // OTLP JSON telemetry layer (`@Observe.otlp_json_layer`) requires `@Http.HasHttpClient` in `RIn`.
 
 ///|
-fn case() -> @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] {
+fn case() -> @Effect.Layer[
+  @Effect.Provided[@Observe.Flusher],
+  @Effect.NoError,
+  @Effect.NoEnv,
+] {
   @Observe.otlp_json_layer(base_url="https://otel.example.test")
 }

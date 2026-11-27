@@ -16,6 +16,8 @@ import {
 }
 
 // Values
+pub fn[E, R : HasThreadPublication] alarm_publish_committed() -> @Effect.Effect[Unit, E, R]
+
 pub fn[E, R : HasBrowserCredentialAccess] browser_credential_access() -> @Effect.Effect[BrowserCredentialAccess, E, R]
 
 pub fn[E, R : HasBrowserQuickActionBrowserBinding] browser_quick_action_browser_binding() -> @Effect.Effect[BrowserQuickActionBrowserBinding, E, R]
@@ -58,9 +60,13 @@ pub fn[E, R] cloudflare_memory_memory_object_name(address~ : String) -> @Effect.
 
 pub fn[RIn : HasMemoryObjectNamespace] cloudflare_memory_writer_layer(MemoryAccess, String, limits? : MemoryRpcLimits) -> @Effect.Layer[@Effect.Provided[@Agent.MemoryWriter], @AgentStorageCloudflare.MemoryRpcError, RIn]
 
+pub fn[HostOut : @Agent.HasScheduleAuthorizer + HasThreadObjectNamespace, HostE, HostIn, E, R] cloudflare_scheduling_make_schedule_owner_object_class(@Effect.Layer[HostOut, HostE, HostIn], limits? : CloudflareSchedulingLimits) -> @Effect.Effect[ScheduleOwnerObjectClass, E, R]
+
 pub fn[R : @AgentStorageCloudflare.HasDoScheduleAlarmControl + @Agent.HasScheduleDriver + HasScheduleOwnerIdentity + @Crypto.HasSecureRandom] cloudflare_scheduling_schedule_alarm_handler(limits? : CloudflareSchedulingLimits) -> @Effect.Effect[Unit, Error, R]
 
 pub fn[R] cloudflare_subscriptions_make_subscription_partition_alarm_handler(CloudflareSubscriptionsOptionsHandle) -> @Effect.Effect[SubscriptionPartitionAlarmHandler, SubscriptionAlarmProtocolError, R]
+
+pub fn[HostOut : @Agent.HasSubscriptionAuthorizer + @Agent.HasEventSources + @Agent.HasSubscriptionInputBindings + HasThreadObjectNamespace, HostE, HostIn, E, R] cloudflare_subscriptions_make_subscription_partition_object_class(@Effect.Layer[HostOut, HostE, HostIn], limits? : CloudflareSubscriptionsLimits) -> @Effect.Effect[SubscriptionPartitionObjectClass, E, R]
 
 pub fn[E, R] cloudflare_subscriptions_source_partition_name(tenant_id~ : String, address~ : String) -> @Effect.Effect[String, E, R]
 
@@ -173,6 +179,8 @@ pub fn[RIn : HasCloudflareDurableRuntimeConfig + @Crypto.HasDigest + @AgentStora
 pub fn[RIn : HasDurableObjectContext] thread_object_layer_config(CloudflareDurableRuntimeOptions) -> @Effect.Layer[ThreadObjectProvided2, CloudflarePlatformConfigError, RIn]
 
 pub fn[RIn : HasDurableObjectContext] thread_object_layer_host_config(CloudflareDurableRuntimeOptions, (String) -> Bool) -> @Effect.Layer[ThreadObjectProvided3, CloudflarePlatformConfigError, RIn]
+
+pub fn[AppOut : @Agent.HasDurableAgentRuntime, AppErr, AppR, RIn : HasCloudflareDurableRuntimeConfig + @Crypto.HasDigest + @AgentStorageCloudflare.HasDoStorageFailpoint + HasDurableObjectContext + @Agent.HasDurableRuntimeFailpoint + @Crypto.HasSecureRandom + @Sql.HasSqlClient + HasThreadMaintenanceAlarm + HasThreadMaintenanceFailpoint + HasThreadObjectNamespace + HasThreadObjectPlacement] thread_object_layer_in_host(@Effect.Layer[AppOut, AppErr, AppR], options? : ThreadObjectOptionsHandle) -> @Effect.Layer[ThreadObjectProvided, Error, RIn]
 
 pub fn[E, R : HasThreadObjectNamespace] thread_object_namespace() -> @Effect.Effect[ThreadObjectNamespace, E, R]
 
@@ -726,6 +734,9 @@ pub fn ScheduleOwnerNamespace::service_id() -> String
 pub impl @Effect.ServiceTag for ScheduleOwnerNamespace
 
 #external
+pub type ScheduleOwnerObjectClass
+
+#external
 pub type Settlement
 pub fn Settlement::outcome(Self) -> String
 pub fn Settlement::receipt_id(Self) -> String
@@ -765,6 +776,9 @@ pub impl @Effect.ServiceTag for SubscriptionPartitionIdentity
 pub type SubscriptionPartitionNamespace
 pub fn SubscriptionPartitionNamespace::service_id() -> String
 pub impl @Effect.ServiceTag for SubscriptionPartitionNamespace
+
+#external
+pub type SubscriptionPartitionObjectClass
 
 #external
 pub type ThreadHostMaintenance

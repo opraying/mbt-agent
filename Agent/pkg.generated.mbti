@@ -720,7 +720,11 @@ pub fn[R : @Crypto.HasDigest + HasThreadImportReader] thread_invariants_verify_t
 
 pub fn[E, RIn] thread_layer_memory() -> @Effect.Layer[@Effect.Provided[Store], E, RIn]
 
+pub fn[E, R : @Effect.HasScope] thread_make_memory_store() -> @Effect.Effect[Store, E, R]
+
 pub fn[E, R : HasThreadProjectionMaintenance] thread_projection_maintenance() -> @Effect.Effect[ThreadProjectionMaintenance, E, R]
+
+pub fn[R : HasThreadProjectionMaintenance] thread_projection_maintenance_drain_due() -> @Effect.Effect[Bool, ThreadProjectionError, R]
 
 pub fn[E, R : HasThreadReader] thread_reader() -> @Effect.Effect[ThreadReader, E, R]
 
@@ -815,6 +819,8 @@ pub fn[R] usage_summarize_model_usage(ArrayView[ModelCallUsage], seed? : RunUsag
 pub fn usage_unknown_run_totals() -> RunTotals
 
 pub fn[E, R : HasWakeScheduler] wake_scheduler() -> @Effect.Effect[WakeScheduler, E, R]
+
+pub fn[E, R] wake_scheduler_make_wake_subscription_hub() -> @Effect.Effect[WakeSubscriptionHub, E, R]
 
 pub fn[U, E, R] web_search_native_(tool~ : U) -> @Effect.Effect[WithHandler, E, R]
 
@@ -4633,6 +4639,11 @@ pub fn[E, R] WakeScheduler::notify(Self, String, kind? : String) -> @Effect.Effe
 pub fn WakeScheduler::service_id() -> String
 pub fn[E, R : @Effect.HasScope] WakeScheduler::subscribe(Self, String, kind? : String) -> @Effect.Effect[@Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], E, R]
 pub impl @Effect.ServiceTag for WakeScheduler
+
+#external
+pub type WakeSubscriptionHub
+pub fn[E, R] WakeSubscriptionHub::notify(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : @Effect.HasScope] WakeSubscriptionHub::subscribe(Self, String) -> @Effect.Effect[@Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], E, R]
 
 #external
 pub type WithHandler

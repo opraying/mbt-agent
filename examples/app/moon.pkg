@@ -2,7 +2,6 @@
 
 import {
   "opraying/agent/Agent",
-  "opraying/effect/Async",
   "opraying/effect/Effect",
 }
 

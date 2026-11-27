@@ -138,12 +138,13 @@ function extendStruct(src, struct, trait, cap) {
   const field = cap.method.replace(/_cap$/, "")
   if (fields.some((l) => l.startsWith(field + " :"))) return undefined
   const end = m.index + m[0].length
-  const impl = `\n\n///|\nimpl ${written(trait)} for ${struct} with ${cap.method}(self) {\n  self.${field}\n}`
+  const impl = `\n\n///|\nimpl ${written(trait)} for ${struct} with fn ${cap.method}(self) {\n  self.${field}\n}`
   return src.slice(0, m.index) + m[1] + m[2] + `\n  ${field} : ${cap.proof}` + m[3] + impl + src.slice(end)
 }
 
 let changed = 0
 const unfixable = new Set()
+const allTouched = new Set()
 for (let round = 1; round <= 100; round++) {
   const ds = diagnostics()
   const missing = ds
@@ -197,7 +198,13 @@ for (let round = 1; round <= 100; round++) {
     console.log("infer-env: --dry-run, stopping after the first round")
     process.exit(0)
   }
-  for (const p of touched) writeFileSync(p, files.get(p))
+  for (const p of touched) {
+    allTouched.add(p)
+    writeFileSync(p, files.get(p))
+  }
+}
+if (!dryRun && allTouched.size > 0) {
+  spawnSync("moonfmt", ["-w", ...allTouched], { stdio: "ignore" })
 }
 console.log(changed === 0 ? "infer-env: nothing to change" : `infer-env: ${changed} edit(s)`)
 if (unfixable.size > 0) {

@@ -28,7 +28,7 @@ for (const [npmName, info] of Object.entries(YIELDED_PACKAGES)) {
   const mods = Object.values(ir.modules).filter((m) => m.pkgName === npmName)
   const dir = info.pkg
   const files = existsSync(dir)
-    ? readdirSync(dir).filter((f) => f.endsWith(".generated.mbt"))
+    ? readdirSync(dir).filter((f) => f.endsWith(".mbt") && !f.endsWith("_test.mbt"))
     : []
   const text = files.map((f) => readFileSync(join(dir, f), "utf8")).join("\n")
   let exports = 0

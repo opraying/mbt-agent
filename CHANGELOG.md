@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.6
+
+- **Upgrade `opraying/effect` to `0.3.13`**: Updated `moon.mod` dependency from `opraying/effect@0.3.12` to `opraying/effect@0.3.13`, updated affected inference cases (`@Observe.otlp_json_layer` `Provided[Flusher]` return layer and `@Jose.jwt_sign_private`), and aligned `scripts/infer-env.mjs` with `with fn` method formatting.
+- **100% `@yielded/agent*` API parity**:
+  - Updated `scripts/check-parity.mjs` to scan all non-test `.mbt` files in each package.
+  - Bound the remaining 11 upstream exports in hand-written overlays (`Agent`: `thread_make_memory_store`, `thread_projection_maintenance_drain_due`, `wake_scheduler_make_wake_subscription_hub` + `WakeSubscriptionHub`; `AgentTesting`: `docs_researcher_toolkit`, `durable_coordinator_conformance` + `DurableCoordinatorConformanceViolation`, `travel_planner_make_phase6_travel_planner_bindings`, `travel_planner_travel_coordinator_toolkit`; `AgentPlatformCloudflare`: `alarm_publish_committed`, `cloudflare_scheduling_make_schedule_owner_object_class`, `cloudflare_subscriptions_make_subscription_partition_object_class`, `thread_object_layer_in_host`), bringing all 11 `@yielded/agent*` packages to `1` (100.0%) parity.
+  - Added blackbox runtime tests covering the new `Agent`, `AgentTesting`, and `AgentPlatformCloudflare` bindings.
+
 ## 0.3.5
 
 - **`Agent::observe(receipt, after?)`** returns a `Stream[DurableRecord, Error, R : HasDurableAgentRuntime]`. It follows the submission's thread in the durable log and ends with that submission's `SubmissionSettled` record, whereas the upstream `observe` never ends. Each `DurableRecord` carries `sequence`, `offset`, `kind` (the payload tag), `run_id`, `created_at` and `payload : Json`. Pass `after=record.offset` to resume.
