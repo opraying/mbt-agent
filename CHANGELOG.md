@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Async from the standard library**: packages import `moonbitlang/core/async` (with `allow-experimental-packages`) instead of the standalone `moonbitlang/async` module, and `moonbitlang/async@0.22.10` is dropped from `moon.mod`. `scripts/check-tree.sh` guards both paths.
+
 ## 0.3.6
 
 - **Upgrade `opraying/effect` to `0.3.13`**: Updated `moon.mod` dependency from `opraying/effect@0.3.12` to `opraying/effect@0.3.13`, updated affected inference cases (`@Observe.otlp_json_layer` `Provided[Flusher]` return layer and `@Jose.jwt_sign_private`), and aligned `scripts/infer-env.mjs` with `with fn` method formatting.

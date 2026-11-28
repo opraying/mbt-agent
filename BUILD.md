@@ -7,7 +7,7 @@ Invariants live in [`AGENTS.md`](AGENTS.md). The generator contract lives in [`s
 
 - MoonBit toolchain (`moon` / `moonc` v0.10.22) and Node.js or Bun.
 - npm: `@yielded/agent*@0.1.0-beta.192` (not `@yielded/ui`), `effect@4.1.5`, `puppeteer-core@24.29.0`, `effect-cf@0.59.0`, `@effect/*@4.1.5`, `tsrs`, `typescript`, `rolldown`.
-- `opraying/effect@0.3.12` and `moonbitlang/async@0.22.10` resolve through the registry in `MOON_HOME`.
+- `opraying/effect@0.3.12` resolves through the registry in `MOON_HOME`; async is `moonbitlang/core/async` from the toolchain's standard library.
 
 ```bash
 ./scripts/agent-build.sh setup

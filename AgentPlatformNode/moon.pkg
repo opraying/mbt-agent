@@ -14,7 +14,11 @@ import {
   "opraying/effect/Ai",
   "opraying/effect/Async",
   "opraying/effect/Schema",
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "test"
 
 supported_targets = "js"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)

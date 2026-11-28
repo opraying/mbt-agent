@@ -32,5 +32,4 @@ description = "Yielded Agent for MoonBit: typed Effect services over @yielded/ag
 
 import {
   "opraying/effect@0.3.13",
-  "moonbitlang/async@0.22.10",
 }
