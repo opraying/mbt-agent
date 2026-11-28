@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **Async from the standard library**: packages import `moonbitlang/core/async` (with `allow-experimental-packages`) instead of the standalone `moonbitlang/async` module, and `moonbitlang/async@0.22.10` is dropped from `moon.mod`. `scripts/check-tree.sh` guards both paths.
+- **Depends on `opraying/effect@0.4.0`** (was `0.3.13`), which also no longer depends on `moonbitlang/async`, so the module's dependency tree no longer pulls it in.
+- No public API changes: every package interface matches 0.3.6.
+- `scripts/test-sdk-consumer.sh`: the demo now annotates `@Agent.in_memory_layer()` with its real output type (`@Agent.InMemoryProvided`), so the consumer check passes again.
 
 ## 0.3.6
 

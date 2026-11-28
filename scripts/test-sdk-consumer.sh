@@ -82,7 +82,7 @@ EOF
 cat > "${DEMO}/main.mbt" <<'EOF'
 ///|
 fn main {
-  let _layer : @Effect.Layer[@Effect.NoEnv, Error, @Effect.NoEnv] = @Agent.in_memory_layer()
+  let _layer : @Effect.Layer[@Agent.InMemoryProvided, Error, @Effect.NoEnv] = @Agent.in_memory_layer()
   ignore(_layer)
   println("agent sdk consumer: ok")
 }

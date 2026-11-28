@@ -12,7 +12,7 @@ No emitter writes `.ts` or `.js` into the repository.
 | Not modules | Hashed rolldown chunks `dist/*-<hash>.d.mts`, `src/internal/**`, `@yielded/ui` |
 | IR | `scripts/tsrs-ir.mjs` schema 9, cache `_build/tsrs-ir.json` |
 | Package map | `scripts/agent-manifest.mjs` |
-| Effect types | `scripts/effect-manifest.mjs` + dependency `opraying/effect@0.3.12` |
+| Effect types | `scripts/effect-manifest.mjs` + dependency `opraying/effect@0.4.0` |
 | ABI | `scripts/abi.mjs`, `internal/ffi/ffi.mbt`, `scripts/check-extern-abi.mjs` |
 
 ## Can / Cannot / Not yet
