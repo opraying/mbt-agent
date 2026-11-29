@@ -14,7 +14,7 @@ pub fn[RIn : @Sql.HasSqlClient] sqlite_activity_store_activity_processor_store_l
 
 pub fn[RIn : @Agent.HasActivityMutationFailpoint + @Sql.HasSqlClient] sqlite_activity_store_activity_processor_store_layer_with_failpoints() -> @Effect.Layer[@Effect.Provided[@Agent.ActivityProcessorStore], Error, RIn]
 
-pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_message_delivery_store_message_delivery_store_layer(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_message_delivery_store_message_delivery_store_layer(SqliteMessageDeliveryStoreLimits?) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
 
 pub fn[RIn : @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_schedule_store_schedule_store_layer() -> @Effect.Layer[@Effect.Provided[@Agent.ScheduleStore], Error, RIn]
 
@@ -22,7 +22,7 @@ pub fn[E, R : HasSqliteStorageConfig] sqlite_storage_config() -> @Effect.Effect[
 
 pub fn[E, R : HasSqliteStorageFailpoint] sqlite_storage_failpoint() -> @Effect.Effect[SqliteStorageFailpoint, E, R]
 
-pub fn[RIn] sqlite_submission_ledger_ledger_layer(SqliteStorageOptions) -> @Effect.Layer[SqliteSubmissionLedgerProvided, Error, RIn]
+pub fn[RIn] sqlite_submission_ledger_ledger_layer(filename~ : String, observation_poll_interval? : Double, busy_timeout? : Double, synchronous? : String, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, SqliteStorageFailpointError, @Effect.NoEnv]) -> @Effect.Layer[SqliteSubmissionLedgerProvided, Error, RIn]
 
 pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_submission_ledger_submission_ledger_layer() -> @Effect.Layer[SqliteSubmissionLedgerProvided, Error, RIn]
 
@@ -32,15 +32,15 @@ pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient + HasSqliteStorageConfig + Ha
 
 pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_thread_store_exclusive_run_storage_layer() -> @Effect.Layer[SqliteThreadStoreProvided2, Error, RIn]
 
-pub fn[E, RIn] sqlite_thread_store_export_source_layer(SqliteThreadStoreOptions) -> @Effect.Layer[@Effect.Provided[@Agent.ThreadExportSource], E, RIn]
+pub fn[E, RIn] sqlite_thread_store_export_source_layer(filename~ : String, busy_timeout? : Double) -> @Effect.Layer[@Effect.Provided[@Agent.ThreadExportSource], E, RIn]
 
-pub fn[R] sqlite_thread_store_export_thread(SqliteThreadStoreOptions, ThreadExportRequest) -> @Effect.Effect[ThreadExport, Error, R]
+pub fn[R] sqlite_thread_store_export_thread(filename~ : String, busy_timeout? : Double, ThreadExportRequest) -> @Effect.Effect[ThreadExport, Error, R]
 
-pub fn[RIn] sqlite_thread_store_layer(SqliteStorageOptions) -> @Effect.Layer[SqliteThreadStoreProvided, Error, RIn]
+pub fn[RIn] sqlite_thread_store_layer(filename~ : String, observation_poll_interval? : Double, busy_timeout? : Double, synchronous? : String, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, SqliteStorageFailpointError, @Effect.NoEnv]) -> @Effect.Layer[SqliteThreadStoreProvided, Error, RIn]
 
-pub fn[RIn] sqlite_thread_store_storage_config_layer(SqliteStorageOptions) -> @Effect.Layer[@Effect.Provided[SqliteStorageConfig], SqliteStorageError, RIn]
+pub fn[RIn] sqlite_thread_store_storage_config_layer(filename~ : String, observation_poll_interval? : Double, busy_timeout? : Double, synchronous? : String, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, SqliteStorageFailpointError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[SqliteStorageConfig], SqliteStorageError, RIn]
 
-pub fn[E, RIn] sqlite_thread_store_storage_failpoint_layer(SqliteStorageOptions) -> @Effect.Layer[@Effect.Provided[SqliteStorageFailpoint], E, RIn]
+pub fn[E, RIn] sqlite_thread_store_storage_failpoint_layer(filename~ : String, observation_poll_interval? : Double, busy_timeout? : Double, synchronous? : String, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, SqliteStorageFailpointError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[SqliteStorageFailpoint], E, RIn]
 
 pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient + HasSqliteStorageConfig + HasSqliteStorageFailpoint] sqlite_thread_store_thread_store_layer() -> @Effect.Layer[SqliteThreadStoreProvided, Error, RIn]
 
@@ -71,6 +71,11 @@ pub impl Show for SqliteStorageFailpointError
 
 // Types and methods
 #external
+pub type SqliteMessageDeliveryStoreLimits
+pub fn SqliteMessageDeliveryStoreLimits::from_json(@json.Json) -> Self
+pub fn SqliteMessageDeliveryStoreLimits::make(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double) -> Self
+
+#external
 pub type SqliteStorageConfig
 pub fn SqliteStorageConfig::service_id() -> String
 pub impl @Effect.ServiceTag for SqliteStorageConfig
@@ -81,10 +86,6 @@ pub fn[R] SqliteStorageFailpoint::hit(Self, String) -> @Effect.Effect[Unit, Sqli
 pub fn SqliteStorageFailpoint::service_id() -> String
 pub impl @Effect.ServiceTag for SqliteStorageFailpoint
 
-#external
-pub type SqliteStorageOptions
-pub fn SqliteStorageOptions::from_json(@json.Json) -> Self
-
 pub struct SqliteSubmissionLedgerProvided {
   settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
   storage_owner : @Effect.Provided[@Agent.StorageOwner]
@@ -93,10 +94,6 @@ pub struct SqliteSubmissionLedgerProvided {
 pub impl @Agent.HasSettlementPublisher for SqliteSubmissionLedgerProvided
 pub impl @Agent.HasStorageOwner for SqliteSubmissionLedgerProvided
 pub impl @Agent.HasSubmissionLedger for SqliteSubmissionLedgerProvided
-
-#external
-pub type SqliteThreadStoreOptions
-pub fn SqliteThreadStoreOptions::from_json(@json.Json) -> Self
 
 pub struct SqliteThreadStoreProvided {
   storage_owner : @Effect.Provided[@Agent.StorageOwner]

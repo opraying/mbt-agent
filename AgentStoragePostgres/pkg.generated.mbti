@@ -16,9 +16,9 @@ pub fn[R : @Crypto.HasDigest + @Sql.HasSqlClient] postgres_storage_export_thread
 
 pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] postgres_storage_layer() -> @Effect.Layer[PostgresStorageProvided, Error, RIn]
 
-pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] postgres_storage_layer_with(PostgresStorageOptions) -> @Effect.Layer[PostgresStorageProvided, Error, RIn]
+pub fn[RIn : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] postgres_storage_layer_with(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[PostgresStorageProvided, Error, RIn]
 
-pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient] postgres_storage_message_delivery_store_layer(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient] postgres_storage_message_delivery_store_layer(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv], limits? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
 
 pub fn[RIn : @Sql.HasSqlClient] postgres_storage_schedule_store_layer(schema? : String, observation_poll_interval? : Double, lock_timeout? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, PostgresStorageFailpointError, @Effect.NoEnv], activity_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.ActivityMutationFailure, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[@Agent.ScheduleStore], Error, RIn]
 
@@ -60,10 +60,6 @@ pub fn PostgresWriteContention::from_raw(@Effect.RawError) -> Self
 pub impl Show for PostgresWriteContention
 
 // Types and methods
-#external
-pub type PostgresStorageOptions
-pub fn PostgresStorageOptions::from_json(@json.Json) -> Self
-
 pub struct PostgresStorageProvided {
   settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
   storage_owner : @Effect.Provided[@Agent.StorageOwner]

@@ -22,7 +22,7 @@ pub fn[E, R : HasBrowserCredentialAccess] browser_credential_access() -> @Effect
 
 pub fn[E, R : HasBrowserQuickActionBrowserBinding] browser_quick_action_browser_binding() -> @Effect.Effect[BrowserQuickActionBrowserBinding, E, R]
 
-pub fn[E, RIn : @Http.HasHttpClient] browser_rest_capture_layer(BrowserRestCaptureOptions) -> @Effect.Layer[@Effect.Provided[@Agent.PageCapture], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient] browser_rest_capture_layer(account_id~ : String, api_token~ : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[@Agent.PageCapture], E, RIn]
 
 pub fn[E, R : HasBrowserRunInteractiveBinding] browser_run_interactive_binding() -> @Effect.Effect[BrowserRunInteractiveBinding, E, R]
 
@@ -36,9 +36,9 @@ pub fn[R : @Effect.HasScope] browser_use_make(BrowserUseSession, BrowserUseOptio
 
 pub fn cloudflare_ai_gateway_provide((ClientOptions) -> @Effect.Layer[@Schema.Unknown, @Schema.Unknown, @Schema.Unknown], RouteOptions) -> CloudflareAiGatewayProvideOut
 
-pub fn cloudflare_ai_gateway_provider(ProviderOptions) -> ClientOptions
+pub fn cloudflare_ai_gateway_provider(account_id~ : String, gateway_id~ : String, provider~ : String, api_token? : @Providers.Redacted[String]) -> ClientOptions
 
-pub fn cloudflare_ai_gateway_rest(RestOptions) -> ClientOptions
+pub fn cloudflare_ai_gateway_rest(account_id~ : String, gateway_id~ : String, api_token~ : @Providers.Redacted[String], protocol~ : String) -> ClientOptions
 
 pub fn[In, Out, R : HasCloudflareThreadClient] cloudflare_await_settled(@Agent.Agent[In, Out], @Agent.Receipt) -> @Effect.Effect[@Agent.Settled[Out], Error, R]
 
@@ -64,11 +64,11 @@ pub fn[E, R : HasCloudflareDurableRuntimeConfig] cloudflare_durable_runtime_conf
 
 pub fn[E, R] cloudflare_memory_memory_object_name(address~ : String) -> @Effect.Effect[String, E, R]
 
-pub fn[RIn : HasMemoryObjectNamespace] cloudflare_memory_writer_layer(MemoryAccess, String, limits? : MemoryRpcLimits) -> @Effect.Layer[@Effect.Provided[@Agent.MemoryWriter], @AgentStorageCloudflare.MemoryRpcError, RIn]
+pub fn[RIn : HasMemoryObjectNamespace] cloudflare_memory_writer_layer(scope~ : String, namespace_~ : @json.Json, String, limits? : MemoryRpcLimits) -> @Effect.Layer[@Effect.Provided[@Agent.MemoryWriter], @AgentStorageCloudflare.MemoryRpcError, RIn]
 
 pub fn[HostOut : @Agent.HasScheduleAuthorizer + HasThreadObjectNamespace, HostE, HostIn, E, R] cloudflare_scheduling_make_schedule_owner_object_class(@Effect.Layer[HostOut, HostE, HostIn], limits? : CloudflareSchedulingLimits) -> @Effect.Effect[ScheduleOwnerObjectClass, E, R]
 
-pub fn[R : @AgentStorageCloudflare.HasDoScheduleAlarmControl + @Agent.HasScheduleDriver + HasScheduleOwnerIdentity + @Crypto.HasSecureRandom] cloudflare_scheduling_schedule_alarm_handler(CloudflareSchedulingLimits) -> @Effect.Effect[Unit, Error, R]
+pub fn[R : @AgentStorageCloudflare.HasDoScheduleAlarmControl + @Agent.HasScheduleDriver + HasScheduleOwnerIdentity + @Crypto.HasSecureRandom] cloudflare_scheduling_schedule_alarm_handler(max_schedules_per_owner~ : Double, min_interval_millis~ : Double, max_input_bytes~ : Double, due_batch_size~ : Double, admission_concurrency~ : Double, retry_base_millis~ : Double, retry_max_millis~ : Double, admission_timeout_millis~ : Double, recovery_poll_millis~ : Double, max_automatic_attempts? : Double) -> @Effect.Effect[Unit, Error, R]
 
 pub fn[In, Out, R : HasCloudflareThreadClient] cloudflare_submit(@Agent.Agent[In, Out], In, thread_id~ : String, idempotency_key~ : String, principal? : String, version? : String, registration? : @Agent.Registration) -> @Effect.Effect[@Agent.Receipt, Error, R]
 
@@ -371,10 +371,6 @@ pub fn AdminExplainRequest::submission_id(Self) -> String?
 pub type AdminVerifyRequest
 
 #external
-pub type AlarmRef
-pub fn AlarmRef::from_json(@json.Json) -> Self
-
-#external
 pub type AlarmStatus
 
 #external
@@ -430,9 +426,6 @@ pub fn[V, R] BrowserQuickActionBrowserBinding::scrape(Self, V) -> @Effect.Effect
 pub fn[R] BrowserQuickActionBrowserBinding::screenshot(Self, BrowserRunScreenshotOptions) -> @Effect.Effect[Response, BrowserQuickActionRpcError, R]
 pub fn BrowserQuickActionBrowserBinding::service_id() -> String
 pub impl @Effect.ServiceTag for BrowserQuickActionBrowserBinding
-
-#external
-pub type BrowserRestCaptureOptions
 
 #external
 pub type BrowserRunContentOptions
@@ -542,6 +535,7 @@ pub impl @Effect.ServiceTag for CloudflareDurableRuntimeConfig
 #external
 pub type CloudflareDurableRuntimeOptions
 pub fn CloudflareDurableRuntimeOptions::from_json(@json.Json) -> Self
+pub fn CloudflareDurableRuntimeOptions::make(deployment_id~ : String, producer_prefix~ : String, recovery_window_millis? : Double, alarm_backoff_base? : Double, alarm_backoff_cap? : Double, settlement_poll_interval? : Double, abort_poll_interval? : Double, observation_poll_interval? : Double, projection_dispatch_timeout_millis? : Double, max_stored_value_bytes? : Double, verify_on_open? : Bool, max_queue_depth_per_lane? : Double, max_input_bytes? : Double, max_database_bytes? : Double) -> Self
 
 #external
 pub type CloudflareSchedulingLimits
@@ -550,6 +544,7 @@ pub fn CloudflareSchedulingLimits::from_json(@json.Json) -> Self
 #external
 pub type CloudflareSubscriptionsLimits
 pub fn CloudflareSubscriptionsLimits::from_json(@json.Json) -> Self
+pub fn CloudflareSubscriptionsLimits::make(retention? : @json.Json, max_registrations~ : Double, max_registrations_per_owner~ : Double, max_events~ : Double, max_deliveries~ : Double, max_deliveries_per_owner~ : Double, max_payload_bytes~ : Double, max_context_bytes~ : Double, max_lifetime_millis~ : Double, batch_size~ : Double, concurrency~ : Double, retry_millis~ : Double, max_automatic_attempts? : Double, operation_timeout_millis~ : Double) -> Self
 
 #external
 pub type CloudflareSubscriptionsOptionsHandle
@@ -692,10 +687,6 @@ pub type InteractiveBrowserPolicy
 pub type LiveTextDecodeLiveTextElem
 
 #external
-pub type MemoryAccess
-pub fn MemoryAccess::from_json(@json.Json) -> Self
-
-#external
 pub type MemoryObjectNamespace
 pub fn MemoryObjectNamespace::service_id() -> String
 pub impl @Effect.ServiceTag for MemoryObjectNamespace
@@ -714,10 +705,6 @@ pub fn ObservePageRequest::after_sequence(Self) -> Double?
 pub fn ObservePageRequest::limit(Self) -> Double
 
 #external
-pub type ProviderOptions
-pub fn ProviderOptions::from_json(@json.Json) -> Self
-
-#external
 pub type R2ToolResultBucket
 
 #external
@@ -729,9 +716,6 @@ pub fn Receipt::thread_id(Self) -> String
 
 #external
 pub type Response
-
-#external
-pub type RestOptions
 
 #external
 pub type RetryCommand
@@ -809,27 +793,20 @@ pub impl @Effect.UpstreamReference for ThreadHostMaintenance
 #external
 pub type ThreadMaintenance
 pub fn ThreadMaintenance::service_id() -> String
-pub fn[E, R] ThreadMaintenance::start(Self, ThreadMaintenanceAdmission) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] ThreadMaintenance::start(Self, submission_id~ : String, thread_id~ : String) -> @Effect.Effect[Unit, E, R]
 pub fn[A, E : Error, R] ThreadMaintenance::with_mutation(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub impl @Effect.ServiceTag for ThreadMaintenance
 
 #external
-pub type ThreadMaintenanceAdmission
-pub fn ThreadMaintenanceAdmission::from_json(@json.Json) -> Self
-
-#external
 pub type ThreadMaintenanceAlarm
-pub fn[R] ThreadMaintenanceAlarm::cancel_alarm(Self, AlarmRef) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] ThreadMaintenanceAlarm::cancel_alarm(Self, id~ : String, tag~ : String) -> @Effect.Effect[Unit, Error, R]
 pub fn[A, E : Error, R] ThreadMaintenanceAlarm::defer_wakes(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
-pub fn[R] ThreadMaintenanceAlarm::get_alarm_status(Self, AlarmRef) -> @Effect.Effect[AlarmStatus?, Error, R]
-pub fn[R : @Crypto.HasSecureRandom] ThreadMaintenanceAlarm::schedule_alarm(Self, ThreadMaintenanceAlarmInput) -> @Effect.Effect[Unit, Error, R]
-pub fn[R : @Crypto.HasSecureRandom] ThreadMaintenanceAlarm::schedule_alarm_earlier(Self, ThreadMaintenanceAlarmInput) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] ThreadMaintenanceAlarm::get_alarm_status(Self, id~ : String, tag~ : String) -> @Effect.Effect[AlarmStatus?, Error, R]
+pub fn[R : @Crypto.HasSecureRandom] ThreadMaintenanceAlarm::schedule_alarm(Self, id~ : String, tag~ : String, run_at~ : @Data.Utc, payload~ : Unit, repeat_every? : Unit, progress? : Unit) -> @Effect.Effect[Unit, Error, R]
+pub fn[R : @Crypto.HasSecureRandom] ThreadMaintenanceAlarm::schedule_alarm_earlier(Self, id~ : String, tag~ : String, run_at~ : @Data.Utc, payload~ : Unit, repeat_every? : Unit, progress? : Unit) -> @Effect.Effect[Unit, Error, R]
 pub fn ThreadMaintenanceAlarm::service_id() -> String
 pub fn[A, E : Error, R] ThreadMaintenanceAlarm::transaction(Self, (DefinedAlarmTransaction) -> @Effect.Effect[A, E, R], options? : AlarmTransactionOptions) -> @Effect.Effect[A, Error, R]
 pub impl @Effect.ServiceTag for ThreadMaintenanceAlarm
-
-#external
-pub type ThreadMaintenanceAlarmInput
 
 #external
 pub type ThreadMaintenanceFailpoint

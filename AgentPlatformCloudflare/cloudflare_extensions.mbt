@@ -27,6 +27,23 @@ pub fn[E, R : HasThreadPublication] alarm_publish_committed() -> @Effect.Effect[
 pub type ScheduleOwnerObjectClass
 
 ///|
+/// Scheduling limits configuration for `cloudflare_scheduling_make_schedule_owner_object_class`.
+///
+/// - **Extension**: Opaque limits configuration handle for `@yielded/agent-platform-cloudflare/cloudflare-scheduling`.
+#external
+pub type CloudflareSchedulingLimits
+
+///|
+/// Construct a `CloudflareSchedulingLimits` handle from a MoonBit `Json` object.
+///
+/// - **Extension**: JSON constructor for `CloudflareSchedulingLimits`.
+pub fn CloudflareSchedulingLimits::from_json(
+  json : Json,
+) -> CloudflareSchedulingLimits {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// Build a Durable Object class for schedule owners from a `host` layer providing `ScheduleAuthorizer` and `ThreadObjectNamespace`.
 ///
 /// - **Upstream**: `@yielded/agent-platform-cloudflare/cloudflare-scheduling.makeScheduleOwnerObjectClass`

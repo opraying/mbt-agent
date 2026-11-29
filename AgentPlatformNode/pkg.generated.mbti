@@ -4,6 +4,7 @@ package "opraying/agent/AgentPlatformNode"
 import {
   "moonbitlang/core/json",
   "opraying/agent/Agent",
+  "opraying/agent/AgentStorageSqlite",
   "opraying/effect/Data",
   "opraying/effect/Effect",
   "opraying/effect/Stream",
@@ -75,6 +76,7 @@ pub impl @Effect.ServiceTag for NodeDurableAgentRuntimeConfig
 #external
 pub type NodeDurableAgentRuntimeOptions
 pub fn NodeDurableAgentRuntimeOptions::from_json(@json.Json) -> Self
+pub fn NodeDurableAgentRuntimeOptions::make(filename~ : String, deployment_id~ : String, producer_id~ : String, worker_concurrency? : Double, wake_scan_interval? : Double, settlement_poll_interval? : Double, abort_poll_interval? : Double, busy_timeout? : Double, synchronous? : String, observation_poll_interval? : Double, verify_on_open? : Bool, storage_failpoint? : (String) -> @Effect.Effect[Unit, @AgentStorageSqlite.SqliteStorageFailpointError, @Effect.NoEnv], runtime_failpoint? : (String) -> @Effect.Effect[Unit, @Agent.DurableRuntimeFailpointError, @Effect.NoEnv]) -> Self
 
 #external
 pub type NodeDurableHost

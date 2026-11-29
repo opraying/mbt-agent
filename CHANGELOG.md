@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 — 2026-11-29
+
+- **Breaking**:
+  - Promoted module-level companion constructors (`*_make` returning the module's primary type `Xxx`) to static type methods `Xxx::make(...)` across generated `@yielded/*` packages (`AutoModel::make`, etc.).
+- **Added**:
+  - **Typed `H::make(...)` builders on input-only opaque option handles (`scripts/gen-agent.mjs`)** and unified required/optional option-bag extraction (`scripts/tsrs-ir.mjs` IR v12).
+  - **`Error`-channel soundness (`UpstreamError` normalization)**: Wrapped `cloudflare_thread_object_class` and `cloudflare_await_settled` (`AgentPlatformCloudflare/host.mbt`) with `@Effect.Effect::decode_error_to_upstream` alongside `opraying/effect@0.6.0` core boundary normalization.
+- **Changed**:
+  - Upgraded `opraying/effect` dependency to `0.6.0`.
+  - Strict CI gates: `scripts/test-cloudflare-workerd.sh` now fails if native `workerd` is missing unless `AGENT_ALLOW_NO_WORKERD=1`, and `scripts/ci.sh` fails if `check-callability.mjs` is missing unless `SKIP_CALLABILITY=1`.
+
 ## 0.5.1 — 2026-11-29
 
 - **Breaking**:

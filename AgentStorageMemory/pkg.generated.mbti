@@ -2,13 +2,14 @@
 package "opraying/agent/AgentStorageMemory"
 
 import {
+  "moonbitlang/core/json",
   "opraying/agent/Agent",
   "opraying/effect/Crypto",
   "opraying/effect/Effect",
 }
 
 // Values
-pub fn[RIn] memory_message_delivery_store_layer(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double, max_stored_value_bytes? : Double) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], @Agent.MessageDeliveryError, RIn]
+pub fn[RIn] memory_message_delivery_store_layer(MemoryMessageDeliveryStoreLimits?, max_stored_value_bytes? : Double) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], @Agent.MessageDeliveryError, RIn]
 
 pub fn[RIn] memory_message_delivery_store_live() -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], @Agent.MessageDeliveryError, RIn]
 
@@ -33,6 +34,11 @@ pub fn[E, RIn : @Crypto.HasDigest] memory_thread_store_live() -> @Effect.Layer[M
 // Types and methods
 #external
 pub type InMemorySemanticIndexCapacity
+
+#external
+pub type MemoryMessageDeliveryStoreLimits
+pub fn MemoryMessageDeliveryStoreLimits::from_json(@json.Json) -> Self
+pub fn MemoryMessageDeliveryStoreLimits::make(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double) -> Self
 
 pub struct MemorySubmissionLedgerProvided {
   settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]

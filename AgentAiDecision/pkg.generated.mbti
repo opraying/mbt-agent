@@ -10,8 +10,6 @@ import {
 // Values
 pub fn[RIn] auto_model_layer_memory(capacity? : Double) -> @Effect.Layer[@Effect.Provided[SelectionStore], @Ai.AiError, RIn]
 
-pub fn auto_model_make(AutoModelOptionsHandle) -> AutoModel
-
 pub fn[E, RIn : @Ai.HasLanguageModel] language_model_decision_model_layer() -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
 
 pub fn[E, R : HasSelectionStore] selection_store() -> @Effect.Effect[SelectionStore, E, R]
@@ -21,6 +19,7 @@ pub fn[E, R : HasSelectionStore] selection_store() -> @Effect.Effect[SelectionSt
 // Types and methods
 #external
 pub type AutoModel
+pub fn AutoModel::make(AutoModelOptionsHandle) -> Self
 
 #external
 pub type AutoModelOptionsHandle

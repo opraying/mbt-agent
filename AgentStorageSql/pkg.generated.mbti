@@ -60,7 +60,7 @@ pub fn[R : @Sql.HasSqlClient] sql_message_delivery_store_assert_legacy_message_p
 
 pub fn[R : @Sql.HasSqlClient] sql_message_delivery_store_backfill_peer_message_retention(namespace_? : String) -> @Effect.Effect[Unit, Error, R]
 
-pub fn[R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_message_delivery_store_make_sql_message_delivery_store(StorageOwnerService, max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double, namespace_? : String, max_stored_value_bytes? : Double) -> @Effect.Effect[SqlMessageDeliveryStoreMakeSqlMessageDeliveryStoreResult, @Agent.MessageDeliveryError, R]
+pub fn[R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_message_delivery_store_make_sql_message_delivery_store(StorageOwnerService, SqlMessageDeliveryStoreLimits?, namespace_? : String, max_stored_value_bytes? : Double) -> @Effect.Effect[SqlMessageDeliveryStoreMakeSqlMessageDeliveryStoreResult, @Agent.MessageDeliveryError, R]
 
 pub fn sql_message_delivery_store_message_delivery_metadata(SqlMessageDeliveryStoreRecord) -> String
 
@@ -94,7 +94,7 @@ pub fn sql_submission_rows_make_submission_row_fields(SqlSubmissionRowsT0) -> Sq
 
 pub fn[R : @Sql.HasSqlClient] sql_subscription_store_backfill_subscription_settlement_observation() -> @Effect.Effect[Unit, Error, R]
 
-pub fn[R : @Sql.HasSqlClient] sql_subscription_store_make_sql_subscription_store(tenant_id~ : String, address~ : String, SqlSubscriptionStoreOptions) -> @Effect.Effect[SqlSubscriptionStoreMakeSqlSubscriptionStoreResult, @Agent.SubscriptionError, R]
+pub fn[R : @Sql.HasSqlClient] sql_subscription_store_make_sql_subscription_store(tenant_id~ : String, address~ : String, namespace_? : String, max_stored_json_length~ : Double) -> @Effect.Effect[SqlSubscriptionStoreMakeSqlSubscriptionStoreResult, @Agent.SubscriptionError, R]
 
 pub fn[R] sql_thread_archive_range_canonical_batch_bytes(@Sql.SqlClient, namespace_? : String, alias_? : String) -> @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, R]
 
@@ -205,6 +205,7 @@ pub type SqlActivityStoreTransact
 #external
 pub type SqlAdmissionFactsRow
 pub fn SqlAdmissionFactsRow::from_json(@json.Json) -> Self
+pub fn SqlAdmissionFactsRow::make(submission_id~ : String, thread_id~ : String, receipt_id~ : String, queue_sequence~ : Double, principal~ : String, idempotency_key~ : String, agent_id~ : String, agent_digests_json~ : String, deployment_id~ : String, input_json~ : String, input_digest~ : String, created_at~ : String, parent_submission_id~ : String, parent_tool_call_id~ : String, worker_admission_json~ : String, message_admission_json~ : String, admission_group~ : String, admission_fence_json~ : String) -> Self
 
 #external
 pub type SqlArchiveTransactions
@@ -259,6 +260,11 @@ pub fn SqlLifecycleSource::from_raw_ref_value(@Effect.RawRefValue) -> Self?
 pub fn SqlLifecycleSource::reference_id() -> String
 pub fn SqlLifecycleSource::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for SqlLifecycleSource
+
+#external
+pub type SqlMessageDeliveryStoreLimits
+pub fn SqlMessageDeliveryStoreLimits::from_json(@json.Json) -> Self
+pub fn SqlMessageDeliveryStoreLimits::make(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double) -> Self
 
 #external
 pub type SqlMessageDeliveryStoreMakeSqlMessageDeliveryStoreResult
@@ -326,10 +332,6 @@ pub type SqlSubmissionRowsT0
 pub type SqlSubscriptionStoreMakeSqlSubscriptionStoreResult
 
 #external
-pub type SqlSubscriptionStoreOptions
-pub fn SqlSubscriptionStoreOptions::from_json(@json.Json) -> Self
-
-#external
 pub type SqlThreadArchiveRangeMakeSqlThreadArchiveRangeResult
 
 #external
@@ -361,6 +363,7 @@ pub type SqlThreadNativeReadsMakeSelectedReadsResult
 
 #external
 pub type SqlThreadNativeReadsRecord
+pub fn SqlThreadNativeReadsRecord::make(wire~ : AgentStorageSqlJson, canonical~ : RecordEnvelope) -> Self
 
 #external
 pub type SqlThreadStoreMakeSqlThreadStoreKernelResult

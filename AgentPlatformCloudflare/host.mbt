@@ -67,12 +67,14 @@ pub fn[R] cloudflare_thread_object_class(
   rpc_tracing~ : Bool = false,
 ) -> @Effect.Effect[ThreadObjectClass, Error, R] {
   let entries = @Agent.registration_entries(registrations)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_cf_thread_object_class(
-        entries, namespace_binding, deployment_id, producer_prefix, rpc_tracing,
-      )
-    }),
+  @Effect.Effect::decode_error_to_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_promise(fn() {
+        ffi_cf_thread_object_class(
+          entries, namespace_binding, deployment_id, producer_prefix, rpc_tracing,
+        )
+      }),
+    ),
   )
 }
 
@@ -301,7 +303,7 @@ pub fn[In, Out, R : HasCloudflareThreadClient] cloudflare_await_settled(
       .bind(g)
     let agent_rec : @Agent.SubmissionSettledRecord = @ffi.js(rec).cast()
     agent.decode_settled_record(agent_rec).bind(g)
-  })
+  }).decode_error_to_upstream()
 }
 
 ///|

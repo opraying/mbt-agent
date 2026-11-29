@@ -26,8 +26,12 @@ if [[ -z "${WORKERD_BIN}" ]]; then
 fi
 
 if [[ -z "${WORKERD_BIN}" || ! -x "${WORKERD_BIN}" ]]; then
-  echo "test-cloudflare-workerd: SKIPPED (no native @cloudflare/workerd binary found; set WORKERD_BIN)"
-  exit 0
+  if [[ "${AGENT_ALLOW_NO_WORKERD:-0}" == "1" ]]; then
+    echo "test-cloudflare-workerd: SKIPPED (AGENT_ALLOW_NO_WORKERD=1; no native @cloudflare/workerd binary found)"
+    exit 0
+  fi
+  echo "FAIL: native @cloudflare/workerd binary not found (set WORKERD_BIN or AGENT_ALLOW_NO_WORKERD=1)" >&2
+  exit 1
 fi
 
 VERSION="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' moon.mod | head -1)"

@@ -17,7 +17,7 @@ pub fn[RIn] do_memory_store_layer(DurableObjectStorage, limits? : DoMemoryStorag
 
 pub fn[RIn : @Agent.HasMemoryMutationFailpoint] do_memory_store_layer_with_failpoints(DurableObjectStorage, limits? : DoMemoryStorageLimits) -> @Effect.Layer[DoMemoryStoreProvided, Error, RIn]
 
-pub fn[RIn : HasDoStorageConfig + HasDoStorageFailpoint + @Sql.HasSqlClient] do_message_delivery_store_layer(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
+pub fn[RIn : HasDoStorageConfig + HasDoStorageFailpoint + @Sql.HasSqlClient] do_message_delivery_store_layer(DoMessageDeliveryStoreLimits?) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], Error, RIn]
 
 pub fn[E, R : HasDoScheduleAlarmControl] do_schedule_alarm_control() -> @Effect.Effect[DoScheduleAlarmControl, E, R]
 
@@ -85,19 +85,19 @@ pub fn[E, R : @Agent.HasDurableRuntimeFailpoint + @Agent.HasMessageDeliveryStore
 
 pub fn[V, E, R : @Agent.HasDurableRuntimeFailpoint + @Agent.HasMessageDeliveryStore + @Agent.HasSettlementPublisher + @Agent.HasSubmissionLedger + @Agent.HasThreadStore + @Agent.HasWakeScheduler] port_routing_handle_encoded_port_request(V) -> @Effect.Effect[@Schema.Unknown, E, R]
 
-pub fn port_routing_make_local_submission_lookup(RoutedPortOptions) -> PortRoutingMakeLocalSubmissionLookupOut
+pub fn port_routing_make_local_submission_lookup(owns_thread~ : (String) -> Bool) -> PortRoutingMakeLocalSubmissionLookupOut
 
 pub fn[V, R] port_routing_port_transport_failure(String, V) -> @Effect.Effect[Unit, PortTransportError, R]
 
-pub fn[E, RIn : @Agent.HasMessageDeliveryStore + HasThreadPortTransport] port_routing_routed_message_delivery_store_layer(RoutedPortOptions) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], E, RIn]
+pub fn[E, RIn : @Agent.HasMessageDeliveryStore + HasThreadPortTransport] port_routing_routed_message_delivery_store_layer(owns_thread~ : (String) -> Bool) -> @Effect.Layer[@Effect.Provided[@Agent.MessageDeliveryStore], E, RIn]
 
-pub fn[E, RIn : @Agent.HasSettlementPublisher + HasThreadPortTransport] port_routing_routed_settlement_publisher_layer(RoutedPortOptions) -> @Effect.Layer[@Effect.Provided[@Agent.SettlementPublisher], E, RIn]
+pub fn[E, RIn : @Agent.HasSettlementPublisher + HasThreadPortTransport] port_routing_routed_settlement_publisher_layer(owns_thread~ : (String) -> Bool) -> @Effect.Layer[@Effect.Provided[@Agent.SettlementPublisher], E, RIn]
 
-pub fn[E, RIn : @Agent.HasSubmissionLedger + HasThreadPortTransport] port_routing_routed_submission_ledger_layer(RoutedPortOptions) -> @Effect.Layer[@Effect.Provided[@Agent.SubmissionLedger], E, RIn]
+pub fn[E, RIn : @Agent.HasSubmissionLedger + HasThreadPortTransport] port_routing_routed_submission_ledger_layer(owns_thread~ : (String) -> Bool) -> @Effect.Layer[@Effect.Provided[@Agent.SubmissionLedger], E, RIn]
 
-pub fn[E, RIn : HasThreadPortTransport + @Agent.HasThreadStore] port_routing_routed_thread_store_layer(RoutedPortOptions) -> @Effect.Layer[PortRoutingProvided, E, RIn]
+pub fn[E, RIn : HasThreadPortTransport + @Agent.HasThreadStore] port_routing_routed_thread_store_layer(owns_thread~ : (String) -> Bool) -> @Effect.Layer[PortRoutingProvided, E, RIn]
 
-pub fn[E, RIn : HasThreadPortTransport] port_routing_routed_worker_admission_layer(RoutedPortOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasThreadPortTransport] port_routing_routed_worker_admission_layer(owns_thread~ : (String) -> Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R : HasThreadPortTransport] thread_port_transport() -> @Effect.Effect[ThreadPortTransport, E, R]
 
@@ -160,6 +160,11 @@ pub impl @Agent.HasMemoryWriter for DoMemoryStoreProvided
 pub impl @Agent.HasSqlMemoryBatchWriter for DoMemoryStoreProvided
 
 #external
+pub type DoMessageDeliveryStoreLimits
+pub fn DoMessageDeliveryStoreLimits::from_json(@json.Json) -> Self
+pub fn DoMessageDeliveryStoreLimits::make(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double) -> Self
+
+#external
 pub type DoScheduleAlarmControl
 pub fn[R] DoScheduleAlarmControl::prearm(Self, Double) -> @Effect.Effect[Unit, Error, R]
 pub fn DoScheduleAlarmControl::service_id() -> String
@@ -197,6 +202,7 @@ pub type DoStorageFailpointHandler
 
 #external
 pub type DoStorageOptions
+pub fn DoStorageOptions::make(storage~ : DurableObjectStorage, observation_poll_interval? : Double, max_stored_value_bytes? : Double, verify_on_open? : Bool, failpoint? : (String) -> @Effect.Effect[Unit, DoStorageFailpointError, @Effect.NoEnv]) -> Self
 
 pub struct DoSubmissionLedgerProvided {
   settlement_publisher : @Effect.Provided[@Agent.SettlementPublisher]
@@ -231,6 +237,7 @@ pub impl @Effect.ServiceTag for DoSubscriptionTransaction
 
 #external
 pub type DoThreadStoreOptionsHandle
+pub fn DoThreadStoreOptionsHandle::make(storage~ : DurableObjectStorage) -> Self
 
 pub struct DoThreadStoreProvided {
   storage_owner : @Effect.Provided[@Agent.StorageOwner]
@@ -293,9 +300,6 @@ pub impl @Agent.HasThreadStore for PortRoutingProvided
 
 #external
 pub type PortRoutingRequest
-
-#external
-pub type RoutedPortOptions
 
 #external
 pub type ThreadExport

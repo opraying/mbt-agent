@@ -132,7 +132,7 @@ pub fn[E, R : HasEventSources] event_sources() -> @Effect.Effect[EventSources, E
 
 pub fn[V] failure_diagnostic_capture(V, redact_text? : (String) -> String) -> Diagnostic
 
-pub fn failure_diagnostic_capture_context(FailureDiagnosticContext) -> FailureDiagnosticCaptureContextOut
+pub fn failure_diagnostic_capture_context(agent_id? : String, thread_id? : String, run_id? : String, submission_id? : String, attempt_id? : String, turn_id? : String, tool_call_id? : String, tool_name? : String, call_id? : String, check? : String, operation? : String) -> FailureDiagnosticCaptureContextOut
 
 pub fn failure_diagnostic_redact_text(String) -> String
 
@@ -172,7 +172,7 @@ pub fn[E, R : HasMemoryReader] memory_reader() -> @Effect.Effect[MemoryReader, E
 
 pub fn[R] memory_recall(ArrayView[MemoryRecallSource], MemoryRecallLimits, estimate_tokens? : (String) -> Double) -> @Effect.Effect[RecalledMemory, Error, R]
 
-pub fn[R : HasMemoryReader] memory_revalidation_revalidate_memory_lookup(MemoryRevalidationLookup, MemoryAccess, max_input_bytes? : Double, max_source_bytes? : Double) -> @Effect.Effect[MemoryRevalidationRevalidateMemoryLookupResult, Error, R]
+pub fn[R : HasMemoryReader] memory_revalidation_revalidate_memory_lookup(MemoryRevalidationLookup, scope~ : String, namespace_~ : @json.Json, max_input_bytes? : Double, max_source_bytes? : Double) -> @Effect.Effect[MemoryRevalidationRevalidateMemoryLookupResult, Error, R]
 
 pub fn[R] memory_store_apply_memory_write(MemoryDocument?, MemoryWrite, Double) -> @Effect.Effect[MemoryDocument, Error, R]
 
@@ -198,7 +198,7 @@ pub fn[R : @Crypto.HasDigest] message_delivery_prepare_canonical_message_deliver
 
 pub fn[R : @Crypto.HasDigest] message_delivery_prepare_message_delivery(MessageDeliveryOptionsHandle) -> @Effect.Effect[MessageDeliveryPrepareMessageDeliveryResult, MessageDeliveryError, R]
 
-pub fn[R : HasMessageDeliveryStore] message_delivery_read_pending(MessageDeliveryRequest) -> @Effect.Effect[Array[MessageDeliveryReadPendingResultItem], MessageDeliveryError, R]
+pub fn[R : HasMessageDeliveryStore] message_delivery_read_pending(owner_thread_id~ : String, limit~ : Double) -> @Effect.Effect[Array[MessageDeliveryReadPendingResultItem], MessageDeliveryError, R]
 
 pub fn message_delivery_same_message_delivery_identity(MessageDeliveryLeft, MessageDeliveryRight) -> Bool
 
@@ -232,7 +232,7 @@ pub fn[R : HasMessagingHost] messaging_retry(Peer, owner_thread_id~ : String, me
 
 pub fn messaging_retry_tool(Peer) -> MessagingRetryToolOut
 
-pub fn[R : HasMessagingHost] messaging_send(Peer, MessagingInput, idempotency_key~ : String) -> @Effect.Effect[MessagingSendResult, MessagingError, R]
+pub fn[R : HasMessagingHost] messaging_send(Peer, MessagingInput, idempotency_key~ : String, in_reply_to? : @json.Json) -> @Effect.Effect[MessagingSendResult, MessagingError, R]
 
 pub fn messaging_send_tool(Peer) -> MessagingSendToolOut
 
@@ -278,7 +278,7 @@ pub fn[E, RIn] redaction_structural_redactor_live() -> @Effect.Layer[@Effect.Pro
 
 pub fn[E, R : HasRedactor] redactor() -> @Effect.Effect[Redactor, E, R]
 
-pub fn[R : @Crypto.HasDigest] registration_compile_binding_contracts(Definition, DefinitionDigestInput, versions? : ReplayVersions) -> @Effect.Effect[AgentRegistrationCompileBindingContractsResult, DigestError, R]
+pub fn[R : @Crypto.HasDigest] registration_compile_binding_contracts(Definition, DefinitionDigestInput, ReplayVersions?) -> @Effect.Effect[AgentRegistrationCompileBindingContractsResult, DigestError, R]
 
 pub fn[R : @Crypto.HasDigest] registration_compile_registrations(Entries) -> @Effect.Effect[Array[ResolvedBinding], DigestError, R]
 
@@ -364,7 +364,7 @@ pub fn run_journal_peer_message_record_id(String) -> String
 
 pub fn[R] run_journal_project_run_journal(ArrayView[CanonicalRecordEnvelope], String) -> @Effect.Effect[RunJournalProjection, RunJournalError, R]
 
-pub fn[A, E : Error, R] run_journal_project_run_journal_stream(@Stream.Stream[A, E, R], owner_run_id? : String, on_boundary? : (JournalBoundary) -> Unit, saved_context? : RunJournalContext, prepared_metadata? : JournalMetadata, on_evidence? : (A) -> Unit) -> @Effect.Effect[RunJournalProjection, Error, R]
+pub fn[A, E : Error, R] run_journal_project_run_journal_stream(@Stream.Stream[A, E, R], owner_run_id? : String, on_boundary? : (JournalBoundary) -> Unit, RunJournalContext?, JournalMetadata?, on_evidence? : (A) -> Unit) -> @Effect.Effect[RunJournalProjection, Error, R]
 
 pub fn[R] run_journal_prompt_from_canonical_records(ArrayView[CanonicalRecordEnvelope]) -> @Effect.Effect[@Ai.Prompt, RunJournalError, R]
 
@@ -458,13 +458,13 @@ pub fn[U] runtime_agent_result_schema(U) -> Struct
 
 pub fn[U, V, R] runtime_render_input_prompt(InputPromptValue, U, V) -> @Effect.Effect[RawInput, Error, R]
 
-pub fn[A, V, R] runtime_run_unknown(A, V, before_turn? : () -> @Effect.Effect[Unit, @Schema.Unknown, R], thread_id? : String, run_id? : String, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, on_history? : (@Ai.Prompt, @Ai.Prompt) -> @Effect.Effect[Unit, @Schema.Unknown, R]) -> @Effect.Effect[AgentRuntimeRunUnknownResult, Error, R]
+pub fn[A, V, R] runtime_run_unknown(A, V, updates? : @json.Json, before_turn? : () -> @Effect.Effect[Unit, @Schema.Unknown, R], thread_id? : String, run_id? : String, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, scheduling? : @json.Json, buffer_limits? : @json.Json, on_history? : (@Ai.Prompt, @Ai.Prompt) -> @Effect.Effect[Unit, @Schema.Unknown, R]) -> @Effect.Effect[AgentRuntimeRunUnknownResult, Error, R]
 
-pub fn[A, E, R : @Effect.HasScope] runtime_start(A, EncodedInput, before_turn? : () -> @Effect.Effect[Unit, @Schema.Unknown, R], thread_id? : String, run_id? : String, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, on_history? : (@Ai.Prompt, @Ai.Prompt) -> @Effect.Effect[Unit, @Schema.Unknown, R]) -> @Effect.Effect[DetachedRun, E, R]
+pub fn[A, E, R : @Effect.HasScope] runtime_start(A, EncodedInput, updates? : @json.Json, before_turn? : () -> @Effect.Effect[Unit, @Schema.Unknown, R], thread_id? : String, run_id? : String, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, scheduling? : @json.Json, buffer_limits? : @json.Json, on_history? : (@Ai.Prompt, @Ai.Prompt) -> @Effect.Effect[Unit, @Schema.Unknown, R]) -> @Effect.Effect[DetachedRun, E, R]
 
-pub fn[A, V, E, R : @Effect.HasScope] runtime_start_unknown(A, V, before_turn? : () -> @Effect.Effect[Unit, @Schema.Unknown, R], thread_id? : String, run_id? : String, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, on_history? : (@Ai.Prompt, @Ai.Prompt) -> @Effect.Effect[Unit, @Schema.Unknown, R]) -> @Effect.Effect[DetachedRun, E, R]
+pub fn[A, V, E, R : @Effect.HasScope] runtime_start_unknown(A, V, updates? : @json.Json, before_turn? : () -> @Effect.Effect[Unit, @Schema.Unknown, R], thread_id? : String, run_id? : String, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, scheduling? : @json.Json, buffer_limits? : @json.Json, on_history? : (@Ai.Prompt, @Ai.Prompt) -> @Effect.Effect[Unit, @Schema.Unknown, R]) -> @Effect.Effect[DetachedRun, E, R]
 
-pub fn[A, V, R] runtime_stream_unknown(A, V, before_turn? : () -> @Effect.Effect[Unit, @Schema.Unknown, R], thread_id? : String, run_id? : String, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, on_history? : (@Ai.Prompt, @Ai.Prompt) -> @Effect.Effect[Unit, @Schema.Unknown, R]) -> @Stream.Stream[AgentRuntimeStreamUnknownElem, Error, R]
+pub fn[A, V, R] runtime_stream_unknown(A, V, updates? : @json.Json, before_turn? : () -> @Effect.Effect[Unit, @Schema.Unknown, R], thread_id? : String, run_id? : String, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, scheduling? : @json.Json, buffer_limits? : @json.Json, on_history? : (@Ai.Prompt, @Ai.Prompt) -> @Effect.Effect[Unit, @Schema.Unknown, R]) -> @Stream.Stream[AgentRuntimeStreamUnknownElem, Error, R]
 
 pub fn[E, R : HasScheduleAuthorizer] schedule_authorizer() -> @Effect.Effect[ScheduleAuthorizer, E, R]
 
@@ -476,7 +476,7 @@ pub fn[E, R : HasScheduleStore] schedule_store() -> @Effect.Effect[ScheduleStore
 
 pub fn schedule_transition_apply_schedule_change(ScheduleTransitionRecord, ScheduleTransitionChange) -> Result[ScheduleTransitionApplyScheduleChangeOutOk, ScheduleConflict]
 
-pub fn schedule_transition_compare_schedule_keys(ScheduleTransitionLeft, ScheduleTransitionRight) -> Double
+pub fn schedule_transition_compare_schedule_keys(owner~ : @json.Json, schedule_id~ : String, ScheduleTransitionRight) -> Double
 
 pub fn schedule_transition_compare_schedule_names(String, String) -> Double
 
@@ -484,7 +484,7 @@ pub fn schedule_transition_schedule_deadline(ScheduleTransitionRecord) -> Double
 
 pub fn schedule_transition_schedule_key_of(ScheduleTransitionRecord) -> ScheduleTransitionScheduleKeyOfOut
 
-pub fn schedule_transition_schedule_key_string(ScheduleTransitionKey) -> String
+pub fn schedule_transition_schedule_key_string(owner~ : @json.Json, schedule_id~ : String) -> String
 
 pub fn schedule_transition_schedule_owner_key(tenant_id~ : String, owner_id~ : String) -> String
 
@@ -500,9 +500,9 @@ pub fn[E, R : HasSemanticMemoryIndex] semantic_memory_index() -> @Effect.Effect[
 
 pub fn[R : @Crypto.HasDigest + @Ai.HasEmbeddingModel + HasMemoryReader + HasSemanticMemoryIndex] semantic_memory_index_memory_source(MemoryKey, SemanticIndexLimits) -> @Effect.Effect[SemanticIndexResult, Error, R]
 
-pub fn[R : @Ai.HasEmbeddingModel + HasMemoryReader + HasSemanticMemoryIndex] semantic_memory_query_semantic_memory(String, MemoryAccess, SemanticQueryLimits) -> @Effect.Effect[SemanticQueryResult, Error, R]
+pub fn[R : @Ai.HasEmbeddingModel + HasMemoryReader + HasSemanticMemoryIndex] semantic_memory_query_semantic_memory(String, scope~ : String, namespace_~ : @json.Json, SemanticQueryLimits) -> @Effect.Effect[SemanticQueryResult, Error, R]
 
-pub fn[R : HasMemoryReader] semantic_memory_revalidation_revalidate_semantic_memory_candidates(MemoryIndexSearch, MemoryAccess, SemanticMemoryProfile, SemanticCandidateLimits) -> @Effect.Effect[SemanticCandidateResult, Error, R]
+pub fn[R : HasMemoryReader] semantic_memory_revalidation_revalidate_semantic_memory_candidates(MemoryIndexSearch, scope~ : String, namespace_~ : @json.Json, SemanticMemoryProfile, SemanticCandidateLimits) -> @Effect.Effect[SemanticCandidateResult, Error, R]
 
 pub fn[E, R : HasSettlementPublisher] settlement_publisher() -> @Effect.Effect[SettlementPublisher, E, R]
 
@@ -556,7 +556,7 @@ pub fn[R : HasSubagentHost] subagent_inspect(Declaration, SubagentWorker) -> @Ef
 
 pub fn subagent_inspect_tool(Declaration) -> SubagentInspectToolOut
 
-pub fn[E, RIn] subagent_layer(SubagentDelegation, model_or_binding? : Unit, options? : SubagentRuntimeOptions) -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+pub fn[E, RIn] subagent_layer(SubagentDelegation, model_or_binding? : Unit, child? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
 
 pub fn[R : HasSubagentHost] subagent_list(Declaration, limit? : Double, after? : String) -> @Effect.Effect[SubagentListResult, WorkerError, R]
 
@@ -576,7 +576,7 @@ pub fn[E, RIn] subagent_reservations_memory_live() -> @Effect.Layer[@Effect.Prov
 
 pub fn[U] subagent_result(U) -> Struct
 
-pub fn[R : HasSubagentHost] subagent_start(Declaration, SubagentParameters, idempotency_key~ : String, budget_scope? : String) -> @Effect.Effect[SubagentStartResult, Error, R]
+pub fn[R : HasSubagentHost] subagent_start(Declaration, SubagentParameters, idempotency_key~ : String, budget_scope? : String, continuation_of? : @json.Json) -> @Effect.Effect[SubagentStartResult, Error, R]
 
 pub fn subagent_start_tool(Declaration, budget_scope? : String) -> SubagentStartToolOut
 
@@ -584,7 +584,7 @@ pub fn[R : HasSubagentHost] subagent_stop(SubagentDeclaration, SubagentWorker, i
 
 pub fn subagent_summary_tool(Declaration) -> SubagentSummaryToolOut
 
-pub fn subagent_worker(WorkerDeclaration) -> Refine
+pub fn subagent_worker(name~ : String, delegation_id~ : String, target~ : @json.Json) -> Refine
 
 pub fn subagent_worker_observation(Success) -> Union
 
@@ -622,7 +622,7 @@ pub fn[E, R] submission_scheduling_override() -> @Effect.Effect[SubmissionSchedu
 
 pub fn[E, R : HasSubscriptionAuthorizer] subscription_authorizer() -> @Effect.Effect[SubscriptionAuthorizer, E, R]
 
-pub fn subscription_delivery_key_string(SubscriptionKey) -> String
+pub fn subscription_delivery_key_string(subscription~ : @json.Json, event_id~ : String) -> String
 
 pub fn[E, R : HasSubscriptionDriver] subscription_driver() -> @Effect.Effect[SubscriptionDriver, E, R]
 
@@ -636,7 +636,7 @@ pub fn[R] subscription_input_resolve_subscription_input(ArrayView[SubscriptionIn
 
 pub fn[E, R : HasSubscriptionIntake] subscription_intake() -> @Effect.Effect[SubscriptionIntake, E, R]
 
-pub fn subscription_key_string(SubscriptionKey) -> String
+pub fn subscription_key_string(partition~ : @json.Json, owner_id~ : String, subscription_id~ : String) -> String
 
 pub fn[E, R : HasSubscriptionStore] subscription_store() -> @Effect.Effect[SubscriptionStore, E, R]
 
@@ -690,13 +690,13 @@ pub fn[E, R : HasThreadImport] thread_import() -> @Effect.Effect[ThreadImport, E
 
 pub fn[E : Error, R] thread_import_capture_import_source(@Stream.Stream[ThreadImportPages, E, R], ThreadImportUse) -> @Effect.Effect[@Schema.Unknown, Error, R]
 
-pub fn[R] thread_import_finish_thread_import(ThreadImportProgress) -> @Effect.Effect[ThreadImportResult, ThreadImportRejected, R]
+pub fn[R] thread_import_finish_thread_import(sequence~ : Double, ended~ : Bool, cursor? : String, counts~ : @json.Json) -> @Effect.Effect[ThreadImportResult, ThreadImportRejected, R]
 
 pub fn[R] thread_import_invalid_thread_archive(String, thread_id? : String) -> @Effect.Effect[Unit, ThreadImportRejected, R]
 
 pub fn thread_import_make_thread_import_progress() -> ThreadImportProgress
 
-pub fn[R : @Crypto.HasDigest] thread_import_prepare_import_page(ThreadImportProgress, ThreadImportInput, verification? : Bool) -> @Effect.Effect[ThreadImportPrepareImportPageResult, ThreadImportRejected, R]
+pub fn[R : @Crypto.HasDigest] thread_import_prepare_import_page(sequence~ : Double, ended~ : Bool, cursor? : String, counts~ : @json.Json, ThreadImportInput, verification? : Bool) -> @Effect.Effect[ThreadImportPrepareImportPageResult, ThreadImportRejected, R]
 
 pub fn[E, R : HasThreadImportReader] thread_import_reader() -> @Effect.Effect[ThreadImportReader, E, R]
 
@@ -712,7 +712,7 @@ pub fn[R : @Crypto.HasDigest + HasThreadImportReader] thread_import_validate_imp
 
 pub fn[R : @Crypto.HasDigest + HasThreadImportReader] thread_import_validate_imported_run_execution(String, String, Double) -> @Effect.Effect[Unit, Error, R]
 
-pub fn[R : HasThreadImportReader] thread_import_verify_imported_input_order(ThreadImportAdmission) -> @Effect.Effect[Unit, Error, R]
+pub fn[R : HasThreadImportReader] thread_import_verify_imported_input_order(submission_id~ : String, queue_sequence~ : Double, thread_id~ : String) -> @Effect.Effect[Unit, Error, R]
 
 pub fn[R : @Crypto.HasDigest + HasThreadImportReader] thread_import_verify_imported_references(CanonicalRecordEnvelope) -> @Effect.Effect[Unit, Error, R]
 
@@ -738,7 +738,7 @@ pub fn[E, R : HasThreadStore] thread_store() -> @Effect.Effect[ThreadStore, E, R
 
 pub fn thread_store_canonical_batch_fits_transfer(String, ThreadStoreBatch, Double, Double) -> Bool
 
-pub fn[R] thread_store_conformance_read_test_thread(ThreadStoreConformanceStore, ThreadStoreConformanceRequest) -> @Effect.Effect[ThreadStoreConformanceReadTestThreadResult, Error, R]
+pub fn[R] thread_store_conformance_read_test_thread(ThreadStoreConformanceStore, thread_id~ : String) -> @Effect.Effect[ThreadStoreConformanceReadTestThreadResult, Error, R]
 
 pub fn[R : HasThreadReader] thread_store_get_record(thread_id~ : String, record_id~ : String) -> @Effect.Effect[CanonicalRecordEnvelope?, Error, R]
 
@@ -760,13 +760,13 @@ pub fn[R] thread_transfer_check_transfer_page_bytes(ThreadExport) -> @Effect.Eff
 
 pub fn[R : HasThreadExporterReader] thread_transfer_export_thread_page(ThreadExportRequest) -> @Effect.Effect[ThreadExport, Error, R]
 
-pub fn thread_transfer_same_transfer_manifest(ThreadTransferSelf, ThreadTransferThat) -> Bool
+pub fn thread_transfer_same_transfer_manifest(thread_id~ : String, format~ : String, tail_sequence~ : Double, snapshot~ : @json.Json, worker_seal? : @json.Json, ThreadTransferThat) -> Bool
 
 pub fn thread_transfer_transfer_dependencies(ArrayView[CanonicalRecordEnvelope]) -> Array[String]
 
 pub fn thread_work_admission_work(SubmissionWorkItem) -> ThreadWorkAdmissionWorkOut
 
-pub fn thread_work_advance_work_entry(previous? : ThreadWorkPrevious, ThreadWorkNext) -> ThreadWorkAdvanceWorkEntryOut
+pub fn thread_work_advance_work_entry(ThreadWorkPrevious?, id~ : String, owner~ : @json.Json, state_reference~ : @json.Json, state~ : String, wait? : String, not_before_millis? : Double, receipt_id? : String, queue_sequence? : Double, partition? : String, created_sequence~ : Double, updated_sequence~ : Double, origin_record_id~ : String) -> ThreadWorkAdvanceWorkEntryOut
 
 pub fn[R : @Crypto.HasDigest] thread_work_decode_work_cursor(thread_id~ : String, cursor? : String, limit~ : Double) -> @Effect.Effect[ThreadWorkDecodeWorkCursorResult, ThreadStoreError, R]
 
@@ -778,7 +778,7 @@ pub fn thread_work_encode_work_cursor(ThreadWorkInput, errors? : String, on_exce
 
 pub fn[R : HasThreadReader] thread_work_operation_evidence(String, tag~ : String, run_id~ : String, tool_call_id~ : String, String, Double, ModelResponseRecorded) -> @Stream.Stream[CanonicalRecordEnvelope, ThreadStoreError, R]
 
-pub fn[R : HasThreadReader] thread_work_resolve_work_evidence(String, ThreadWorkEntry) -> @Effect.Effect[CanonicalRecordEnvelope, Error, R]
+pub fn[R : HasThreadReader] thread_work_resolve_work_evidence(String, id~ : String, owner~ : @json.Json, state_reference~ : @json.Json, state~ : String, wait? : String, not_before_millis? : Double, receipt_id? : String, queue_sequence? : Double, origin_record_id? : String, partition? : String) -> @Effect.Effect[CanonicalRecordEnvelope, Error, R]
 
 pub fn[R] thread_work_validate_work_page(ThreadWorkPage, Double) -> @Effect.Effect[ThreadWorkValidateWorkPageResult, ThreadStoreError, R]
 
@@ -786,7 +786,7 @@ pub fn[R] thread_work_work_index_changes(CanonicalRecordEnvelope, String) -> @Ef
 
 pub fn[E, R : HasToolBroker] tool_broker() -> @Effect.Effect[ToolBroker, E, R]
 
-pub fn tool_discovery_make(description? : String, max_results? : Double, max_result_bytes? : Double) -> ToolDiscoveryMakeOut
+pub fn tool_discovery_make(description? : String, max_results? : Double, max_result_bytes? : Double, namespace_descriptions? : @json.Json) -> ToolDiscoveryMakeOut
 
 pub fn[E, R] tool_execution_class() -> @Effect.Effect[ToolExecutionClass, E, R]
 
@@ -1727,7 +1727,7 @@ pub type AgentRuntimeStreamUnknownElem
 #external
 pub type AgentSpawner
 pub fn AgentSpawner::service_id() -> String
-pub fn[V, E, R : @Effect.HasScope] AgentSpawner::spawn(Self, RuntimeBinding, V, SpawnDelegation, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, delegation_depth? : Double, subagent_budget_scope? : String) -> @Effect.Effect[SpawnedChildRun, E, R]
+pub fn[V, E, R : @Effect.HasScope] AgentSpawner::spawn(Self, RuntimeBinding, V, delegation_id~ : String, parent_tool_call_id~ : String, updates? : @json.Json, history? : @Ai.Prompt, command_drain_policy? : String, duration_deadline? : @Data.Utc, tool_call_allowance? : Double, turn_allowance? : Double, scheduling? : @json.Json, buffer_limits? : @json.Json, delegation_depth? : Double, subagent_budget_scope? : String) -> @Effect.Effect[SpawnedChildRun, E, R]
 pub impl @Effect.ServiceTag for AgentSpawner
 
 pub struct AgentTool {
@@ -1794,7 +1794,7 @@ pub fn BoundSource::from_json(@json.Json) -> Self
 pub type BrowserCdp
 pub fn[R] BrowserCdp::close_tab(Self, target_id~ : String) -> @Effect.Effect[Unit, Error, R]
 pub fn[R] BrowserCdp::frames(Self, target_id? : String) -> @Effect.Effect[Array[BrowserCdpFramesResultItem], Error, R]
-pub fn[R] BrowserCdp::send(Self, method_~ : String, target_id? : String, frame_id? : String) -> @Effect.Effect[AgentJson?, Error, R]
+pub fn[R] BrowserCdp::send(Self, method_~ : String, params? : @json.Json, target_id? : String, frame_id? : String) -> @Effect.Effect[AgentJson?, Error, R]
 pub fn BrowserCdp::service_id() -> String
 pub impl @Effect.ServiceTag for BrowserCdp
 
@@ -2048,7 +2048,7 @@ pub fn[R] DurableAgentRuntime::process_thread_head(Self, String, yield_after? : 
 pub fn[R] DurableAgentRuntime::process_thread_resolved(Self, String) -> @Effect.Effect[Array[Settlement], Error, R]
 pub fn[R] DurableAgentRuntime::rebuild_work_index(Self, thread_id~ : String, restart? : Bool, limit? : Double) -> @Effect.Effect[DurableAgentRuntimeRebuildWorkIndexResult, Error, R]
 pub fn[R] DurableAgentRuntime::recover_submission(Self, String) -> @Effect.Effect[RecoveryReport, Error, R]
-pub fn[R] DurableAgentRuntime::recover_work(Self, DurableAgentRuntimeRequest) -> @Effect.Effect[WorkRecoveryReport, Error, R]
+pub fn[R] DurableAgentRuntime::recover_work(Self, thread_id~ : String, work~ : @json.Json) -> @Effect.Effect[WorkRecoveryReport, Error, R]
 pub fn[R] DurableAgentRuntime::resolve_approval(Self, ApprovalDecisionCommand) -> @Effect.Effect[ApprovalDecisionIntent, Error, R]
 pub fn[R] DurableAgentRuntime::resolve_unknown(Self, UnknownResolutionCommand) -> @Effect.Effect[UnknownResolutionIntent, Error, R]
 pub fn[R] DurableAgentRuntime::retry(Self, RetryCommand) -> @Effect.Effect[RecoveryReport, Error, R]
@@ -2058,7 +2058,7 @@ pub fn DurableAgentRuntime::service_id() -> String
 pub fn[R] DurableAgentRuntime::settlement_record(Self, Receipt) -> @Effect.Effect[SubmissionSettledRecord, Error, R]
 pub fn[R] DurableAgentRuntime::submission_status(Self, Receipt) -> @Effect.Effect[DurableAgentRuntimeSubmissionStatusResult, Error, R]
 pub fn[R] DurableAgentRuntime::submit(Self, DurableSubmitAgent, DurableAgentRuntimeInput, DurableSubmitOptions) -> @Effect.Effect[Receipt, Error, R]
-pub fn[R] DurableAgentRuntime::submit_registered(Self, DurableSubmitAgent, DurableAgentRuntimeInput, DurableAgentRuntimeOptions) -> @Effect.Effect[Receipt, Error, R]
+pub fn[R] DurableAgentRuntime::submit_registered(Self, DurableSubmitAgent, DurableAgentRuntimeInput, thread_id~ : String, principal~ : String, idempotency_key~ : String, admission_group? : String, admission_fence? : @json.Json) -> @Effect.Effect[Receipt, Error, R]
 pub fn[R] DurableAgentRuntime::verify(Self, String) -> @Effect.Effect[IntegrityReport, Error, R]
 pub fn[R] DurableAgentRuntime::wake(Self, String) -> @Effect.Effect[Unit, OperationDenied, R]
 pub fn[R] DurableAgentRuntime::worker_host(Self, source_thread_id~ : String, principal~ : String, source_submission_id? : String) -> @Effect.Effect[DurableAgentRuntimeWorkerHostResult, WorkerError, R]
@@ -2083,10 +2083,6 @@ pub type DurableAgentRuntimeInspectSubmissionStatusResult
 pub type DurableAgentRuntimeMessagingHostResult
 
 #external
-pub type DurableAgentRuntimeOptions
-pub fn DurableAgentRuntimeOptions::from_json(@json.Json) -> Self
-
-#external
 pub type DurableAgentRuntimeRebuildWorkIndexResult
 pub fn DurableAgentRuntimeRebuildWorkIndexResult::processed_bytes(Self) -> Double
 pub fn DurableAgentRuntimeRebuildWorkIndexResult::processed_records(Self) -> Double
@@ -2094,10 +2090,6 @@ pub fn DurableAgentRuntimeRebuildWorkIndexResult::state(Self) -> String
 pub fn DurableAgentRuntimeRebuildWorkIndexResult::tail_sequence(Self) -> Double
 pub fn DurableAgentRuntimeRebuildWorkIndexResult::thread_id(Self) -> String
 pub fn DurableAgentRuntimeRebuildWorkIndexResult::through_sequence(Self) -> Double
-
-#external
-pub type DurableAgentRuntimeRequest
-pub fn DurableAgentRuntimeRequest::from_json(@json.Json) -> Self
 
 #external
 pub type DurableAgentRuntimeSubmissionStatusResult
@@ -2234,10 +2226,6 @@ pub fn FailureDiagnosticCaptureContextOut::tool_name(Self) -> String?
 pub fn FailureDiagnosticCaptureContextOut::turn_id(Self) -> String?
 
 #external
-pub type FailureDiagnosticContext
-pub fn FailureDiagnosticContext::from_json(@json.Json) -> Self
-
-#external
 pub type HostRegistrations
 
 #external
@@ -2328,10 +2316,6 @@ pub type MarkReadyRequest
 pub type MarkUnknownRequest
 
 #external
-pub type MemoryAccess
-pub fn MemoryAccess::from_json(@json.Json) -> Self
-
-#external
 pub type MemoryDocument
 
 #external
@@ -2366,6 +2350,7 @@ pub type MemoryNamespaceOptionsHandle
 #external
 pub type MemoryNamespaceRight
 pub fn MemoryNamespaceRight::from_json(@json.Json) -> Self
+pub fn MemoryNamespaceRight::make(address~ : String) -> Self
 
 #external
 pub type MemoryNotesOptionsHandle
@@ -2531,10 +2516,6 @@ pub fn MessageDeliveryReadPendingResultItem::version(Self) -> Double
 pub type MessageDeliveryRecord
 
 #external
-pub type MessageDeliveryRequest
-pub fn MessageDeliveryRequest::from_json(@json.Json) -> Self
-
-#external
 pub type MessageDeliveryRight
 
 #external
@@ -2543,7 +2524,7 @@ pub fn[R] MessageDeliveryStore::change(Self, owner_thread_id~ : String, message_
 pub fn[R] MessageDeliveryStore::due(Self, Double, Double, owner_thread_id? : String) -> @Effect.Effect[Array[MessageDeliveryStoreDueResultItem], MessageDeliveryError, R]
 pub fn[R] MessageDeliveryStore::get(Self, owner_thread_id~ : String, message_id~ : String) -> @Effect.Effect[MessageDeliveryStoreGetResult?, MessageDeliveryError, R]
 pub fn[R] MessageDeliveryStore::insert(Self, MessageDeliveryStoreRecord) -> @Effect.Effect[MessageDeliveryStoreInsertResult, Error, R]
-pub fn[R] MessageDeliveryStore::list(Self, owner_thread_id~ : String, limit~ : Double, after? : String, pending_only? : Bool, pending_worker? : String) -> @Effect.Effect[MessageDeliveryStoreListResult, MessageDeliveryError, R]
+pub fn[R] MessageDeliveryStore::list(Self, owner_thread_id~ : String, limit~ : Double, after? : String, pending_only? : Bool, worker_starts? : @json.Json, pending_worker? : String) -> @Effect.Effect[MessageDeliveryStoreListResult, MessageDeliveryError, R]
 pub fn[R] MessageDeliveryStore::next_deadline(Self, owner_thread_id? : String) -> @Effect.Effect[Double?, MessageDeliveryError, R]
 pub fn MessageDeliveryStore::service_id() -> String
 pub impl @Effect.ServiceTag for MessageDeliveryStore
@@ -2943,10 +2924,12 @@ pub type ReleaseChildBudgetRequest
 #external
 pub type RememberingStoreRight
 pub fn RememberingStoreRight::from_json(@json.Json) -> Self
+pub fn RememberingStoreRight::make(authority_generation~ : String, sequence~ : Double) -> Self
 
 #external
 pub type ReplayVersions
 pub fn ReplayVersions::from_json(@json.Json) -> Self
+pub fn ReplayVersions::make(tools~ : @json.Json) -> Self
 
 #external
 pub type ReservedChildBudget
@@ -3020,6 +3003,7 @@ pub type RunHooksToRunThreadOptionsResult
 
 #external
 pub type RunJournalContext
+pub fn RunJournalContext::make(run_id~ : String, prompt~ : @Ai.Prompt, prior_history_length~ : Double, history_from~ : Double, boundaries~ : ArrayView[JournalBoundary], context_window_id? : String, record_id~ : String) -> Self
 
 #external
 pub type RunJournalProjection
@@ -3122,7 +3106,7 @@ pub type RuntimeBinding
 
 #external
 pub type ScheduleAuthorizer
-pub fn[R] ScheduleAuthorizer::manage(Self, ScheduleManagementAuthorization) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] ScheduleAuthorizer::manage(Self, operation~ : String, scope~ : @json.Json, schedule_id? : String) -> @Effect.Effect[Unit, Error, R]
 pub fn[R] ScheduleAuthorizer::prepare(Self, ScheduleOccurrenceAuthorization) -> @Effect.Effect[ScheduleAuthorizerPrepareResult, Error, R]
 pub fn ScheduleAuthorizer::service_id() -> String
 pub impl @Effect.ServiceTag for ScheduleAuthorizer
@@ -3137,14 +3121,14 @@ pub type ScheduleCreateOptions
 
 #external
 pub type ScheduleDriver
-pub fn[R] ScheduleDriver::process(Self, ScheduleDriverKey) -> @Effect.Effect[ScheduleDriverProcessResult, Error, R]
-pub fn[R] ScheduleDriver::run_due(Self, tenant_id~ : String, owner_id~ : String) -> @Effect.Effect[ScheduleDriverRunDueResult, ScheduleStorageError, R]
+pub fn[R] ScheduleDriver::process(Self, owner~ : @json.Json, schedule_id~ : String) -> @Effect.Effect[ScheduleDriverProcessResult, Error, R]
+pub fn[R] ScheduleDriver::run_due(Self, ScheduleDriverOwner?) -> @Effect.Effect[ScheduleDriverRunDueResult, ScheduleStorageError, R]
 pub fn ScheduleDriver::service_id() -> String
 pub impl @Effect.ServiceTag for ScheduleDriver
 
 #external
-pub type ScheduleDriverKey
-pub fn ScheduleDriverKey::from_json(@json.Json) -> Self
+pub type ScheduleDriverOwner
+pub fn ScheduleDriverOwner::from_json(@json.Json) -> Self
 
 #external
 pub type ScheduleDriverProcessResult
@@ -3171,20 +3155,16 @@ pub fn ScheduleFailpoint::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for ScheduleFailpoint
 
 #external
-pub type ScheduleManagementAuthorization
-pub fn ScheduleManagementAuthorization::from_json(@json.Json) -> Self
-
-#external
 pub type ScheduleOccurrenceAuthorization
 
 #external
 pub type ScheduleStore
-pub fn[R] ScheduleStore::change(Self, ScheduleStoreKey, ScheduleStoreChange, owner_limit? : Double) -> @Effect.Effect[ScheduleStoreChangeResult, Error, R]
-pub fn[R] ScheduleStore::due(Self, Double, Double, tenant_id~ : String, owner_id~ : String, ScheduleStoreAfter?) -> @Effect.Effect[Array[ScheduleStoreDueResultItem], ScheduleStorageError, R]
-pub fn[R] ScheduleStore::get(Self, ScheduleStoreKey) -> @Effect.Effect[ScheduleStoreGetResult?, ScheduleStorageError, R]
+pub fn[R] ScheduleStore::change(Self, owner~ : @json.Json, schedule_id~ : String, ScheduleStoreChange, owner_limit? : Double) -> @Effect.Effect[ScheduleStoreChangeResult, Error, R]
+pub fn[R] ScheduleStore::due(Self, Double, Double, ScheduleStoreOwner?, ScheduleStoreAfter?) -> @Effect.Effect[Array[ScheduleStoreDueResultItem], ScheduleStorageError, R]
+pub fn[R] ScheduleStore::get(Self, owner~ : @json.Json, schedule_id~ : String) -> @Effect.Effect[ScheduleStoreGetResult?, ScheduleStorageError, R]
 pub fn[R] ScheduleStore::insert(Self, ScheduleStoreRecord, Double) -> @Effect.Effect[ScheduleStoreInsertResult, Error, R]
-pub fn[R] ScheduleStore::list(Self, ScheduleStoreRequest) -> @Effect.Effect[ScheduleStoreListResult, ScheduleStorageError, R]
-pub fn[R] ScheduleStore::next_deadline(Self, tenant_id~ : String, owner_id~ : String) -> @Effect.Effect[Double?, ScheduleStorageError, R]
+pub fn[R] ScheduleStore::list(Self, owner~ : @json.Json, after? : String, limit~ : Double) -> @Effect.Effect[ScheduleStoreListResult, ScheduleStorageError, R]
+pub fn[R] ScheduleStore::next_deadline(Self, ScheduleStoreOwner?) -> @Effect.Effect[Double?, ScheduleStorageError, R]
 pub fn ScheduleStore::service_id() -> String
 pub impl @Effect.ServiceTag for ScheduleStore
 
@@ -3228,19 +3208,15 @@ pub fn ScheduleStoreInsertResult::updated_at_millis(Self) -> Double
 pub fn ScheduleStoreInsertResult::version(Self) -> Double
 
 #external
-pub type ScheduleStoreKey
-pub fn ScheduleStoreKey::from_json(@json.Json) -> Self
-
-#external
 pub type ScheduleStoreListResult
 pub fn ScheduleStoreListResult::next(Self) -> String?
 
 #external
-pub type ScheduleStoreRecord
+pub type ScheduleStoreOwner
+pub fn ScheduleStoreOwner::from_json(@json.Json) -> Self
 
 #external
-pub type ScheduleStoreRequest
-pub fn ScheduleStoreRequest::from_json(@json.Json) -> Self
+pub type ScheduleStoreRecord
 
 #external
 pub type ScheduleTransitionApplyScheduleChangeOutOk
@@ -3249,19 +3225,12 @@ pub type ScheduleTransitionApplyScheduleChangeOutOk
 pub type ScheduleTransitionChange
 
 #external
-pub type ScheduleTransitionKey
-pub fn ScheduleTransitionKey::from_json(@json.Json) -> Self
-
-#external
-pub type ScheduleTransitionLeft
-pub fn ScheduleTransitionLeft::from_json(@json.Json) -> Self
-
-#external
 pub type ScheduleTransitionRecord
 
 #external
 pub type ScheduleTransitionRight
 pub fn ScheduleTransitionRight::from_json(@json.Json) -> Self
+pub fn ScheduleTransitionRight::make(owner~ : @json.Json, schedule_id~ : String) -> Self
 
 #external
 pub type ScheduleTransitionScheduleKeyOfOut
@@ -3277,13 +3246,13 @@ pub impl @Effect.ServiceTag for ScheduleWake
 
 #external
 pub type Scheduling
-pub fn[R] Scheduling::cancel(Self, SchedulingScope, String, Double) -> @Effect.Effect[SchedulingCancelResult, Error, R]
+pub fn[R] Scheduling::cancel(Self, owner~ : @json.Json, principal~ : String, String, Double) -> @Effect.Effect[SchedulingCancelResult, Error, R]
 pub fn[R] Scheduling::create(Self, DurableSubmitAgent, SchedulingInput, ScheduleCreateOptions) -> @Effect.Effect[SchedulingCreateResult, Error, R]
-pub fn[R] Scheduling::get(Self, SchedulingScope, String) -> @Effect.Effect[SchedulingGetResult, Error, R]
-pub fn[R] Scheduling::list(Self, SchedulingScope, after? : String, limit? : Double) -> @Effect.Effect[SchedulingListResult, Error, R]
-pub fn[R] Scheduling::pause(Self, SchedulingScope, String, Double) -> @Effect.Effect[SchedulingPauseResult, Error, R]
-pub fn[R] Scheduling::recover(Self, SchedulingScope, String, Double, Double) -> @Effect.Effect[SchedulingRecoverResult, Error, R]
-pub fn[R] Scheduling::resume_(Self, SchedulingScope, String, Double) -> @Effect.Effect[SchedulingResumeResult, Error, R]
+pub fn[R] Scheduling::get(Self, owner~ : @json.Json, principal~ : String, String) -> @Effect.Effect[SchedulingGetResult, Error, R]
+pub fn[R] Scheduling::list(Self, owner~ : @json.Json, principal~ : String, after? : String, limit? : Double) -> @Effect.Effect[SchedulingListResult, Error, R]
+pub fn[R] Scheduling::pause(Self, owner~ : @json.Json, principal~ : String, String, Double) -> @Effect.Effect[SchedulingPauseResult, Error, R]
+pub fn[R] Scheduling::recover(Self, owner~ : @json.Json, principal~ : String, String, Double, Double) -> @Effect.Effect[SchedulingRecoverResult, Error, R]
+pub fn[R] Scheduling::resume_(Self, owner~ : @json.Json, principal~ : String, String, Double) -> @Effect.Effect[SchedulingResumeResult, Error, R]
 pub fn Scheduling::service_id() -> String
 pub fn[R] Scheduling::update(Self, DurableSubmitAgent, SchedulingInput, ScheduleUpdateOptions) -> @Effect.Effect[SchedulingUpdateResult, Error, R]
 pub impl @Effect.ServiceTag for Scheduling
@@ -3366,10 +3335,6 @@ pub fn SchedulingResumeResult::pending_age_millis(Self) -> Double?
 pub fn SchedulingResumeResult::schedule_id(Self) -> String
 pub fn SchedulingResumeResult::state(Self) -> String
 pub fn SchedulingResumeResult::updated_at_millis(Self) -> Double
-
-#external
-pub type SchedulingScope
-pub fn SchedulingScope::from_json(@json.Json) -> Self
 
 #external
 pub type SchedulingUpdateResult
@@ -3471,10 +3436,6 @@ pub impl @Effect.ServiceTag for SettlementPublisher
 pub type SettlementPublisherValidatePublicationResult
 pub fn SettlementPublisherValidatePublicationResult::record(Self) -> RecordEnvelope
 pub fn SettlementPublisherValidatePublicationResult::settlement(Self) -> SubmissionSettledRecord
-
-#external
-pub type SpawnDelegation
-pub fn SpawnDelegation::from_json(@json.Json) -> Self
 
 #external
 pub type SpawnedChildRun
@@ -3710,10 +3671,6 @@ pub fn SubagentReservations::service_id() -> String
 pub impl @Effect.ServiceTag for SubagentReservations
 
 #external
-pub type SubagentRuntimeOptions
-pub fn SubagentRuntimeOptions::from_json(@json.Json) -> Self
-
-#external
 pub type SubagentStartResult
 
 #external
@@ -3800,7 +3757,7 @@ pub type SubscribeOptions
 #external
 pub type SubscriptionAuthorizer
 pub fn[R] SubscriptionAuthorizer::intake(Self, tenant_id~ : String, address~ : String, name~ : String, version~ : String, String) -> @Effect.Effect[Unit, SubscriptionError, R]
-pub fn[R] SubscriptionAuthorizer::manage(Self, String, SubscriptionAuthorizerScope, configuration? : SubscriptionAuthorizerConfiguration) -> @Effect.Effect[Unit, SubscriptionError, R]
+pub fn[R] SubscriptionAuthorizer::manage(Self, String, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscriptionAuthorizerConfiguration?) -> @Effect.Effect[Unit, SubscriptionError, R]
 pub fn[R] SubscriptionAuthorizer::prepare(Self, SubscriptionAuthorizerSubscription, SubscriptionAuthorizerEvent) -> @Effect.Effect[SubscriptionAuthorizerPrepareResult, SubscriptionError, R]
 pub fn[R] SubscriptionAuthorizer::reconcile(Self, SubscriptionAuthorizerSubscription) -> @Effect.Effect[Unit, SubscriptionError, R]
 pub fn SubscriptionAuthorizer::service_id() -> String
@@ -3819,21 +3776,13 @@ pub fn SubscriptionAuthorizerPrepareResult::decision_id(Self) -> String
 pub fn SubscriptionAuthorizerPrepareResult::policy_id(Self) -> String
 
 #external
-pub type SubscriptionAuthorizerScope
-pub fn SubscriptionAuthorizerScope::from_json(@json.Json) -> Self
-
-#external
 pub type SubscriptionAuthorizerSubscription
 
 #external
 pub type SubscriptionDriver
-pub fn[R] SubscriptionDriver::process_delivery(Self, SubscriptionDriverKey) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] SubscriptionDriver::process_delivery(Self, subscription~ : @json.Json, event_id~ : String) -> @Effect.Effect[Unit, Error, R]
 pub fn SubscriptionDriver::service_id() -> String
 pub impl @Effect.ServiceTag for SubscriptionDriver
-
-#external
-pub type SubscriptionDriverKey
-pub fn SubscriptionDriverKey::from_json(@json.Json) -> Self
 
 #external
 pub type SubscriptionFailpoint
@@ -3852,6 +3801,7 @@ pub impl @Effect.ServiceTag for SubscriptionInputBindings
 
 #external
 pub type SubscriptionInputConfiguration
+pub fn SubscriptionInputConfiguration::make(source~ : @json.Json, agent_id~ : String, definitions~ : DefinitionDigests) -> Self
 
 #external
 pub type SubscriptionInputOptionsHandle
@@ -3877,26 +3827,22 @@ pub fn SubscriptionIntakeStatusResult::routing_complete(Self) -> Bool
 pub fn SubscriptionIntakeStatusResult::routing_failure(Self) -> String?
 
 #external
-pub type SubscriptionKey
-pub fn SubscriptionKey::from_json(@json.Json) -> Self
-
-#external
 pub type SubscriptionStore
 pub fn[R] SubscriptionStore::accept(Self, SubscriptionStoreEvent, SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreAcceptResult, Error, R]
 pub fn[R] SubscriptionStore::advance_scan_cursors(Self, events~ : String, deliveries~ : String, recovery~ : Double) -> @Effect.Effect[Unit, Error, R]
-pub fn[R] SubscriptionStore::cancel(Self, SubscriptionStoreKey, expected_revision? : Double) -> @Effect.Effect[SubscriptionStoreCancelResult, Error, R]
+pub fn[R] SubscriptionStore::cancel(Self, partition~ : @json.Json, owner_id~ : String, subscription_id~ : String, expected_revision? : Double) -> @Effect.Effect[SubscriptionStoreCancelResult, Error, R]
 pub fn[R] SubscriptionStore::candidates(Self, SubscriptionStoreEvent, Double) -> @Effect.Effect[Array[SubscriptionStoreCandidatesResultItem], SubscriptionError, R]
 pub fn[R] SubscriptionStore::catch_up(Self, SubscriptionStoreEvent, SubscriptionStoreDelivery, Double, SubscriptionStoreLimits) -> @Effect.Effect[Unit, Error, R]
-pub fn[R] SubscriptionStore::change(Self, SubscriptionStoreKey, Double, SubscriptionStoreChange, limits? : SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreChangeResult, Error, R]
-pub fn[R] SubscriptionStore::change_delivery(Self, SubscriptionStoreKey, String, SubscriptionStoreChange, limits? : SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreChangeDeliveryResult, Error, R]
+pub fn[R] SubscriptionStore::change(Self, partition~ : @json.Json, owner_id~ : String, subscription_id~ : String, Double, SubscriptionStoreChange, SubscriptionStoreLimits?) -> @Effect.Effect[SubscriptionStoreChangeResult, Error, R]
+pub fn[R] SubscriptionStore::change_delivery(Self, subscription~ : @json.Json, event_id~ : String, String, SubscriptionStoreChange, SubscriptionStoreLimits?) -> @Effect.Effect[SubscriptionStoreChangeDeliveryResult, Error, R]
 pub fn[R] SubscriptionStore::compact(Self, Double, replay_horizon_millis~ : Double, completed_retention_millis~ : Double, max_tombstones~ : Double, Double) -> @Effect.Effect[Double, Error, R]
 pub fn[R] SubscriptionStore::defer_event(Self, String, Double, code? : String) -> @Effect.Effect[Unit, Error, R]
-pub fn[R] SubscriptionStore::defer_recovery(Self, SubscriptionStoreKey, Double, attempts~ : Double, next_attempt_at_millis~ : Double, last_failure~ : String) -> @Effect.Effect[Unit, Error, R]
-pub fn[R] SubscriptionStore::delivery(Self, SubscriptionStoreKey) -> @Effect.Effect[SubscriptionStoreDeliveryResult?, SubscriptionError, R]
+pub fn[R] SubscriptionStore::defer_recovery(Self, partition~ : @json.Json, owner_id~ : String, subscription_id~ : String, Double, attempts~ : Double, next_attempt_at_millis~ : Double, last_failure~ : String) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] SubscriptionStore::delivery(Self, subscription~ : @json.Json, event_id~ : String) -> @Effect.Effect[SubscriptionStoreDeliveryResult?, SubscriptionError, R]
 pub fn[R] SubscriptionStore::event(Self, String) -> @Effect.Effect[SubscriptionStoreEventResult?, SubscriptionError, R]
-pub fn[R] SubscriptionStore::get(Self, SubscriptionStoreKey) -> @Effect.Effect[SubscriptionStoreGetResult?, SubscriptionError, R]
+pub fn[R] SubscriptionStore::get(Self, partition~ : @json.Json, owner_id~ : String, subscription_id~ : String) -> @Effect.Effect[SubscriptionStoreGetResult?, SubscriptionError, R]
 pub fn[R] SubscriptionStore::list(Self, String, Double, Double) -> @Effect.Effect[Array[SubscriptionStoreListResultItem], SubscriptionError, R]
-pub fn[R] SubscriptionStore::list_deliveries(Self, SubscriptionStoreKey, String, Double) -> @Effect.Effect[Array[SubscriptionStoreListDeliveriesResultItem], SubscriptionError, R]
+pub fn[R] SubscriptionStore::list_deliveries(Self, partition~ : @json.Json, owner_id~ : String, subscription_id~ : String, String, Double) -> @Effect.Effect[Array[SubscriptionStoreListDeliveriesResultItem], SubscriptionError, R]
 pub fn[R] SubscriptionStore::pending_deliveries(Self, Double, String, Double) -> @Effect.Effect[Array[SubscriptionStorePendingDeliveriesResultItem], SubscriptionError, R]
 pub fn[R] SubscriptionStore::pending_events(Self, Double, String, Double) -> @Effect.Effect[Array[String], SubscriptionError, R]
 pub fn[R] SubscriptionStore::recovering(Self, Double, Double, Double) -> @Effect.Effect[Array[SubscriptionStoreRecoveringResultItem], SubscriptionError, R]
@@ -3989,10 +3935,6 @@ pub type SubscriptionStoreEventResult
 pub type SubscriptionStoreGetResult
 
 #external
-pub type SubscriptionStoreKey
-pub fn SubscriptionStoreKey::from_json(@json.Json) -> Self
-
-#external
 pub type SubscriptionStoreLimits
 pub fn SubscriptionStoreLimits::from_json(@json.Json) -> Self
 
@@ -4068,6 +4010,7 @@ pub type SubscriptionTransitionLeft
 #external
 pub type SubscriptionTransitionLimits
 pub fn SubscriptionTransitionLimits::from_json(@json.Json) -> Self
+pub fn SubscriptionTransitionLimits::make(retention? : @json.Json, max_registrations~ : Double, max_registrations_per_owner~ : Double, max_events~ : Double, max_deliveries~ : Double, max_deliveries_per_owner~ : Double, max_payload_bytes~ : Double, max_context_bytes~ : Double, max_lifetime_millis~ : Double, batch_size~ : Double, concurrency~ : Double, retry_millis~ : Double, max_automatic_attempts? : Double, operation_timeout_millis~ : Double) -> Self
 
 #external
 pub type SubscriptionTransitionRight
@@ -4077,17 +4020,17 @@ pub type SubscriptionTransitionSubscription
 
 #external
 pub type Subscriptions
-pub fn[R] Subscriptions::cancel_subscription(Self, SubscriptionsScope, SubscriptionsKey, expected_revision? : Double) -> @Effect.Effect[SubscriptionsCancelSubscriptionResult, Error, R]
-pub fn[R] Subscriptions::get_subscription(Self, SubscriptionsScope, SubscriptionsKey) -> @Effect.Effect[SubscriptionsGetSubscriptionResult, SubscriptionError, R]
-pub fn[R] Subscriptions::list_deliveries(Self, SubscriptionsScope, SubscriptionsKey, after? : String, limit? : Double) -> @Effect.Effect[SubscriptionsListDeliveriesResult, SubscriptionError, R]
-pub fn[R] Subscriptions::list_subscriptions(Self, SubscriptionsScope, after? : Double, limit? : Double) -> @Effect.Effect[SubscriptionsListSubscriptionsResult, SubscriptionError, R]
-pub fn[R] Subscriptions::pause_subscription(Self, SubscriptionsScope, SubscriptionsKey, Double) -> @Effect.Effect[SubscriptionsPauseSubscriptionResult, Error, R]
-pub fn[R] Subscriptions::recover_delivery(Self, SubscriptionsScope, SubscriptionsKey, Double) -> @Effect.Effect[SubscriptionsRecoverDeliveryResult, Error, R]
-pub fn[R] Subscriptions::recover_subscription(Self, SubscriptionsScope, SubscriptionsKey, Double) -> @Effect.Effect[SubscriptionsRecoverSubscriptionResult, Error, R]
-pub fn[R] Subscriptions::resume_subscription(Self, SubscriptionsScope, SubscriptionsKey, Double) -> @Effect.Effect[SubscriptionsResumeSubscriptionResult, Error, R]
+pub fn[R] Subscriptions::cancel_subscription(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscriptionsKey, expected_revision? : Double) -> @Effect.Effect[SubscriptionsCancelSubscriptionResult, Error, R]
+pub fn[R] Subscriptions::get_subscription(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscriptionsKey) -> @Effect.Effect[SubscriptionsGetSubscriptionResult, SubscriptionError, R]
+pub fn[R] Subscriptions::list_deliveries(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscriptionsKey, after? : String, limit? : Double) -> @Effect.Effect[SubscriptionsListDeliveriesResult, SubscriptionError, R]
+pub fn[R] Subscriptions::list_subscriptions(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, after? : Double, limit? : Double) -> @Effect.Effect[SubscriptionsListSubscriptionsResult, SubscriptionError, R]
+pub fn[R] Subscriptions::pause_subscription(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscriptionsKey, Double) -> @Effect.Effect[SubscriptionsPauseSubscriptionResult, Error, R]
+pub fn[R] Subscriptions::recover_delivery(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, subscription~ : @json.Json, event_id~ : String, Double) -> @Effect.Effect[SubscriptionsRecoverDeliveryResult, Error, R]
+pub fn[R] Subscriptions::recover_subscription(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscriptionsKey, Double) -> @Effect.Effect[SubscriptionsRecoverSubscriptionResult, Error, R]
+pub fn[R] Subscriptions::resume_subscription(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscriptionsKey, Double) -> @Effect.Effect[SubscriptionsResumeSubscriptionResult, Error, R]
 pub fn Subscriptions::service_id() -> String
-pub fn[R] Subscriptions::subscribe(Self, SubscriptionsScope, SubscribeOptions) -> @Effect.Effect[SubscriptionsSubscribeResult, Error, R]
-pub fn[R] Subscriptions::update_subscription(Self, SubscriptionsScope, SubscriptionsKey, Double, SubscriptionsOptionsHandle) -> @Effect.Effect[SubscriptionsUpdateSubscriptionResult, Error, R]
+pub fn[R] Subscriptions::subscribe(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscribeOptions) -> @Effect.Effect[SubscriptionsSubscribeResult, Error, R]
+pub fn[R] Subscriptions::update_subscription(Self, partition~ : @json.Json, owner_id~ : String, principal~ : String, SubscriptionsKey, Double, SubscriptionsOptionsHandle) -> @Effect.Effect[SubscriptionsUpdateSubscriptionResult, Error, R]
 pub impl @Effect.ServiceTag for Subscriptions
 
 #external
@@ -4164,10 +4107,6 @@ pub fn SubscriptionsResumeSubscriptionResult::mode(Self) -> String
 pub fn SubscriptionsResumeSubscriptionResult::state(Self) -> String
 
 #external
-pub type SubscriptionsScope
-pub fn SubscriptionsScope::from_json(@json.Json) -> Self
-
-#external
 pub type SubscriptionsSubscribeResult
 pub fn SubscriptionsSubscribeResult::admission_group(Self) -> String?
 pub fn SubscriptionsSubscribeResult::configuration_fingerprint(Self) -> String
@@ -4229,7 +4168,7 @@ pub type ThreadExporterReader
 pub fn[R] ThreadExporterReader::batch(Self, String, Double) -> @Effect.Effect[ThreadExporterReaderBatchResult, Error, R]
 pub fn[R] ThreadExporterReader::facts(Self, String, String, after? : String) -> @Effect.Effect[ThreadExporterReaderFactsResult, ThreadStoreError, R]
 pub fn ThreadExporterReader::service_id() -> String
-pub fn[R] ThreadExporterReader::snapshot(Self, String, captured? : TransferManifest) -> @Effect.Effect[TransferManifest, Error, R]
+pub fn[R] ThreadExporterReader::snapshot(Self, String, TransferManifest?) -> @Effect.Effect[TransferManifest, Error, R]
 pub impl @Effect.ServiceTag for ThreadExporterReader
 
 #external
@@ -4271,10 +4210,6 @@ pub type ThreadImport
 pub fn[E : Error, R] ThreadImport::import_(Self, @Stream.Stream[ThreadImportPages, E, R]) -> @Effect.Effect[ThreadImportResult, Error, R]
 pub fn ThreadImport::service_id() -> String
 pub impl @Effect.ServiceTag for ThreadImport
-
-#external
-pub type ThreadImportAdmission
-pub fn ThreadImportAdmission::from_json(@json.Json) -> Self
 
 #external
 pub type ThreadImportInput
@@ -4328,6 +4263,7 @@ pub type ThreadImportUse
 
 #external
 pub type ThreadInvariantInput
+pub fn ThreadInvariantInput::make(thread_id~ : String, pages~ : @Stream.Stream[ThreadExport, @Schema.Unknown, @Schema.Unknown], submissions~ : @Stream.Stream[SubmissionSnapshot, @Schema.Unknown, @Schema.Unknown], runs~ : @Stream.Stream[String, @Schema.Unknown, @Schema.Unknown], executions~ : @Stream.Stream[ExecutionCheckpoint, @Schema.Unknown, @Schema.Unknown], require_all_settled? : Bool) -> Self
 
 #external
 pub type ThreadMaterialization
@@ -4383,16 +4319,13 @@ pub impl @Effect.ServiceTag for ThreadStore
 
 #external
 pub type ThreadStoreBatch
+pub fn ThreadStoreBatch::make(batch_id~ : String, records~ : ArrayView[RecordEnvelope]) -> Self
 
 #external
 pub type ThreadStoreConformanceReadTestThreadResult
 pub fn ThreadStoreConformanceReadTestThreadResult::records(Self) -> Array[CanonicalRecordEnvelope]
 pub fn ThreadStoreConformanceReadTestThreadResult::tail_sequence(Self) -> Double
 pub fn ThreadStoreConformanceReadTestThreadResult::thread_id(Self) -> String
-
-#external
-pub type ThreadStoreConformanceRequest
-pub fn ThreadStoreConformanceRequest::from_json(@json.Json) -> Self
 
 #external
 pub type ThreadStoreConformanceStore
@@ -4423,12 +4356,9 @@ pub fn ThreadTail::thread_id(Self) -> String
 pub type ThreadTailRequest
 
 #external
-pub type ThreadTransferSelf
-pub fn ThreadTransferSelf::from_json(@json.Json) -> Self
-
-#external
 pub type ThreadTransferThat
 pub fn ThreadTransferThat::from_json(@json.Json) -> Self
+pub fn ThreadTransferThat::make(thread_id~ : String, format~ : String, tail_sequence~ : Double, snapshot~ : @json.Json, worker_seal? : @json.Json) -> Self
 
 #external
 pub type ThreadWorkAdmissionWorkOut
@@ -4487,16 +4417,8 @@ pub fn ThreadWorkDiscoveryThreadsResult::after_thread_id(Self) -> String?
 pub fn ThreadWorkDiscoveryThreadsResult::thread_ids(Self) -> Array[String]
 
 #external
-pub type ThreadWorkEntry
-pub fn ThreadWorkEntry::from_json(@json.Json) -> Self
-
-#external
 pub type ThreadWorkInput
 pub fn ThreadWorkInput::from_json(@json.Json) -> Self
-
-#external
-pub type ThreadWorkNext
-pub fn ThreadWorkNext::from_json(@json.Json) -> Self
 
 #external
 pub type ThreadWorkPage
@@ -4505,6 +4427,7 @@ pub fn ThreadWorkPage::from_json(@json.Json) -> Self
 #external
 pub type ThreadWorkPrevious
 pub fn ThreadWorkPrevious::from_json(@json.Json) -> Self
+pub fn ThreadWorkPrevious::make(id~ : String, owner~ : @json.Json, state_reference~ : @json.Json, state~ : String, wait? : String, not_before_millis? : Double, receipt_id? : String, queue_sequence? : Double, partition? : String, created_sequence~ : Double, updated_sequence~ : Double, origin_record_id~ : String) -> Self
 
 #external
 pub type ThreadWorkValidateWorkPageResult
@@ -4525,16 +4448,12 @@ pub fn[In, Out, R : HasDurableAgentRuntime] ToolAgent::submit(Self[In, Out], In,
 
 #external
 pub type ToolBroker
-pub fn[R] ToolBroker::open_pass(Self, WithHandler, ToolBrokerPassOptions) -> @Effect.Effect[ToolBrokerPass, Error, R]
+pub fn[R] ToolBroker::open_pass(Self, WithHandler, concurrency? : Double, max_result_bytes~ : Double, redact_result? : (@Schema.Unknown) -> @Effect.Effect[@Schema.Unknown, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[ToolBrokerPass, Error, R]
 pub fn ToolBroker::service_id() -> String
 pub impl @Effect.ServiceTag for ToolBroker
 
 #external
 pub type ToolBrokerPass
-
-#external
-pub type ToolBrokerPassOptions
-pub fn ToolBrokerPassOptions::from_json(@json.Json) -> Self
 
 #external
 pub type ToolCallSettled
@@ -4672,9 +4591,6 @@ pub fn WorkerConcurrencyResolver::from_raw_ref_value(@Effect.RawRefValue) -> Sel
 pub fn WorkerConcurrencyResolver::reference_id() -> String
 pub fn WorkerConcurrencyResolver::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for WorkerConcurrencyResolver
-
-#external
-pub type WorkerDeclaration
 
 #external
 pub type WorkerHostAuthorizer
