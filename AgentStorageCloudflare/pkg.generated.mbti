@@ -312,7 +312,7 @@ pub type ThreadExportRequest
 
 #external
 pub type ThreadPortTransport
-pub fn[R] ThreadPortTransport::call(Self, String, request? : ThreadPortTransportRequest) -> @Effect.Effect[@Schema.Unknown, PortTransportError, R]
+pub fn[R] ThreadPortTransport::call(Self, String, ThreadPortTransportRequest) -> @Effect.Effect[@Schema.Unknown, PortTransportError, R]
 pub fn ThreadPortTransport::service_id() -> String
 pub impl @Effect.ServiceTag for ThreadPortTransport
 

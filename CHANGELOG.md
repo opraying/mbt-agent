@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.5.1 — 2026-11-29
+
+- **Breaking**:
+  - Constrained `cloudflare_client_layer` (`AgentPlatformCloudflare/host.mbt`) to accept `CloudflareWorkerEnv` instead of an unconstrained generic type parameter `V`; added `CloudflareWorkerEnv::unsafe_from_any` for runtime Worker `env` objects.
+  - Fixed `scripts/tsrs-ir.mjs` `isParamOptional` parameter optionality detection (removing false matches against nested `| undefined` fields) and arrow `=>` depth tracking in `splitUnionTop`, plus tightened `scripts/gen-agent.mjs` optional fallback.
+- **Added**:
+  - `Registration::version(self)` (`Agent/durable.mbt`) returning the registered agent version string, and optional `registration? : @Agent.Registration` parameter on `cloudflare_submit` / `cloudflare_submit_tool_agent`.
+  - `scripts/test-cloudflare-workerd.sh` wired into `scripts/ci.sh` verifying live SQLite Durable Object settlement, idempotent replay, and `AdmissionConflict` (`409`) directly on a native `workerd` process with deterministic shutdown cleanup.
+- **Changed**:
+  - Upgraded `opraying/effect` dependency to `0.5.0`.
+
+## 0.5.0 — 2026-11-29
+
+- **Cloudflare Durable Object host & Worker client overlay (`AgentPlatformCloudflare/host.mbt`)**:
+  - `ThreadObjectClass`, `cloudflare_thread_object_class`, and `install_global_thread_object_class` build and expose an `effect-cf` Durable Object class from `@Agent.Registration` values.
+  - `CloudflareWorkerEnv`, `cloudflare_client_layer`, `cloudflare_submit` / `cloudflare_submit_tool_agent`, and `cloudflare_await_settled` / `cloudflare_await_settled_tool_agent` provide end-to-end typed Worker client submission and settlement decoding over `CloudflareThreadClient` RPC.
+  - `Agent::decode_settled_record` and `ToolAgent::decode_settled_record` in `Agent/durable.mbt` decode `SubmissionSettledRecord` values against an agent's output schema.
+- **Generator improvements (`scripts/gen-agent.mjs`)**:
+  - Partial required-bag flattening (`mappedReqCount === reqFieldCount`) preserves typed required fields when an optional callback field is unmappable.
+  - **Breaking**: Expanding partial required bags replaces opaque `options?` handles on `messaging_send` (`MessagingOptions` -> `idempotency_key~`), `subagent_start` (`SubagentOptions` -> `idempotency_key~`, `budget_scope?`), `BrowserCdp::send` (`BrowserCdpRequest` -> `method_~`, `target_id?`, `frame_id?`), and `MessageDeliveryStore::list` (`MessageDeliveryStoreRequest` -> `owner_thread_id~`, `limit~`, `after?`, `pending_only?`, `pending_worker?`).
+  - Plain-object opaque handle `from_json` constructors check `!handOverlay.constructedTypes?.has(hName)` so API return types (`MemoryIndexSearch::from_json`, `TransferManifest::from_json`) also get JSON builders.
+
+## 0.4.2 — 2026-11-29
+
+- **Upgrade `opraying/effect` to `0.4.4`** and regenerate all `@yielded/*` packages against `effect@4.1.7`.
+
+## 0.4.1 — 2026-11-29
+
+- Aligned `opraying/effect` dependency to `0.4.3` and npm `effect` / `@effect/*` to `4.1.7`.
+
 ## 0.4.0
 
 - **Async from the standard library**: packages import `moonbitlang/core/async` (with `allow-experimental-packages`) instead of the standalone `moonbitlang/async` module, and `moonbitlang/async@0.22.10` is dropped from `moon.mod`. `scripts/check-tree.sh` guards both paths.

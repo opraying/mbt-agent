@@ -17,6 +17,7 @@ import {
 import {
   "opraying/effect/Async",
   "moonbitlang/core/async",
+  "opraying/agent/AgentTesting",
 } for "test"
 
 supported_targets = "js"

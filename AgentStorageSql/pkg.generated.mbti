@@ -62,17 +62,17 @@ pub fn[R : @Sql.HasSqlClient] sql_message_delivery_store_backfill_peer_message_r
 
 pub fn[R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_message_delivery_store_make_sql_message_delivery_store(StorageOwnerService, max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double, namespace_? : String, max_stored_value_bytes? : Double) -> @Effect.Effect[SqlMessageDeliveryStoreMakeSqlMessageDeliveryStoreResult, @Agent.MessageDeliveryError, R]
 
-pub fn sql_message_delivery_store_message_delivery_metadata(record? : SqlMessageDeliveryStoreRecord) -> String
+pub fn sql_message_delivery_store_message_delivery_metadata(SqlMessageDeliveryStoreRecord) -> String
 
-pub fn[R : @Agent.HasStorageOwner] sql_message_delivery_store_publish_canonical_deliveries(records? : ArrayView[SqlMessageDeliveryStoreRecordsItem]) -> @Effect.Effect[Unit, @Agent.MessageDeliveryError, R]
+pub fn[R : @Agent.HasStorageOwner] sql_message_delivery_store_publish_canonical_deliveries(ArrayView[SqlMessageDeliveryStoreRecordsItem]) -> @Effect.Effect[Unit, @Agent.MessageDeliveryError, R]
 
-pub fn[R : @Effect.HasScope] sql_message_delivery_store_register_canonical_message_writer(StorageOwnerService, store? : SqlMessageDeliveryStoreStore) -> @Effect.Effect[Unit, @Agent.MessageDeliveryError, R]
+pub fn[R : @Effect.HasScope] sql_message_delivery_store_register_canonical_message_writer(StorageOwnerService, SqlMessageDeliveryStoreStore) -> @Effect.Effect[Unit, @Agent.MessageDeliveryError, R]
 
 pub fn sql_observation_offset_format_observation_offset(String, String, Double) -> String
 
 pub fn sql_observation_offset_make_observation_offset_parser(String, (String, @Schema.SchemaError) -> @Agent.ThreadStoreError) -> SqlObservationOffsetMakeObservationOffsetParserOut
 
-pub fn[E, R : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] sql_run_storage_make_sql_run_storage(journal_kernel? : SqlRunStorageJournalKernel, SqlThreadStoreOptions, SqlSubmissionLedgerOptions) -> @Effect.Effect[SqlRunStorageMakeSqlRunStorageResult, E, R]
+pub fn[E, R : @Crypto.HasDigest + @Crypto.HasSecureRandom + @Sql.HasSqlClient] sql_run_storage_make_sql_run_storage(SqlRunStorageJournalKernel, SqlThreadStoreOptions, SqlSubmissionLedgerOptions) -> @Effect.Effect[SqlRunStorageMakeSqlRunStorageResult, E, R]
 
 pub fn[V, E, R : @Sql.HasSqlClient + HasSqlScheduleWriteTransaction] sql_schedule_store_make_sql_schedule_store(namespace_? : String, V) -> @Effect.Effect[SqlScheduleStoreMakeSqlScheduleStoreResult, E, R]
 

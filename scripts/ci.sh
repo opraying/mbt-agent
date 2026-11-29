@@ -110,4 +110,13 @@ else
   echo "==> 12. public API diff skipped (no baseline at $baseline; set API_BASELINE_DIR)"
 fi
 
+echo "==> 13. live workerd SQLite DO smoke test (scripts/test-cloudflare-workerd.sh)"
+./scripts/test-cloudflare-workerd.sh
+
+cc_script="$(cd ../.. && pwd)/mbt-platforms/scripts/check-callability.mjs"
+if [[ -f "$cc_script" ]]; then
+  echo "==> 14. .mbti API callability ratchet ($cc_script)"
+  node "$cc_script" --repo mbt-agent
+fi
+
 echo "ci: ok"

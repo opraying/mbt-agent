@@ -33,6 +33,18 @@ extern "js" fn ffi_durable_tool_names(def : @ffi.Js) -> FixedArray[String] =
   #| (def) => Object.keys(def.toolkit?.tools ?? {})
 
 ///|
+extern "js" fn ffi_durable_registration_version(reg : @ffi.Js) -> String =
+  #| (r) => String(r?.definitions?.agent?.version ?? "1")
+
+///|
+/// Return the registration version string recorded with every durable submission.
+///
+/// - **Extension**: version accessor for `@Agent.Registration`.
+pub fn Registration::version(self : Registration) -> String {
+  ffi_durable_registration_version(@ffi.js(self))
+}
+
+///|
 /// Register this agent for durable execution. Every attempt gets a fresh instance of `model`
 /// (with the agent's own `AgentTool` handlers merged in), so a scripted model replays from its
 /// first turn on each attempt. The layer cannot fail (upstream requires `Layer<…, never>`):
@@ -437,4 +449,74 @@ pub fn[In, Out, R : HasDurableAgentRuntime] ToolAgent::observe(
 ) -> @Stream.Stream[DurableRecord, Error, R] {
   let agent : Agent[In, Out] = @ffi.js(self).cast()
   agent.observe(receipt, after?)
+}
+
+///|
+extern "js" fn ffi_durable_decode_record(
+  def : @ffi.Js,
+  rec : @ffi.Js,
+) -> @ffi.Js =
+  #| (def, rec) => Promise.all([import("effect/Effect"), import("effect/Schema")]).then(
+  #|   ([Effect, Schema]) => {
+  #|     const usage = rec.usageSummary ?? {};
+  #|     const base = {
+  #|       submissionId: rec.submissionId,
+  #|       runId: rec.runId,
+  #|       usage: {
+  #|         modelCalls: usage.modelCalls ?? 0,
+  #|         inputTokens: usage.inputTokens?.total ?? 0,
+  #|         outputTokens: usage.outputTokens?.total ?? 0,
+  #|         costMicrousd: usage.costMicrousd ?? 0,
+  #|       },
+  #|     };
+  #|     if (rec.outcome === "completed") {
+  #|       const decode = Schema.decodeUnknownEffect(Schema.toCodecJson(def.output));
+  #|       return Effect.map(decode(rec.result), (output) => ({
+  #|         ...base,
+  #|         outcome: "completed",
+  #|         output,
+  #|       }));
+  #|     }
+  #|     const reason = rec.result?.diagnostic?.reasons?.[0];
+  #|     const error = reason?.error?.cause ?? reason?.error ?? reason?.defect ?? rec.result ?? {};
+  #|     return Effect.succeed({
+  #|       ...base,
+  #|       outcome: rec.outcome,
+  #|       errorTag: String(error.errorTag ?? error._tag ?? reason?._tag ?? "Unknown"),
+  #|       message: String(error.message ?? rec.result?.reason ?? rec.outcome),
+  #|     });
+  #|   },
+  #| )
+
+///|
+/// Decode a settled durable submission record (returned by `CloudflareThreadClient::await_settlement_record`
+/// or `DurableAgentRuntime::await_settlement_record`) using this agent's output schema.
+///
+/// - **Extension**: typed output decoder for `SubmissionSettledRecord`.
+pub fn[In, Out, R] Agent::decode_settled_record(
+  self : Agent[In, Out],
+  record : SubmissionSettledRecord,
+) -> @Effect.Effect[Settled[Out], Error, R] {
+  let def = @ffi.js(self)
+  let raw = @ffi.ffi_flat_map(
+    @ffi.ffi_promise(fn() { ffi_durable_decode_record(def, @ffi.js(record)) }),
+    fn(eff) { eff },
+  )
+  let decoded : @Effect.Effect[@ffi.Js, Error, R] = @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(raw),
+    decode_durable_failure,
+  )
+  decoded.map(decode_settled)
+}
+
+///|
+/// `Agent::decode_settled_record` for a `ToolAgent`.
+///
+/// - **Extension**: typed output decoder for `SubmissionSettledRecord`.
+pub fn[In, Out, R] ToolAgent::decode_settled_record(
+  self : ToolAgent[In, Out],
+  record : SubmissionSettledRecord,
+) -> @Effect.Effect[Settled[Out], Error, R] {
+  let agent : Agent[In, Out] = @ffi.js(self).cast()
+  agent.decode_settled_record(record)
 }

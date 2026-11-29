@@ -40,6 +40,10 @@ pub fn cloudflare_ai_gateway_provider(ProviderOptions) -> ClientOptions
 
 pub fn cloudflare_ai_gateway_rest(RestOptions) -> ClientOptions
 
+pub fn[In, Out, R : HasCloudflareThreadClient] cloudflare_await_settled(@Agent.Agent[In, Out], @Agent.Receipt) -> @Effect.Effect[@Agent.Settled[Out], Error, R]
+
+pub fn[In, Out, R : HasCloudflareThreadClient] cloudflare_await_settled_tool_agent(@Agent.ToolAgent[In, Out], @Agent.Receipt) -> @Effect.Effect[@Agent.Settled[Out], Error, R]
+
 pub fn[E, R : HasThreadObjectNamespace] cloudflare_bindings_call_thread_object(String, CloudflareBindingsInvoke, (@Schema.Unknown) -> E) -> @Effect.Effect[@Schema.Unknown, E, R]
 
 pub fn[V, R] cloudflare_bindings_thread_namespace_from_env(V, String) -> @Effect.Effect[DurableObjectNamespace, CloudflareBindingError, R]
@@ -49,6 +53,8 @@ pub fn[V, RIn] cloudflare_bindings_thread_namespace_layer(V, String, rpc_tracing
 pub fn[E, RIn : HasBrowserQuickActionBrowserBinding] cloudflare_browser_browser_quick_action_capture_layer() -> @Effect.Layer[@Effect.Provided[@Agent.PageCapture], E, RIn]
 
 pub fn[E, RIn : HasBrowserQuickActionBrowserBinding] cloudflare_browser_browser_quick_action_screenshot_layer() -> @Effect.Layer[@Effect.Provided[@Agent.PageScreenshot], E, RIn]
+
+pub fn[RIn] cloudflare_client_layer(CloudflareWorkerEnv, namespace_binding~ : String, rpc_tracing? : String) -> @Effect.Layer[@Effect.Provided[CloudflareThreadClient], CloudflareBindingError, RIn]
 
 pub fn[V, E, R] cloudflare_code_mode_dispose_rpc_handle(V) -> @Effect.Effect[Unit, E, R]
 
@@ -62,7 +68,11 @@ pub fn[RIn : HasMemoryObjectNamespace] cloudflare_memory_writer_layer(MemoryAcce
 
 pub fn[HostOut : @Agent.HasScheduleAuthorizer + HasThreadObjectNamespace, HostE, HostIn, E, R] cloudflare_scheduling_make_schedule_owner_object_class(@Effect.Layer[HostOut, HostE, HostIn], limits? : CloudflareSchedulingLimits) -> @Effect.Effect[ScheduleOwnerObjectClass, E, R]
 
-pub fn[R : @AgentStorageCloudflare.HasDoScheduleAlarmControl + @Agent.HasScheduleDriver + HasScheduleOwnerIdentity + @Crypto.HasSecureRandom] cloudflare_scheduling_schedule_alarm_handler(limits? : CloudflareSchedulingLimits) -> @Effect.Effect[Unit, Error, R]
+pub fn[R : @AgentStorageCloudflare.HasDoScheduleAlarmControl + @Agent.HasScheduleDriver + HasScheduleOwnerIdentity + @Crypto.HasSecureRandom] cloudflare_scheduling_schedule_alarm_handler(CloudflareSchedulingLimits) -> @Effect.Effect[Unit, Error, R]
+
+pub fn[In, Out, R : HasCloudflareThreadClient] cloudflare_submit(@Agent.Agent[In, Out], In, thread_id~ : String, idempotency_key~ : String, principal? : String, version? : String, registration? : @Agent.Registration) -> @Effect.Effect[@Agent.Receipt, Error, R]
+
+pub fn[In, Out, R : HasCloudflareThreadClient] cloudflare_submit_tool_agent(@Agent.ToolAgent[In, Out], In, thread_id~ : String, idempotency_key~ : String, principal? : String, version? : String, registration? : @Agent.Registration) -> @Effect.Effect[@Agent.Receipt, Error, R]
 
 pub fn[R] cloudflare_subscriptions_make_subscription_partition_alarm_handler(CloudflareSubscriptionsOptionsHandle) -> @Effect.Effect[SubscriptionPartitionAlarmHandler, SubscriptionAlarmProtocolError, R]
 
@@ -70,7 +80,7 @@ pub fn[HostOut : @Agent.HasSubscriptionAuthorizer + @Agent.HasEventSources + @Ag
 
 pub fn[E, R] cloudflare_subscriptions_source_partition_name(tenant_id~ : String, address~ : String) -> @Effect.Effect[String, E, R]
 
-pub fn[R] cloudflare_subscriptions_validate_cloudflare_subscription_limits(limits? : CloudflareSubscriptionsLimits, ancillary_alarms? : Bool) -> @Effect.Effect[Unit, CloudflareSubscriptionConfigError, R]
+pub fn[R] cloudflare_subscriptions_validate_cloudflare_subscription_limits(CloudflareSubscriptionsLimits, ancillary_alarms? : Bool) -> @Effect.Effect[Unit, CloudflareSubscriptionConfigError, R]
 
 pub fn[E, R : HasCloudflareThreadClient] cloudflare_thread_client() -> @Effect.Effect[CloudflareThreadClient, E, R]
 
@@ -114,13 +124,17 @@ pub fn[R] cloudflare_thread_client_encode_observe_page_request(ObservePageReques
 
 pub fn[R] cloudflare_thread_client_encode_receipt(Receipt, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeReceiptResult, @Schema.SchemaError, R]
 
-pub fn[R] cloudflare_thread_client_encode_submit_request(input? : CloudflareThreadClientInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeSubmitRequestResult, @Schema.SchemaError, R]
+pub fn[R] cloudflare_thread_client_encode_submit_request(CloudflareThreadClientInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeSubmitRequestResult, @Schema.SchemaError, R]
 
 pub fn[R] cloudflare_thread_client_encode_unknown_resolution_command(UnknownResolutionCommand, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[CloudflareThreadClientEncodeUnknownResolutionCommandResult, @Schema.SchemaError, R]
+
+pub fn[R] cloudflare_thread_object_class(ArrayView[@Agent.Registration], namespace_binding~ : String, deployment_id? : String, producer_prefix? : String, rpc_tracing? : Bool) -> @Effect.Effect[ThreadObjectClass, Error, R]
 
 pub fn[E, R : HasDurableAlarmService] durable_alarm_service() -> @Effect.Effect[DurableAlarmService, E, R]
 
 pub fn[E, R : HasDurableObjectContext] durable_object_context() -> @Effect.Effect[DurableObjectContext, E, R]
+
+pub fn install_global_thread_object_class(ThreadObjectClass, global_key? : String) -> Unit
 
 pub fn[E, RIn : HasBrowserRunInteractiveBinding] interactive_browser_browser_run_interactive_host_layer() -> @Effect.Layer[@Effect.Provided[BrowserRunInteractiveHost], E, RIn]
 
@@ -633,6 +647,11 @@ pub type CloudflareThreadClientSubmissionStatusResult
 pub type CloudflareThreadClientWatchTextElem
 
 #external
+pub type CloudflareWorkerEnv
+pub fn CloudflareWorkerEnv::from_json(@json.Json) -> Self
+pub fn[V] CloudflareWorkerEnv::unsafe_from_any(V) -> Self
+
+#external
 pub type CredentialAccessRequest
 
 #external
@@ -846,6 +865,9 @@ pub fn ThreadNativeMaintenance::from_raw_ref_value(@Effect.RawRefValue) -> Self?
 pub fn ThreadNativeMaintenance::reference_id() -> String
 pub fn ThreadNativeMaintenance::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for ThreadNativeMaintenance
+
+#external
+pub type ThreadObjectClass
 
 #external
 pub type ThreadObjectClient

@@ -126,13 +126,13 @@ pub fn durable_step_get_tool_execution_class(AgentAny) -> String
 
 pub fn[E, R : HasEmitter] emitter() -> @Effect.Effect[Emitter, E, R]
 
-pub fn[E, R] event_source_make_event_source(options? : EventSourceOptionsHandle) -> @Effect.Effect[EventSource, E, R]
+pub fn[E, R] event_source_make_event_source(EventSourceOptionsHandle) -> @Effect.Effect[EventSource, E, R]
 
 pub fn[E, R : HasEventSources] event_sources() -> @Effect.Effect[EventSources, E, R]
 
-pub fn[V] failure_diagnostic_capture(V, options? : FailureDiagnosticOptionsHandle) -> Diagnostic
+pub fn[V] failure_diagnostic_capture(V, redact_text? : (String) -> String) -> Diagnostic
 
-pub fn failure_diagnostic_capture_context(agent_id? : String, thread_id? : String, run_id? : String, submission_id? : String, attempt_id? : String, turn_id? : String, tool_call_id? : String, tool_name? : String, call_id? : String, check? : String, operation? : String) -> FailureDiagnosticCaptureContextOut
+pub fn failure_diagnostic_capture_context(FailureDiagnosticContext) -> FailureDiagnosticCaptureContextOut
 
 pub fn failure_diagnostic_redact_text(String) -> String
 
@@ -178,29 +178,29 @@ pub fn[R] memory_store_apply_memory_write(MemoryDocument?, MemoryWrite, Double) 
 
 pub fn[E, R : HasMemoryWriter] memory_writer() -> @Effect.Effect[MemoryWriter, E, R]
 
-pub fn message_delivery_apply_message_delivery_change(record? : MessageDeliveryRecord, change? : MessageDeliveryChange) -> Result[MessageDeliveryApplyMessageDeliveryChangeOutOk, MessageDeliveryError]
+pub fn message_delivery_apply_message_delivery_change(MessageDeliveryRecord, MessageDeliveryChange) -> Result[MessageDeliveryApplyMessageDeliveryChangeOutOk, MessageDeliveryError]
 
 pub fn message_delivery_capacity(max_pending_per_owner~ : Double, max_envelope_bytes~ : Double, max_pending_updates_per_owner? : Double, Bool) -> MessageDeliveryMessageDeliveryCapacityOut
 
-pub fn message_delivery_deadline(record? : MessageDeliveryRecord) -> Double?
+pub fn message_delivery_deadline(MessageDeliveryRecord) -> Double?
 
 pub fn[E, R : HasMessageDeliveryDriver] message_delivery_driver() -> @Effect.Effect[MessageDeliveryDriver, E, R]
 
 pub fn[E, R] message_delivery_failpoint_override() -> @Effect.Effect[MessageDeliveryFailpoint?, E, R]
 
-pub fn message_delivery_is_worker_update_delivery(record? : MessageDeliveryRecord) -> Bool
+pub fn message_delivery_is_worker_update_delivery(MessageDeliveryRecord) -> Bool
 
 pub fn message_delivery_key_string(owner_thread_id~ : String, message_id~ : String) -> String
 
-pub fn message_delivery_peer_message_retention_deadline(record? : MessageDeliveryRecord) -> Double?
+pub fn message_delivery_peer_message_retention_deadline(MessageDeliveryRecord) -> Double?
 
 pub fn[R : @Crypto.HasDigest] message_delivery_prepare_canonical_message_deliveries(String, ArrayView[RecordEnvelope]) -> @Effect.Effect[Array[MessageDeliveryPrepareCanonicalMessageDeliveriesResultItem], MessageDeliveryError, R]
 
-pub fn[R : @Crypto.HasDigest] message_delivery_prepare_message_delivery(options? : MessageDeliveryOptionsHandle) -> @Effect.Effect[MessageDeliveryPrepareMessageDeliveryResult, MessageDeliveryError, R]
+pub fn[R : @Crypto.HasDigest] message_delivery_prepare_message_delivery(MessageDeliveryOptionsHandle) -> @Effect.Effect[MessageDeliveryPrepareMessageDeliveryResult, MessageDeliveryError, R]
 
-pub fn[R : HasMessageDeliveryStore] message_delivery_read_pending(request? : MessageDeliveryRequest) -> @Effect.Effect[Array[MessageDeliveryReadPendingResultItem], MessageDeliveryError, R]
+pub fn[R : HasMessageDeliveryStore] message_delivery_read_pending(MessageDeliveryRequest) -> @Effect.Effect[Array[MessageDeliveryReadPendingResultItem], MessageDeliveryError, R]
 
-pub fn message_delivery_same_message_delivery_identity(left? : MessageDeliveryLeft, right? : MessageDeliveryRight) -> Bool
+pub fn message_delivery_same_message_delivery_identity(MessageDeliveryLeft, MessageDeliveryRight) -> Bool
 
 pub fn[E, R : HasMessageDeliveryStore] message_delivery_store() -> @Effect.Effect[MessageDeliveryStore, E, R]
 
@@ -208,7 +208,7 @@ pub fn[V, U, W, R : @Crypto.HasDigest] message_delivery_store_conformance_make_m
 
 pub fn[R : @Crypto.HasDigest] message_delivery_store_conformance_make_worker_update_delivery_fixture(String) -> @Effect.Effect[MessageDeliveryStoreConformanceMakeWorkerUpdateDeliveryFixtureResult, Error, R]
 
-pub fn message_delivery_uses_capacity(record? : MessageDeliveryRecord) -> Bool
+pub fn message_delivery_uses_capacity(MessageDeliveryRecord) -> Bool
 
 pub fn[A, I, V, R] message_delivery_validate_message_delivery(@Schema.Schema[A, I], V, String) -> @Effect.Effect[A, MessageDeliveryError, R]
 
@@ -232,7 +232,7 @@ pub fn[R : HasMessagingHost] messaging_retry(Peer, owner_thread_id~ : String, me
 
 pub fn messaging_retry_tool(Peer) -> MessagingRetryToolOut
 
-pub fn[R : HasMessagingHost] messaging_send(Peer, MessagingInput, options? : MessagingOptions) -> @Effect.Effect[MessagingSendResult, MessagingError, R]
+pub fn[R : HasMessagingHost] messaging_send(Peer, MessagingInput, idempotency_key~ : String) -> @Effect.Effect[MessagingSendResult, MessagingError, R]
 
 pub fn messaging_send_tool(Peer) -> MessagingSendToolOut
 
@@ -278,7 +278,7 @@ pub fn[E, RIn] redaction_structural_redactor_live() -> @Effect.Layer[@Effect.Pro
 
 pub fn[E, R : HasRedactor] redactor() -> @Effect.Effect[Redactor, E, R]
 
-pub fn[R : @Crypto.HasDigest] registration_compile_binding_contracts(definition? : Definition, DefinitionDigestInput, versions? : ReplayVersions) -> @Effect.Effect[AgentRegistrationCompileBindingContractsResult, DigestError, R]
+pub fn[R : @Crypto.HasDigest] registration_compile_binding_contracts(Definition, DefinitionDigestInput, versions? : ReplayVersions) -> @Effect.Effect[AgentRegistrationCompileBindingContractsResult, DigestError, R]
 
 pub fn[R : @Crypto.HasDigest] registration_compile_registrations(Entries) -> @Effect.Effect[Array[ResolvedBinding], DigestError, R]
 
@@ -474,21 +474,21 @@ pub fn[E, R] schedule_failpoint_override() -> @Effect.Effect[ScheduleFailpoint?,
 
 pub fn[E, R : HasScheduleStore] schedule_store() -> @Effect.Effect[ScheduleStore, E, R]
 
-pub fn schedule_transition_apply_schedule_change(record? : ScheduleTransitionRecord, change? : ScheduleTransitionChange) -> Result[ScheduleTransitionApplyScheduleChangeOutOk, ScheduleConflict]
+pub fn schedule_transition_apply_schedule_change(ScheduleTransitionRecord, ScheduleTransitionChange) -> Result[ScheduleTransitionApplyScheduleChangeOutOk, ScheduleConflict]
 
 pub fn schedule_transition_compare_schedule_keys(ScheduleTransitionLeft, ScheduleTransitionRight) -> Double
 
 pub fn schedule_transition_compare_schedule_names(String, String) -> Double
 
-pub fn schedule_transition_schedule_deadline(record? : ScheduleTransitionRecord) -> Double?
+pub fn schedule_transition_schedule_deadline(ScheduleTransitionRecord) -> Double?
 
-pub fn schedule_transition_schedule_key_of(record? : ScheduleTransitionRecord) -> ScheduleTransitionScheduleKeyOfOut
+pub fn schedule_transition_schedule_key_of(ScheduleTransitionRecord) -> ScheduleTransitionScheduleKeyOfOut
 
 pub fn schedule_transition_schedule_key_string(ScheduleTransitionKey) -> String
 
 pub fn schedule_transition_schedule_owner_key(tenant_id~ : String, owner_id~ : String) -> String
 
-pub fn schedule_transition_schedule_uses_capacity(record? : ScheduleTransitionRecord) -> Bool
+pub fn schedule_transition_schedule_uses_capacity(ScheduleTransitionRecord) -> Bool
 
 pub fn[E, R : HasScheduleWake] schedule_wake() -> @Effect.Effect[ScheduleWake, E, R]
 
@@ -556,13 +556,13 @@ pub fn[R : HasSubagentHost] subagent_inspect(Declaration, SubagentWorker) -> @Ef
 
 pub fn subagent_inspect_tool(Declaration) -> SubagentInspectToolOut
 
-pub fn[E, RIn] subagent_layer(delegation? : SubagentDelegation, Unit, options? : SubagentRuntimeOptions) -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
+pub fn[E, RIn] subagent_layer(SubagentDelegation, model_or_binding? : Unit, options? : SubagentRuntimeOptions) -> @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]
 
 pub fn[R : HasSubagentHost] subagent_list(Declaration, limit? : Double, after? : String) -> @Effect.Effect[SubagentListResult, WorkerError, R]
 
 pub fn subagent_list_tool(Declaration) -> SubagentListToolOut
 
-pub fn subagent_make(String, options? : SubagentOptionsHandle) -> SubagentMakeOut
+pub fn subagent_make(String, SubagentOptionsHandle) -> SubagentMakeOut
 
 pub fn[R : HasSubagentHost] subagent_observe(SubagentDeclaration, SubagentWorker, after? : Double) -> @Stream.Stream[SubagentObserveElem, WorkerError, R]
 
@@ -576,7 +576,7 @@ pub fn[E, RIn] subagent_reservations_memory_live() -> @Effect.Layer[@Effect.Prov
 
 pub fn[U] subagent_result(U) -> Struct
 
-pub fn[R : HasSubagentHost] subagent_start(Declaration, SubagentParameters, options? : SubagentOptions) -> @Effect.Effect[SubagentStartResult, Error, R]
+pub fn[R : HasSubagentHost] subagent_start(Declaration, SubagentParameters, idempotency_key~ : String, budget_scope? : String) -> @Effect.Effect[SubagentStartResult, Error, R]
 
 pub fn subagent_start_tool(Declaration, budget_scope? : String) -> SubagentStartToolOut
 
@@ -594,7 +594,7 @@ pub fn[E, R] submission_admission_fence_override() -> @Effect.Effect[SubmissionA
 
 pub fn[E, R : HasSubmissionLedger] submission_ledger() -> @Effect.Effect[SubmissionLedger, E, R]
 
-pub fn submission_ledger_approval_decisions_cover(ArrayView[String], decision_for? : (String) -> String) -> Bool
+pub fn submission_ledger_approval_decisions_cover(ArrayView[String], (String) -> String) -> Bool
 
 pub fn submission_ledger_settlement_failure_from_record(RecordEnvelope) -> SubmissionLedgerSettlementFailureFromRecordOut?
 
@@ -632,7 +632,7 @@ pub fn[E, R : HasSubscriptionInputBindings] subscription_input_bindings() -> @Ef
 
 pub fn[E, R] subscription_input_make_subscription_input_binding(SubscriptionInputOptionsHandle) -> @Effect.Effect[SubscriptionInputBinding, E, R]
 
-pub fn[R] subscription_input_resolve_subscription_input(ArrayView[SubscriptionInputBinding], configuration? : SubscriptionInputConfiguration) -> @Effect.Effect[SubscriptionInputBinding, SubscriptionError, R]
+pub fn[R] subscription_input_resolve_subscription_input(ArrayView[SubscriptionInputBinding], SubscriptionInputConfiguration) -> @Effect.Effect[SubscriptionInputBinding, SubscriptionError, R]
 
 pub fn[E, R : HasSubscriptionIntake] subscription_intake() -> @Effect.Effect[SubscriptionIntake, E, R]
 
@@ -640,27 +640,27 @@ pub fn subscription_key_string(SubscriptionKey) -> String
 
 pub fn[E, R : HasSubscriptionStore] subscription_store() -> @Effect.Effect[SubscriptionStore, E, R]
 
-pub fn subscription_transition_apply_subscription_change(existing? : SubscriptionTransitionExisting, Double, change? : SubscriptionTransitionChange) -> Result[SubscriptionTransitionApplySubscriptionChangeOutOk, SubscriptionError]
+pub fn subscription_transition_apply_subscription_change(SubscriptionTransitionExisting, Double, SubscriptionTransitionChange) -> Result[SubscriptionTransitionApplySubscriptionChangeOutOk, SubscriptionError]
 
-pub fn subscription_transition_apply_subscription_delivery_change(existing? : SubscriptionTransitionExisting, subscription? : SubscriptionTransitionSubscription, String, change? : SubscriptionTransitionChange) -> Result[SubscriptionTransitionApplySubscriptionDeliveryChangeOutOk, SubscriptionError]
+pub fn subscription_transition_apply_subscription_delivery_change(SubscriptionTransitionExisting, SubscriptionTransitionSubscription, String, SubscriptionTransitionChange) -> Result[SubscriptionTransitionApplySubscriptionDeliveryChangeOutOk, SubscriptionError]
 
-pub fn subscription_transition_same_accepted_event_identity(left? : SubscriptionTransitionLeft, right? : SubscriptionTransitionRight) -> Bool
+pub fn subscription_transition_same_accepted_event_identity(SubscriptionTransitionLeft, SubscriptionTransitionRight) -> Bool
 
 pub fn subscription_transition_same_source_partition(tenant_id~ : String, address~ : String, SubscriptionTransitionRight) -> Bool
 
-pub fn subscription_transition_same_subscription_delivery(left? : SubscriptionTransitionLeft, right? : SubscriptionTransitionRight) -> Bool
+pub fn subscription_transition_same_subscription_delivery(SubscriptionTransitionLeft, SubscriptionTransitionRight) -> Bool
 
-pub fn subscription_transition_subscription_can_select(subscription? : SubscriptionTransitionSubscription, event? : SubscriptionTransitionEvent, Double, Bool) -> Bool
+pub fn subscription_transition_subscription_can_select(SubscriptionTransitionSubscription, SubscriptionTransitionEvent, Double, Bool) -> Bool
 
-pub fn subscription_transition_subscription_delivery_can_select(delivery? : SubscriptionTransitionDelivery, subscription? : SubscriptionTransitionSubscription, event? : SubscriptionTransitionEvent) -> Bool
+pub fn subscription_transition_subscription_delivery_can_select(SubscriptionTransitionDelivery, SubscriptionTransitionSubscription, SubscriptionTransitionEvent) -> Bool
 
-pub fn subscription_transition_subscription_delivery_uses_capacity(delivery? : SubscriptionTransitionDelivery) -> Bool
+pub fn subscription_transition_subscription_delivery_uses_capacity(SubscriptionTransitionDelivery) -> Bool
 
-pub fn subscription_transition_subscription_matches_event(subscription? : SubscriptionTransitionSubscription, event? : SubscriptionTransitionEvent) -> Bool
+pub fn subscription_transition_subscription_matches_event(SubscriptionTransitionSubscription, SubscriptionTransitionEvent) -> Bool
 
-pub fn subscription_transition_subscription_uses_capacity(subscription? : SubscriptionTransitionSubscription, Double) -> Bool
+pub fn subscription_transition_subscription_uses_capacity(SubscriptionTransitionSubscription, Double) -> Bool
 
-pub fn subscription_transition_validate_event_retention(event? : SubscriptionTransitionEvent, limits? : SubscriptionTransitionLimits, Double) -> Result[Unit, SubscriptionError]
+pub fn subscription_transition_validate_event_retention(SubscriptionTransitionEvent, SubscriptionTransitionLimits, Double) -> Result[Unit, SubscriptionError]
 
 pub fn[E, R : HasSubscriptions] subscriptions() -> @Effect.Effect[Subscriptions, E, R]
 
@@ -688,7 +688,7 @@ pub fn[E, RIn] thread_history_layer() -> @Effect.Layer[ThreadHistoryProvided, E,
 
 pub fn[E, R : HasThreadImport] thread_import() -> @Effect.Effect[ThreadImport, E, R]
 
-pub fn[E : Error, R] thread_import_capture_import_source(pages? : @Stream.Stream[ThreadImportPages, E, R], use_? : ThreadImportUse) -> @Effect.Effect[@Schema.Unknown, Error, R]
+pub fn[E : Error, R] thread_import_capture_import_source(@Stream.Stream[ThreadImportPages, E, R], ThreadImportUse) -> @Effect.Effect[@Schema.Unknown, Error, R]
 
 pub fn[R] thread_import_finish_thread_import(ThreadImportProgress) -> @Effect.Effect[ThreadImportResult, ThreadImportRejected, R]
 
@@ -696,7 +696,7 @@ pub fn[R] thread_import_invalid_thread_archive(String, thread_id? : String) -> @
 
 pub fn thread_import_make_thread_import_progress() -> ThreadImportProgress
 
-pub fn[R : @Crypto.HasDigest] thread_import_prepare_import_page(ThreadImportProgress, input? : ThreadImportInput, verification? : Bool) -> @Effect.Effect[ThreadImportPrepareImportPageResult, ThreadImportRejected, R]
+pub fn[R : @Crypto.HasDigest] thread_import_prepare_import_page(ThreadImportProgress, ThreadImportInput, verification? : Bool) -> @Effect.Effect[ThreadImportPrepareImportPageResult, ThreadImportRejected, R]
 
 pub fn[E, R : HasThreadImportReader] thread_import_reader() -> @Effect.Effect[ThreadImportReader, E, R]
 
@@ -738,7 +738,7 @@ pub fn[E, R : HasThreadStore] thread_store() -> @Effect.Effect[ThreadStore, E, R
 
 pub fn thread_store_canonical_batch_fits_transfer(String, ThreadStoreBatch, Double, Double) -> Bool
 
-pub fn[R] thread_store_conformance_read_test_thread(store? : ThreadStoreConformanceStore, ThreadStoreConformanceRequest) -> @Effect.Effect[ThreadStoreConformanceReadTestThreadResult, Error, R]
+pub fn[R] thread_store_conformance_read_test_thread(ThreadStoreConformanceStore, ThreadStoreConformanceRequest) -> @Effect.Effect[ThreadStoreConformanceReadTestThreadResult, Error, R]
 
 pub fn[R : HasThreadReader] thread_store_get_record(thread_id~ : String, record_id~ : String) -> @Effect.Effect[CanonicalRecordEnvelope?, Error, R]
 
@@ -760,13 +760,13 @@ pub fn[R] thread_transfer_check_transfer_page_bytes(ThreadExport) -> @Effect.Eff
 
 pub fn[R : HasThreadExporterReader] thread_transfer_export_thread_page(ThreadExportRequest) -> @Effect.Effect[ThreadExport, Error, R]
 
-pub fn thread_transfer_same_transfer_manifest(thread_transfer? : ThreadTransferSelf, that? : ThreadTransferThat) -> Bool
+pub fn thread_transfer_same_transfer_manifest(ThreadTransferSelf, ThreadTransferThat) -> Bool
 
 pub fn thread_transfer_transfer_dependencies(ArrayView[CanonicalRecordEnvelope]) -> Array[String]
 
 pub fn thread_work_admission_work(SubmissionWorkItem) -> ThreadWorkAdmissionWorkOut
 
-pub fn thread_work_advance_work_entry(previous? : ThreadWorkPrevious, next? : ThreadWorkNext) -> ThreadWorkAdvanceWorkEntryOut
+pub fn thread_work_advance_work_entry(previous? : ThreadWorkPrevious, ThreadWorkNext) -> ThreadWorkAdvanceWorkEntryOut
 
 pub fn[R : @Crypto.HasDigest] thread_work_decode_work_cursor(thread_id~ : String, cursor? : String, limit~ : Double) -> @Effect.Effect[ThreadWorkDecodeWorkCursorResult, ThreadStoreError, R]
 
@@ -774,13 +774,13 @@ pub fn[R : HasThreadReader] thread_work_delivery_predecessor(String, Double) -> 
 
 pub fn[E, R : HasThreadWorkDiscovery] thread_work_discovery() -> @Effect.Effect[ThreadWorkDiscovery, E, R]
 
-pub fn thread_work_encode_work_cursor(input? : ThreadWorkInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> String
+pub fn thread_work_encode_work_cursor(ThreadWorkInput, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> String
 
 pub fn[R : HasThreadReader] thread_work_operation_evidence(String, tag~ : String, run_id~ : String, tool_call_id~ : String, String, Double, ModelResponseRecorded) -> @Stream.Stream[CanonicalRecordEnvelope, ThreadStoreError, R]
 
-pub fn[R : HasThreadReader] thread_work_resolve_work_evidence(String, entry? : ThreadWorkEntry) -> @Effect.Effect[CanonicalRecordEnvelope, Error, R]
+pub fn[R : HasThreadReader] thread_work_resolve_work_evidence(String, ThreadWorkEntry) -> @Effect.Effect[CanonicalRecordEnvelope, Error, R]
 
-pub fn[R] thread_work_validate_work_page(page? : ThreadWorkPage, Double) -> @Effect.Effect[ThreadWorkValidateWorkPageResult, ThreadStoreError, R]
+pub fn[R] thread_work_validate_work_page(ThreadWorkPage, Double) -> @Effect.Effect[ThreadWorkValidateWorkPageResult, ThreadStoreError, R]
 
 pub fn[R] thread_work_work_index_changes(CanonicalRecordEnvelope, String) -> @Effect.Effect[Array[WorkIndexChange], ThreadStoreError, R]
 
@@ -1690,6 +1690,7 @@ pub fn AdmissionResult::submission_id(Self) -> String
 #external
 pub type Agent[In, Out]
 pub fn[In, Out, R : HasDurableAgentRuntime] Agent::await_settled(Self[In, Out], Receipt) -> @Effect.Effect[Settled[Out], Error, R]
+pub fn[In, Out, R] Agent::decode_settled_record(Self[In, Out], SubmissionSettledRecord) -> @Effect.Effect[Settled[Out], Error, R]
 pub fn[In, Out] Agent::definition(Self[In, Out]) -> Definition
 pub fn[In, Out] Agent::id(Self[In, Out]) -> String
 pub fn[In, InEnc, Out, OutEnc] Agent::new(String, input~ : @Schema.Schema[In, InEnc], output~ : @Schema.Schema[Out, OutEnc], instructions~ : String, description? : String, tools? : ArrayView[AgentTool]) -> Self[In, Out]
@@ -1793,7 +1794,7 @@ pub fn BoundSource::from_json(@json.Json) -> Self
 pub type BrowserCdp
 pub fn[R] BrowserCdp::close_tab(Self, target_id~ : String) -> @Effect.Effect[Unit, Error, R]
 pub fn[R] BrowserCdp::frames(Self, target_id? : String) -> @Effect.Effect[Array[BrowserCdpFramesResultItem], Error, R]
-pub fn[R] BrowserCdp::send(Self, request? : BrowserCdpRequest) -> @Effect.Effect[AgentJson?, Error, R]
+pub fn[R] BrowserCdp::send(Self, method_~ : String, target_id? : String, frame_id? : String) -> @Effect.Effect[AgentJson?, Error, R]
 pub fn BrowserCdp::service_id() -> String
 pub impl @Effect.ServiceTag for BrowserCdp
 
@@ -1802,10 +1803,6 @@ pub type BrowserCdpFramesResultItem
 pub fn BrowserCdpFramesResultItem::frame_id(Self) -> String
 pub fn BrowserCdpFramesResultItem::parent_frame_id(Self) -> String?
 pub fn BrowserCdpFramesResultItem::url(Self) -> String
-
-#external
-pub type BrowserCdpRequest
-pub fn BrowserCdpRequest::from_json(@json.Json) -> Self
 
 #external
 pub type BrowserHandle
@@ -2051,7 +2048,7 @@ pub fn[R] DurableAgentRuntime::process_thread_head(Self, String, yield_after? : 
 pub fn[R] DurableAgentRuntime::process_thread_resolved(Self, String) -> @Effect.Effect[Array[Settlement], Error, R]
 pub fn[R] DurableAgentRuntime::rebuild_work_index(Self, thread_id~ : String, restart? : Bool, limit? : Double) -> @Effect.Effect[DurableAgentRuntimeRebuildWorkIndexResult, Error, R]
 pub fn[R] DurableAgentRuntime::recover_submission(Self, String) -> @Effect.Effect[RecoveryReport, Error, R]
-pub fn[R] DurableAgentRuntime::recover_work(Self, request? : DurableAgentRuntimeRequest) -> @Effect.Effect[WorkRecoveryReport, Error, R]
+pub fn[R] DurableAgentRuntime::recover_work(Self, DurableAgentRuntimeRequest) -> @Effect.Effect[WorkRecoveryReport, Error, R]
 pub fn[R] DurableAgentRuntime::resolve_approval(Self, ApprovalDecisionCommand) -> @Effect.Effect[ApprovalDecisionIntent, Error, R]
 pub fn[R] DurableAgentRuntime::resolve_unknown(Self, UnknownResolutionCommand) -> @Effect.Effect[UnknownResolutionIntent, Error, R]
 pub fn[R] DurableAgentRuntime::retry(Self, RetryCommand) -> @Effect.Effect[RecoveryReport, Error, R]
@@ -2171,7 +2168,7 @@ pub type DurableSubmitOptions
 
 #external
 pub type Emitter
-pub fn[R] Emitter::emit(Self, request? : EmitterRequest) -> @Effect.Effect[Update, UpdateError, R]
+pub fn[R] Emitter::emit(Self, EmitterRequest) -> @Effect.Effect[Update, UpdateError, R]
 pub fn Emitter::service_id() -> String
 pub impl @Effect.ServiceTag for Emitter
 
@@ -2237,7 +2234,8 @@ pub fn FailureDiagnosticCaptureContextOut::tool_name(Self) -> String?
 pub fn FailureDiagnosticCaptureContextOut::turn_id(Self) -> String?
 
 #external
-pub type FailureDiagnosticOptionsHandle
+pub type FailureDiagnosticContext
+pub fn FailureDiagnosticContext::from_json(@json.Json) -> Self
 
 #external
 pub type HostRegistrations
@@ -2344,6 +2342,7 @@ pub type MemoryIndexReplacement
 
 #external
 pub type MemoryIndexSearch
+pub fn MemoryIndexSearch::from_json(@json.Json) -> Self
 pub fn MemoryIndexSearch::scanned_chunks(Self) -> Double
 
 #external
@@ -2540,11 +2539,11 @@ pub type MessageDeliveryRight
 
 #external
 pub type MessageDeliveryStore
-pub fn[R] MessageDeliveryStore::change(Self, owner_thread_id~ : String, message_id~ : String, change? : MessageDeliveryStoreChange) -> @Effect.Effect[MessageDeliveryStoreChangeResult, Error, R]
+pub fn[R] MessageDeliveryStore::change(Self, owner_thread_id~ : String, message_id~ : String, MessageDeliveryStoreChange) -> @Effect.Effect[MessageDeliveryStoreChangeResult, Error, R]
 pub fn[R] MessageDeliveryStore::due(Self, Double, Double, owner_thread_id? : String) -> @Effect.Effect[Array[MessageDeliveryStoreDueResultItem], MessageDeliveryError, R]
 pub fn[R] MessageDeliveryStore::get(Self, owner_thread_id~ : String, message_id~ : String) -> @Effect.Effect[MessageDeliveryStoreGetResult?, MessageDeliveryError, R]
-pub fn[R] MessageDeliveryStore::insert(Self, record? : MessageDeliveryStoreRecord) -> @Effect.Effect[MessageDeliveryStoreInsertResult, Error, R]
-pub fn[R] MessageDeliveryStore::list(Self, request? : MessageDeliveryStoreRequest) -> @Effect.Effect[MessageDeliveryStoreListResult, MessageDeliveryError, R]
+pub fn[R] MessageDeliveryStore::insert(Self, MessageDeliveryStoreRecord) -> @Effect.Effect[MessageDeliveryStoreInsertResult, Error, R]
+pub fn[R] MessageDeliveryStore::list(Self, owner_thread_id~ : String, limit~ : Double, after? : String, pending_only? : Bool, pending_worker? : String) -> @Effect.Effect[MessageDeliveryStoreListResult, MessageDeliveryError, R]
 pub fn[R] MessageDeliveryStore::next_deadline(Self, owner_thread_id? : String) -> @Effect.Effect[Double?, MessageDeliveryError, R]
 pub fn MessageDeliveryStore::service_id() -> String
 pub impl @Effect.ServiceTag for MessageDeliveryStore
@@ -2632,12 +2631,8 @@ pub fn MessageDeliveryStoreListResult::next(Self) -> String?
 pub type MessageDeliveryStoreRecord
 
 #external
-pub type MessageDeliveryStoreRequest
-pub fn MessageDeliveryStoreRequest::from_json(@json.Json) -> Self
-
-#external
 pub type MessagingHost
-pub fn[R] MessagingHost::inbox(Self, request? : MessagingHostRequest) -> @Effect.Effect[MessagingHostInboxResult, MessagingError, R]
+pub fn[R] MessagingHost::inbox(Self, MessagingHostRequest) -> @Effect.Effect[MessagingHostInboxResult, MessagingError, R]
 pub fn[R] MessagingHost::inspect(Self, MessagingHostRequest) -> @Effect.Effect[MessagingHostInspectResult, MessagingError, R]
 pub fn[R] MessagingHost::reply(Self, MessagingHostRequest) -> @Effect.Effect[MessagingHostReplyResult, MessagingError, R]
 pub fn[R] MessagingHost::retry(Self, MessagingHostRequest) -> @Effect.Effect[MessagingHostRetryResult, MessagingError, R]
@@ -2679,10 +2674,6 @@ pub type MessagingInspectResult
 
 #external
 pub type MessagingInspectToolOut
-
-#external
-pub type MessagingOptions
-pub fn MessagingOptions::from_json(@json.Json) -> Self
 
 #external
 pub type MessagingOptionsHandle
@@ -2822,7 +2813,7 @@ pub impl @Effect.UpstreamReference for PinnedTool
 #external
 pub type PreparedInputAdmission
 pub fn PreparedInputAdmission::service_id() -> String
-pub fn[R] PreparedInputAdmission::submit(Self, envelope? : PreparedInputAdmissionEnvelope) -> @Effect.Effect[Receipt, Error, R]
+pub fn[R] PreparedInputAdmission::submit(Self, PreparedInputAdmissionEnvelope) -> @Effect.Effect[Receipt, Error, R]
 pub impl @Effect.ServiceTag for PreparedInputAdmission
 
 #external
@@ -2944,6 +2935,7 @@ pub type Refine
 
 #external
 pub type Registration
+pub fn Registration::version(Self) -> String
 
 #external
 pub type ReleaseChildBudgetRequest
@@ -3187,11 +3179,11 @@ pub type ScheduleOccurrenceAuthorization
 
 #external
 pub type ScheduleStore
-pub fn[R] ScheduleStore::change(Self, ScheduleStoreKey, change? : ScheduleStoreChange, owner_limit? : Double) -> @Effect.Effect[ScheduleStoreChangeResult, Error, R]
-pub fn[R] ScheduleStore::due(Self, Double, Double, tenant_id~ : String, owner_id~ : String, after? : ScheduleStoreAfter) -> @Effect.Effect[Array[ScheduleStoreDueResultItem], ScheduleStorageError, R]
+pub fn[R] ScheduleStore::change(Self, ScheduleStoreKey, ScheduleStoreChange, owner_limit? : Double) -> @Effect.Effect[ScheduleStoreChangeResult, Error, R]
+pub fn[R] ScheduleStore::due(Self, Double, Double, tenant_id~ : String, owner_id~ : String, ScheduleStoreAfter?) -> @Effect.Effect[Array[ScheduleStoreDueResultItem], ScheduleStorageError, R]
 pub fn[R] ScheduleStore::get(Self, ScheduleStoreKey) -> @Effect.Effect[ScheduleStoreGetResult?, ScheduleStorageError, R]
-pub fn[R] ScheduleStore::insert(Self, record? : ScheduleStoreRecord, Double) -> @Effect.Effect[ScheduleStoreInsertResult, Error, R]
-pub fn[R] ScheduleStore::list(Self, request? : ScheduleStoreRequest) -> @Effect.Effect[ScheduleStoreListResult, ScheduleStorageError, R]
+pub fn[R] ScheduleStore::insert(Self, ScheduleStoreRecord, Double) -> @Effect.Effect[ScheduleStoreInsertResult, Error, R]
+pub fn[R] ScheduleStore::list(Self, ScheduleStoreRequest) -> @Effect.Effect[ScheduleStoreListResult, ScheduleStorageError, R]
 pub fn[R] ScheduleStore::next_deadline(Self, tenant_id~ : String, owner_id~ : String) -> @Effect.Effect[Double?, ScheduleStorageError, R]
 pub fn ScheduleStore::service_id() -> String
 pub impl @Effect.ServiceTag for ScheduleStore
@@ -3594,8 +3586,8 @@ pub fn[R] SubagentHost::await_(Self, WorkerReceiptRequest) -> @Effect.Effect[Wor
 pub fn[R] SubagentHost::cancel(Self, WorkerReceiptRequest) -> @Effect.Effect[Unit, Error, R]
 pub fn[R] SubagentHost::follow_up(Self, SubagentHostRequest) -> @Effect.Effect[SubagentHostFollowUpResult, Error, R]
 pub fn[R] SubagentHost::inspect(Self, SubagentHostRequest) -> @Effect.Effect[SubagentHostInspectResult, WorkerError, R]
-pub fn[R] SubagentHost::list(Self, request? : SubagentHostRequest) -> @Effect.Effect[SubagentHostListResult, WorkerError, R]
-pub fn[R] SubagentHost::observe(Self, request? : SubagentHostRequest) -> @Stream.Stream[SubagentHostObserveElem, WorkerError, R]
+pub fn[R] SubagentHost::list(Self, SubagentHostRequest) -> @Effect.Effect[SubagentHostListResult, WorkerError, R]
+pub fn[R] SubagentHost::observe(Self, SubagentHostRequest) -> @Stream.Stream[SubagentHostObserveElem, WorkerError, R]
 pub fn SubagentHost::service_id() -> String
 pub fn[R] SubagentHost::start(Self, SubagentHostRequest) -> @Effect.Effect[SubagentHostStartResult, Error, R]
 pub fn[R] SubagentHost::stop(Self, SubagentHostRequest) -> @Effect.Effect[SubagentHostStopResult, WorkerError, R]
@@ -3659,10 +3651,6 @@ pub fn SubagentObserveElem::sequence(Self) -> Double
 
 #external
 pub type SubagentObservedUsage
-
-#external
-pub type SubagentOptions
-pub fn SubagentOptions::from_json(@json.Json) -> Self
 
 #external
 pub type SubagentOptionsHandle
@@ -3813,8 +3801,8 @@ pub type SubscribeOptions
 pub type SubscriptionAuthorizer
 pub fn[R] SubscriptionAuthorizer::intake(Self, tenant_id~ : String, address~ : String, name~ : String, version~ : String, String) -> @Effect.Effect[Unit, SubscriptionError, R]
 pub fn[R] SubscriptionAuthorizer::manage(Self, String, SubscriptionAuthorizerScope, configuration? : SubscriptionAuthorizerConfiguration) -> @Effect.Effect[Unit, SubscriptionError, R]
-pub fn[R] SubscriptionAuthorizer::prepare(Self, subscription? : SubscriptionAuthorizerSubscription, event? : SubscriptionAuthorizerEvent) -> @Effect.Effect[SubscriptionAuthorizerPrepareResult, SubscriptionError, R]
-pub fn[R] SubscriptionAuthorizer::reconcile(Self, subscription? : SubscriptionAuthorizerSubscription) -> @Effect.Effect[Unit, SubscriptionError, R]
+pub fn[R] SubscriptionAuthorizer::prepare(Self, SubscriptionAuthorizerSubscription, SubscriptionAuthorizerEvent) -> @Effect.Effect[SubscriptionAuthorizerPrepareResult, SubscriptionError, R]
+pub fn[R] SubscriptionAuthorizer::reconcile(Self, SubscriptionAuthorizerSubscription) -> @Effect.Effect[Unit, SubscriptionError, R]
 pub fn SubscriptionAuthorizer::service_id() -> String
 pub impl @Effect.ServiceTag for SubscriptionAuthorizer
 
@@ -3894,13 +3882,13 @@ pub fn SubscriptionKey::from_json(@json.Json) -> Self
 
 #external
 pub type SubscriptionStore
-pub fn[R] SubscriptionStore::accept(Self, event? : SubscriptionStoreEvent, limits? : SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreAcceptResult, Error, R]
+pub fn[R] SubscriptionStore::accept(Self, SubscriptionStoreEvent, SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreAcceptResult, Error, R]
 pub fn[R] SubscriptionStore::advance_scan_cursors(Self, events~ : String, deliveries~ : String, recovery~ : Double) -> @Effect.Effect[Unit, Error, R]
 pub fn[R] SubscriptionStore::cancel(Self, SubscriptionStoreKey, expected_revision? : Double) -> @Effect.Effect[SubscriptionStoreCancelResult, Error, R]
-pub fn[R] SubscriptionStore::candidates(Self, event? : SubscriptionStoreEvent, Double) -> @Effect.Effect[Array[SubscriptionStoreCandidatesResultItem], SubscriptionError, R]
-pub fn[R] SubscriptionStore::catch_up(Self, event? : SubscriptionStoreEvent, delivery? : SubscriptionStoreDelivery, Double, limits? : SubscriptionStoreLimits) -> @Effect.Effect[Unit, Error, R]
-pub fn[R] SubscriptionStore::change(Self, SubscriptionStoreKey, Double, change? : SubscriptionStoreChange, limits? : SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreChangeResult, Error, R]
-pub fn[R] SubscriptionStore::change_delivery(Self, SubscriptionStoreKey, String, change? : SubscriptionStoreChange, limits? : SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreChangeDeliveryResult, Error, R]
+pub fn[R] SubscriptionStore::candidates(Self, SubscriptionStoreEvent, Double) -> @Effect.Effect[Array[SubscriptionStoreCandidatesResultItem], SubscriptionError, R]
+pub fn[R] SubscriptionStore::catch_up(Self, SubscriptionStoreEvent, SubscriptionStoreDelivery, Double, SubscriptionStoreLimits) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] SubscriptionStore::change(Self, SubscriptionStoreKey, Double, SubscriptionStoreChange, limits? : SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreChangeResult, Error, R]
+pub fn[R] SubscriptionStore::change_delivery(Self, SubscriptionStoreKey, String, SubscriptionStoreChange, limits? : SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreChangeDeliveryResult, Error, R]
 pub fn[R] SubscriptionStore::compact(Self, Double, replay_horizon_millis~ : Double, completed_retention_millis~ : Double, max_tombstones~ : Double, Double) -> @Effect.Effect[Double, Error, R]
 pub fn[R] SubscriptionStore::defer_event(Self, String, Double, code? : String) -> @Effect.Effect[Unit, Error, R]
 pub fn[R] SubscriptionStore::defer_recovery(Self, SubscriptionStoreKey, Double, attempts~ : Double, next_attempt_at_millis~ : Double, last_failure~ : String) -> @Effect.Effect[Unit, Error, R]
@@ -3912,8 +3900,8 @@ pub fn[R] SubscriptionStore::list_deliveries(Self, SubscriptionStoreKey, String,
 pub fn[R] SubscriptionStore::pending_deliveries(Self, Double, String, Double) -> @Effect.Effect[Array[SubscriptionStorePendingDeliveriesResultItem], SubscriptionError, R]
 pub fn[R] SubscriptionStore::pending_events(Self, Double, String, Double) -> @Effect.Effect[Array[String], SubscriptionError, R]
 pub fn[R] SubscriptionStore::recovering(Self, Double, Double, Double) -> @Effect.Effect[Array[SubscriptionStoreRecoveringResultItem], SubscriptionError, R]
-pub fn[R] SubscriptionStore::register(Self, record? : SubscriptionStoreRecord, limits? : SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreRegisterResult, Error, R]
-pub fn[R] SubscriptionStore::select(Self, event? : SubscriptionStoreEvent, deliveries? : ArrayView[SubscriptionStoreDeliveriesItem], Double, Bool, Double, limits? : SubscriptionStoreLimits) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] SubscriptionStore::register(Self, SubscriptionStoreRecord, SubscriptionStoreLimits) -> @Effect.Effect[SubscriptionStoreRegisterResult, Error, R]
+pub fn[R] SubscriptionStore::select(Self, SubscriptionStoreEvent, ArrayView[SubscriptionStoreDeliveriesItem], Double, Bool, Double, SubscriptionStoreLimits) -> @Effect.Effect[Unit, Error, R]
 pub fn SubscriptionStore::service_id() -> String
 pub impl @Effect.ServiceTag for SubscriptionStore
 
@@ -4280,7 +4268,7 @@ pub type ThreadIdentityRequest
 
 #external
 pub type ThreadImport
-pub fn[E : Error, R] ThreadImport::import_(Self, pages? : @Stream.Stream[ThreadImportPages, E, R]) -> @Effect.Effect[ThreadImportResult, Error, R]
+pub fn[E : Error, R] ThreadImport::import_(Self, @Stream.Stream[ThreadImportPages, E, R]) -> @Effect.Effect[ThreadImportResult, Error, R]
 pub fn ThreadImport::service_id() -> String
 pub impl @Effect.ServiceTag for ThreadImport
 
@@ -4311,7 +4299,7 @@ pub fn[R] ThreadImportReader::commands(Self, String) -> @Effect.Effect[ThreadImp
 pub fn[R] ThreadImportReader::delivery(Self, String) -> @Effect.Effect[ThreadImportReaderDeliveryResult?, ThreadStoreError, R]
 pub fn[R] ThreadImportReader::execution(Self, String) -> @Effect.Effect[ExecutionCheckpoint?, ThreadStoreError, R]
 pub fn[R] ThreadImportReader::has_agent(Self, String) -> @Effect.Effect[Bool, ThreadStoreError, R]
-pub fn[R] ThreadImportReader::read(Self, request? : ThreadImportReaderRequest) -> @Stream.Stream[CanonicalRecordEnvelope, ThreadStoreError, R]
+pub fn[R] ThreadImportReader::read(Self, ThreadImportReaderRequest) -> @Stream.Stream[CanonicalRecordEnvelope, ThreadStoreError, R]
 pub fn[R] ThreadImportReader::record(Self, String) -> @Effect.Effect[CanonicalRecordEnvelope?, ThreadStoreError, R]
 pub fn[R] ThreadImportReader::run_owner(Self, String) -> @Effect.Effect[ThreadAdmission?, ThreadStoreError, R]
 pub fn[R] ThreadImportReader::run_records(Self, String) -> @Effect.Effect[Array[CanonicalRecordEnvelope], ThreadStoreError, R]
@@ -4358,7 +4346,7 @@ pub type ThreadReader
 pub fn[R] ThreadReader::export_(Self, ThreadExportRequest) -> @Effect.Effect[ThreadExport, Error, R]
 pub fn[R] ThreadReader::inspect_tail(Self, ThreadTailRequest) -> @Effect.Effect[ThreadTail, Error, R]
 pub fn[R] ThreadReader::observe(Self, ThreadObservation) -> @Stream.Stream[CanonicalRecordEnvelope, Error, R]
-pub fn[R] ThreadReader::read(Self, request? : ThreadReaderRequest) -> @Stream.Stream[CanonicalRecordEnvelope, Error, R]
+pub fn[R] ThreadReader::read(Self, ThreadReaderRequest) -> @Stream.Stream[CanonicalRecordEnvelope, Error, R]
 pub fn[R] ThreadReader::read_execution(Self, ExecutionRead) -> @Effect.Effect[ExecutionCheckpoint?, Error, R]
 pub fn[R] ThreadReader::read_identity(Self, ThreadIdentityRequest) -> @Effect.Effect[ThreadIdentity, Error, R]
 pub fn[R] ThreadReader::read_prompt(Self, thread_id~ : String, after_sequence? : Double, limit~ : Double, through_sequence~ : Double) -> @Stream.Stream[ThreadReaderReadPromptElem, Error, R]
@@ -4386,7 +4374,7 @@ pub fn[R] ThreadStore::export_(Self, ThreadExportRequest) -> @Effect.Effect[Thre
 pub fn[R] ThreadStore::inspect_tail(Self, ThreadTailRequest) -> @Effect.Effect[ThreadTail, Error, R]
 pub fn[R] ThreadStore::materialize(Self, ThreadMaterialization) -> @Effect.Effect[Unit, ThreadStoreError, R]
 pub fn[R] ThreadStore::observe(Self, ThreadObservation) -> @Stream.Stream[CanonicalRecordEnvelope, Error, R]
-pub fn[R] ThreadStore::read(Self, request? : ThreadStoreRequest) -> @Stream.Stream[CanonicalRecordEnvelope, Error, R]
+pub fn[R] ThreadStore::read(Self, ThreadStoreRequest) -> @Stream.Stream[CanonicalRecordEnvelope, Error, R]
 pub fn[R] ThreadStore::read_execution(Self, ExecutionRead) -> @Effect.Effect[ExecutionCheckpoint?, Error, R]
 pub fn[R] ThreadStore::read_identity(Self, ThreadIdentityRequest) -> @Effect.Effect[ThreadIdentity, Error, R]
 pub fn[R] ThreadStore::read_prompt(Self, thread_id~ : String, after_sequence? : Double, limit~ : Double, through_sequence~ : Double) -> @Stream.Stream[ThreadStoreReadPromptElem, Error, R]
@@ -4525,6 +4513,7 @@ pub fn ThreadWorkValidateWorkPageResult::cursor(Self) -> String?
 #external
 pub type ToolAgent[In, Out]
 pub fn[In, Out, R : HasDurableAgentRuntime] ToolAgent::await_settled(Self[In, Out], Receipt) -> @Effect.Effect[Settled[Out], Error, R]
+pub fn[In, Out, R] ToolAgent::decode_settled_record(Self[In, Out], SubmissionSettledRecord) -> @Effect.Effect[Settled[Out], Error, R]
 pub fn[In, Out] ToolAgent::definition(Self[In, Out]) -> Definition
 pub fn[In, Out] ToolAgent::id(Self[In, Out]) -> String
 pub fn[In, InEnc, Out, OutEnc] ToolAgent::new(String, input~ : @Schema.Schema[In, InEnc], output~ : @Schema.Schema[Out, OutEnc], instructions~ : String, toolkit~ : @Ai.Toolkit, description? : String) -> Self[In, Out]
@@ -4594,6 +4583,7 @@ pub fn ToolResultUnserializableToolResultOut::reason(Self) -> String
 #external
 pub type TransferManifest
 pub fn TransferManifest::format(Self) -> String
+pub fn TransferManifest::from_json(@json.Json) -> Self
 pub fn TransferManifest::tail_sequence(Self) -> Double
 pub fn TransferManifest::thread_id(Self) -> String
 

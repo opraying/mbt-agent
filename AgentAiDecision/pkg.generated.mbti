@@ -10,7 +10,7 @@ import {
 // Values
 pub fn[RIn] auto_model_layer_memory(capacity? : Double) -> @Effect.Layer[@Effect.Provided[SelectionStore], @Ai.AiError, RIn]
 
-pub fn auto_model_make(options? : AutoModelOptionsHandle) -> AutoModel
+pub fn auto_model_make(AutoModelOptionsHandle) -> AutoModel
 
 pub fn[E, RIn : @Ai.HasLanguageModel] language_model_decision_model_layer() -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
 
@@ -27,7 +27,7 @@ pub type AutoModelOptionsHandle
 
 #external
 pub type SelectionStore
-pub fn[R] SelectionStore::get_or_create(Self, String, select? : @Effect.Effect[SelectionStoreSelect, @Ai.AiError, R]) -> @Effect.Effect[@Schema.Unknown, @Ai.AiError, R]
+pub fn[R] SelectionStore::get_or_create(Self, String, @Effect.Effect[SelectionStoreSelect, @Ai.AiError, R]) -> @Effect.Effect[@Schema.Unknown, @Ai.AiError, R]
 pub fn SelectionStore::service_id() -> String
 pub impl @Effect.ServiceTag for SelectionStore
 
