@@ -78,13 +78,15 @@ pub fn[RIn] node_host_layer(
       None => @ffi.ffi_undefined()
     },
   ).cast()
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_node_host_layer(entries, fn(list) {
-      let layer : @Effect.Layer[NodeDurableHostProvided, Error, RIn] = node_durable_host_layer(
-        list.cast(),
-        options,
-      )
-      @ffi.js(layer)
-    })
-  })
+  @Effect.Layer::decode_error_to_upstream(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_node_host_layer(entries, fn(list) {
+        let layer : @Effect.Layer[NodeDurableHostProvided, Error, RIn] = node_durable_host_layer(
+          list.cast(),
+          options,
+        )
+        @ffi.js(layer)
+      })
+    }),
+  )
 }

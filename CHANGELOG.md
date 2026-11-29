@@ -1,9 +1,24 @@
 # Changelog
 
+## 0.6.1 — 2026-11-29
+
+- **Fixed**:
+  - Normalized `Error`-channel boundaries on `@AgentPlatformNode.node_host_layer` (`AgentPlatformNode/host.mbt`) via `@Effect.Layer::decode_error_to_upstream` so promise/layer setup rejections cannot leak raw JS errors.
+  - Upgraded `opraying/effect` dependency to `0.7.0` (source-level `Effect::from_js_error`, `Layer::decode_error_to_upstream`, `Stream`, and `Async::from_async` `UpstreamError` normalization).
+- **Changed**:
+  - Aligned companion `Type::make` owner-tracking, rollback on dry/rejected exports, and name-affinity guard in `scripts/gen-agent.mjs` with `mbt-ui`.
+
 ## 0.6.0 — 2026-11-29
 
 - **Breaking**:
-  - Promoted module-level companion constructors (`*_make` returning the module's primary type `Xxx`) to static type methods `Xxx::make(...)` across generated `@yielded/*` packages (`AutoModel::make`, etc.).
+  - Promoted module-level companion constructors (`*_make` returning the module's primary type `Xxx`) to static type methods `Xxx::make(...)` across generated `@yielded/*` packages (`AgentAiDecision.auto_model_make` -> `AutoModel::make`).
+  - Removed 38 internal/redundant opaque option-bag handles (along with their `::from_json` builders) replaced by flattened parameters or typed `H::make(...)` constructors:
+    - `Agent`: `DurableAgentRuntimeOptions`, `DurableAgentRuntimeRequest`, `FailureDiagnosticContext`, `MemoryAccess`, `MessageDeliveryRequest`, `ScheduleDriverKey`, `ScheduleManagementAuthorization`, `ScheduleStoreKey`, `ScheduleStoreRequest`, `ScheduleTransitionKey`, `ScheduleTransitionLeft`, `SchedulingScope`, `SpawnDelegation`, `SubagentRuntimeOptions`, `SubscriptionAuthorizerScope`, `SubscriptionDriverKey`, `SubscriptionKey`, `SubscriptionStoreKey`, `SubscriptionsScope`, `ThreadImportAdmission`, `ThreadStoreConformanceRequest`, `ThreadTransferSelf`, `ThreadWorkEntry`, `ThreadWorkNext`, `ToolBrokerPassOptions`, `WorkerDeclaration`
+    - `AgentPlatformCloudflare`: `AlarmRef`, `BrowserRestCaptureOptions`, `MemoryAccess`, `ProviderOptions`, `RestOptions`, `ThreadMaintenanceAdmission`, `ThreadMaintenanceAlarmInput`
+    - `AgentStorageCloudflare`: `RoutedPortOptions`
+    - `AgentStoragePostgres`: `PostgresStorageOptions`
+    - `AgentStorageSql`: `SqlSubscriptionStoreOptions`
+    - `AgentStorageSqlite`: `SqliteStorageOptions`, `SqliteThreadStoreOptions`
 - **Added**:
   - **Typed `H::make(...)` builders on input-only opaque option handles (`scripts/gen-agent.mjs`)** and unified required/optional option-bag extraction (`scripts/tsrs-ir.mjs` IR v12).
   - **`Error`-channel soundness (`UpstreamError` normalization)**: Wrapped `cloudflare_thread_object_class` and `cloudflare_await_settled` (`AgentPlatformCloudflare/host.mbt`) with `@Effect.Effect::decode_error_to_upstream` alongside `opraying/effect@0.6.0` core boundary normalization.
