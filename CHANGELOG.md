@@ -1,7 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-11-30
+
+- **Breaking**:
+  - Re-release of `0.6.1` under a minor version. `0.6.1` moved `opraying/effect` from `0.6.0` to `0.7.0` in a patch release; `opraying/effect@0.7.0` renames the remaining companion constructors (`*_make` -> `Xxx::make`, see its changelog), so a consumer that calls them has to migrate. The public API and the code of `opraying/agent` are identical to `0.6.1`.
+
 ## 0.6.1 — 2026-11-29
 
+- **Superseded by `0.7.0`**: this patch release moves `opraying/effect` from `0.6.0` to `0.7.0`, which is a breaking change for consumers (see `0.7.0`). Use `0.7.0`, or stay on `0.6.0` to keep `opraying/effect@0.6.0`.
 - **Fixed**:
   - Normalized `Error`-channel boundaries on `@AgentPlatformNode.node_host_layer` (`AgentPlatformNode/host.mbt`) via `@Effect.Layer::decode_error_to_upstream` so promise/layer setup rejections cannot leak raw JS errors.
   - Upgraded `opraying/effect` dependency to `0.7.0` (source-level `Effect::from_js_error`, `Layer::decode_error_to_upstream`, `Stream`, and `Async::from_async` `UpstreamError` normalization).
