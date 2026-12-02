@@ -1,0 +1,1 @@
+../generated/AgentTesting/docs_researcher.generated.mbt

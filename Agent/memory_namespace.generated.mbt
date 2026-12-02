@@ -1,0 +1,1 @@
+../generated/Agent/memory_namespace.generated.mbt

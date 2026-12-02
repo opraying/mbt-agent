@@ -1,0 +1,1 @@
+../generated/AgentStorageSqlite/sqlite_activity_store.generated.mbt

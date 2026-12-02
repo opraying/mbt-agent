@@ -1,0 +1,1 @@
+../generated/Agent/page_capture.generated.mbt

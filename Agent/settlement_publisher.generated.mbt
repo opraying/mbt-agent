@@ -1,0 +1,1 @@
+../generated/Agent/settlement_publisher.generated.mbt

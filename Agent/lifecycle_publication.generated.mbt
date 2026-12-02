@@ -1,0 +1,1 @@
+../generated/Agent/lifecycle_publication.generated.mbt

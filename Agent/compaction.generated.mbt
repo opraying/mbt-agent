@@ -1,0 +1,1 @@
+../generated/Agent/compaction.generated.mbt

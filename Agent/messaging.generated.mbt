@@ -1,0 +1,1 @@
+../generated/Agent/messaging.generated.mbt

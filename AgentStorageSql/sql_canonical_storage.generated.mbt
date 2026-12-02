@@ -1,0 +1,1 @@
+../generated/AgentStorageSql/sql_canonical_storage.generated.mbt

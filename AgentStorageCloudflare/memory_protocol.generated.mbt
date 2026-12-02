@@ -1,0 +1,1 @@
+../generated/AgentStorageCloudflare/memory_protocol.generated.mbt

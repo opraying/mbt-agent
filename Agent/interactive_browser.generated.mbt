@@ -1,0 +1,1 @@
+../generated/Agent/interactive_browser.generated.mbt

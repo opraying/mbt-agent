@@ -1,0 +1,1 @@
+../generated/Agent/record_format.generated.mbt

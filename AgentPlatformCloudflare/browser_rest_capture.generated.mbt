@@ -1,0 +1,1 @@
+../generated/AgentPlatformCloudflare/browser_rest_capture.generated.mbt

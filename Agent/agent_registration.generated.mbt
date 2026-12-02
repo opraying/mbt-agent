@@ -1,0 +1,1 @@
+../generated/Agent/agent_registration.generated.mbt

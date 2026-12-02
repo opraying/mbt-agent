@@ -1,0 +1,1 @@
+../generated/Agent/subscription_transition.generated.mbt

@@ -1,0 +1,1 @@
+../generated/Agent/committed_activity.generated.mbt

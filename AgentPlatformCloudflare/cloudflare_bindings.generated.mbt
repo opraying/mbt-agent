@@ -1,0 +1,1 @@
+../generated/AgentPlatformCloudflare/cloudflare_bindings.generated.mbt

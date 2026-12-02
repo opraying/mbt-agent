@@ -1,0 +1,1 @@
+../generated/Agent/subscription_input.generated.mbt
