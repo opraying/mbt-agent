@@ -33,6 +33,14 @@ The same example adds a tool with `AgentTool`, whose handler is an `Effect`. `ex
 
 `Agent` is the core. Storage packages cover memory, SQL, SQLite, and Postgres. Platform packages cover Node and Cloudflare. `AgentTesting` supplies the scripted model used by the examples.
 
+## Hand-written sources
+
+Package `*.generated.mbt` files are generated bindings linked from the [`generated/`](generated/) submodule (`opraying/mbt-generated`, branch `agent`). Focus edits on the hand-written overlays and generator:
+
+- Primary hand-written overlays (non-`*.generated.mbt` files): [Agent/](Agent/), [AgentPlatformCloudflare/](AgentPlatformCloudflare/), [AgentTesting/](AgentTesting/).
+- Generator & ABI scripts: [`scripts/gen-agent.mjs`](scripts/gen-agent.mjs), [`scripts/agent-manifest.mjs`](scripts/agent-manifest.mjs), [`scripts/abi.mjs`](scripts/abi.mjs), [`scripts/tsrs-ir.mjs`](scripts/tsrs-ir.mjs), [`scripts/gen-dts.mjs`](scripts/gen-dts.mjs), [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md).
+- Build/CI scripts: [`scripts/agent-build.sh`](scripts/agent-build.sh), [`scripts/ci.sh`](scripts/ci.sh), [`package.json`](package.json).
+
 ## License
 
 Apache-2.0. Copyright the opraying contributors.
