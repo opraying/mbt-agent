@@ -7,7 +7,7 @@ Invariants live in [`AGENTS.md`](AGENTS.md). The generator contract lives in [`s
 
 - MoonBit toolchain (`moon` / `moonc` v0.10.22) and Node.js or Bun.
 - npm: `@yielded/agent*@0.1.0-beta.192` (not `@yielded/ui`), `effect@4.1.7`, `puppeteer-core@24.29.0`, `effect-cf@0.59.0`, `@effect/*@4.1.7`, `tsrs`, `typescript`, `rolldown`.
-- `opraying/effect@0.4.4` resolves through the registry in `MOON_HOME`; async is `moonbitlang/core/async` from the toolchain's standard library.
+- `opraying/effect@0.7.0` resolves through the registry in `MOON_HOME`; async is `moonbitlang/core/async` from the toolchain's standard library.
 
 ```bash
 ./scripts/agent-build.sh setup
@@ -56,6 +56,6 @@ Invariants live in [`AGENTS.md`](AGENTS.md). The generator contract lives in [`s
 - `@yielded/ui` (React). Not installed.
 - `puppeteer-core`. Installed so `@yielded/agent-platform-cloudflare` can load its browser build. No `Puppeteer/` package.
 - `alchemy`. Deploy recipes stay on `opraying/alchemy`.
-- `effect` and `@effect/*`. Already `opraying/effect@0.4.4`. `scripts/effect-manifest.mjs` is only the type map the emitter uses when a yielded signature mentions `Effect`, `Layer`, or `Schema`.
+- `effect` and `@effect/*`. Already `opraying/effect@0.7.0`. `scripts/effect-manifest.mjs` is only the type map the emitter uses when a yielded signature mentions `Effect`, `Layer`, or `Schema`.
 
 Emitters are write-if-changed. Do not hand-edit `*.generated.mbt`.
