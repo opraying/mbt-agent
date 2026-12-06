@@ -117,18 +117,44 @@ pub impl @Agent.HasThreadHistory for ScriptedAgentEnv with fn thread_history_cap
 }
 
 ///|
-extern "js" fn ffi_scripted_layer(
+#module("effect/Layer")
+extern "js" fn ffi_scripted_layer_succeed(
+  tag : @ffi.Js,
+  value : String,
+) -> @ffi.Js = "succeed"
+
+///|
+#module("effect/Layer")
+extern "js" fn ffi_scripted_layer_merge_all_3(
+  a : @ffi.Js,
+  b : @ffi.Js,
+  c : @ffi.Js,
+) -> @ffi.Js = "mergeAll"
+
+///|
+#module("effect/Layer")
+extern "js" fn ffi_scripted_layer_merge_all_4(
+  a : @ffi.Js,
+  b : @ffi.Js,
+  c : @ffi.Js,
+  d : @ffi.Js,
+) -> @ffi.Js = "mergeAll"
+
+///|
+extern "js" fn ffi_scripted_layer_raw(
   turns_json : String,
   provider : String,
   model : String,
   with_memory : Bool,
+  layer_succeed : (@ffi.Js, String) -> @ffi.Js,
+  layer_merge_all_3 : (@ffi.Js, @ffi.Js, @ffi.Js) -> @ffi.Js,
+  layer_merge_all_4 : (@ffi.Js, @ffi.Js, @ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (turnsJson, provider, model, withMemory) => Promise.all([
+  #| (turnsJson, provider, model, withMemory, layerSucceed, layerMergeAll3, layerMergeAll4) => Promise.all([
   #|   import("@yielded/agent-testing/scripted-model"),
   #|   import("@yielded/agent/in-memory"),
-  #|   import("effect/Layer"),
   #|   import("effect/ai/Model"),
-  #| ]).then(([scripted, memory, Layer, Model]) => {
+  #| ]).then(([scripted, memory, Model]) => {
   #|   const usage = {
   #|     inputTokens: { uncached: 0, total: 0, cacheRead: 0, cacheWrite: 0 },
   #|     outputTokens: { total: 0, text: 0, reasoning: 0 },
@@ -162,13 +188,29 @@ extern "js" fn ffi_scripted_layer(
   #|     };
   #|     return { _tag: "Stream", parts: [], termination: { _tag: "Fail", description: t.description } };
   #|   });
-  #|   const modelLayers = [
-  #|     scripted.ScriptedModel.layer(turns),
-  #|     Layer.succeed(Model.ProviderName, provider),
-  #|     Layer.succeed(Model.ModelName, model),
-  #|   ];
-  #|   return withMemory ? Layer.mergeAll(...modelLayers, memory.layer) : Layer.mergeAll(...modelLayers);
+  #|   const l1 = scripted.ScriptedModel.layer(turns);
+  #|   const l2 = layerSucceed(Model.ProviderName, provider);
+  #|   const l3 = layerSucceed(Model.ModelName, model);
+  #|   return withMemory ? layerMergeAll4(l1, l2, l3, memory.layer) : layerMergeAll3(l1, l2, l3);
   #| })
+
+///|
+fn ffi_scripted_layer(
+  turns_json : String,
+  provider : String,
+  model : String,
+  with_memory : Bool,
+) -> @ffi.Js {
+  ffi_scripted_layer_raw(
+    turns_json,
+    provider,
+    model,
+    with_memory,
+    fn(tag, val) { ffi_scripted_layer_succeed(tag, val) },
+    fn(a, b, c) { ffi_scripted_layer_merge_all_3(a, b, c) },
+    fn(a, b, c, d) { ffi_scripted_layer_merge_all_4(a, b, c, d) },
+  )
+}
 
 ///|
 /// A deterministic model that answers successive calls with `turns`, plus everything else an

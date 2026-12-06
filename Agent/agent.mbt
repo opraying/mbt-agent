@@ -626,24 +626,76 @@ pub fn RunEvent::from_json(event : Json) -> RunEvent {
 }
 
 ///|
-extern "js" fn ffi_def_stream(
+#module("effect/Effect")
+extern "js" fn ffi_def_effect_map(
+  eff : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "map"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_def_schema_encode_sync(schema : @ffi.Js) -> @ffi.Js = "encodeSync"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_def_schema_encode_unknown_effect(
+  schema : @ffi.Js,
+) -> @ffi.Js = "encodeUnknownEffect"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_def_stream_map(
+  stream : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "map"
+
+///|
+#module("@yielded/agent/agent-runtime")
+extern "js" fn ffi_def_ar_stream(
+  agent : @ffi.Js,
+  encoded : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "stream"
+
+///|
+extern "js" fn ffi_def_stream_raw(
   agent : @ffi.Js,
   input : @ffi.Js,
   options : @ffi.Js,
+  effect_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  schema_encode_sync : (@ffi.Js) -> @ffi.Js,
+  schema_encode_unknown_effect : (@ffi.Js) -> @ffi.Js,
+  stream_unwrap : (@ffi.Js) -> @ffi.Js,
+  stream_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  ar_stream : (@ffi.Js, @ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (agent, input, options) => Promise.all([
-  #|   import("effect/Effect"),
-  #|   import("effect/Schema"),
-  #|   import("effect/Stream"),
-  #|   import("@yielded/agent/agent-runtime"),
-  #|   import("@yielded/agent/run-event"),
-  #| ]).then(([Effect, Schema, Stream, AR, RE]) => {
-  #|   const encodeEvent = Schema.encodeSync(RE.RunEvent);
-  #|   return Stream.unwrap(Effect.map(
-  #|     Schema.encodeUnknownEffect(agent.input)(input),
-  #|     (encoded) => Stream.map(AR.stream(agent, encoded, options), (ev) => encodeEvent(ev)),
-  #|   ));
-  #| })
+  #| (agent, input, options, effectMap, encodeSync, encodeUnknownEffect, streamUnwrap, streamMap, arStream) =>
+  #|   import("@yielded/agent/run-event").then((RE) => {
+  #|     const encodeEvent = encodeSync(RE.RunEvent);
+  #|     return streamUnwrap(effectMap(
+  #|       encodeUnknownEffect(agent.input)(input),
+  #|       (encoded) => streamMap(arStream(agent, encoded, options), (ev) => encodeEvent(ev)),
+  #|     ));
+  #|   })
+
+///|
+fn ffi_def_stream(
+  agent : @ffi.Js,
+  input : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js {
+  ffi_def_stream_raw(
+    agent,
+    input,
+    options,
+    fn(eff, f) { ffi_def_effect_map(eff, f) },
+    fn(s) { ffi_def_schema_encode_sync(s) },
+    fn(s) { ffi_def_schema_encode_unknown_effect(s) },
+    fn(eff) { ffi_def_stream_from_promise(eff) },
+    fn(st, f) { ffi_def_stream_map(st, f) },
+    fn(a, e, o) { ffi_def_ar_stream(a, e, o) },
+  )
+}
 
 ///|
 #module("effect/Stream")

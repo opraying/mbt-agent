@@ -98,26 +98,71 @@ pub fn install_global_thread_object_class(
 }
 
 ///|
-extern "js" fn ffi_cf_client_layer(
+#module("effect/Layer")
+extern "js" fn ffi_cf_layer_unwrap(eff : @ffi.Js) -> @ffi.Js = "unwrap"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_cf_effect_map(
+  eff : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "map"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_cf_effect_flat_map(
+  eff : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "flatMap"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_cf_effect_provide(eff : @ffi.Js, layer : @ffi.Js) -> @ffi.Js = "provide"
+
+///|
+#module("@yielded/agent/agent-registration")
+extern "js" fn ffi_cf_compile_binding_contracts(
+  def : @ffi.Js,
+  meta : @ffi.Js,
+  extra : @ffi.Js,
+) -> @ffi.Js = "compileBindingContracts"
+
+///|
+extern "js" fn ffi_cf_client_layer_raw(
   env : @ffi.Js,
   namespace_binding : String,
   rpc_tracing : @ffi.Js,
+  layer_unwrap : (@ffi.Js) -> @ffi.Js,
+  effect_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (env, namespaceBinding, rpcTracing) =>
+  #| (env, namespaceBinding, rpcTracing, layerUnwrap, effectMap) =>
   #|   Promise.all([
   #|     import("@yielded/agent-platform-cloudflare/cloudflare-bindings"),
   #|     import("@yielded/agent-platform-cloudflare/cloudflare-thread-client"),
-  #|     import("effect/Effect"),
-  #|     import("effect/Layer"),
-  #|   ]).then(([Bindings, ClientMod, Effect, Layer]) =>
-  #|     Layer.unwrap(
-  #|       Effect.map(Bindings.threadNamespaceFromEnv(env, namespaceBinding), (namespace) =>
+  #|   ]).then(([Bindings, ClientMod]) =>
+  #|     layerUnwrap(
+  #|       effectMap(Bindings.threadNamespaceFromEnv(env, namespaceBinding), (namespace) =>
   #|         ClientMod.CloudflareThreadClient.layerFromBinding(
   #|           rpcTracing === undefined ? { namespace } : { namespace, rpcTracing },
   #|         ),
   #|       ),
   #|     ),
   #|   )
+
+///|
+fn ffi_cf_client_layer(
+  env : @ffi.Js,
+  namespace_binding : String,
+  rpc_tracing : @ffi.Js,
+) -> @ffi.Js {
+  ffi_cf_client_layer_raw(
+    env,
+    namespace_binding,
+    rpc_tracing,
+    fn(eff) { ffi_cf_layer_unwrap(eff) },
+    fn(eff, f) { ffi_cf_effect_map(eff, f) },
+  )
+}
 
 ///|
 /// Build a self-contained `CloudflareThreadClient` layer from a Worker `env` and Durable Object
@@ -175,7 +220,7 @@ fn decode_cloudflare_client_failure(raw : @Effect.RawError) -> Error? {
 }
 
 ///|
-extern "js" fn ffi_cf_submit_effect(
+extern "js" fn ffi_cf_submit_effect_raw(
   client : CloudflareThreadClient,
   def : @ffi.Js,
   input : @ffi.Js,
@@ -183,15 +228,14 @@ extern "js" fn ffi_cf_submit_effect(
   principal : String,
   idempotency_key : String,
   version : String,
+  compile_binding_contracts : (@ffi.Js, @ffi.Js, @ffi.Js) -> @ffi.Js,
+  effect_flat_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  effect_provide : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (client, def, input, threadId, principal, idempotencyKey, version) =>
-  #|   Promise.all([
-  #|     import("@yielded/agent/agent-registration"),
-  #|     import("effect/crypto/Digest"),
-  #|     import("effect/Effect"),
-  #|   ]).then(([{ compileBindingContracts }, Digest, Effect]) =>
-  #|     Effect.flatMap(
-  #|       Effect.provide(
+  #| (client, def, input, threadId, principal, idempotencyKey, version, compileBindingContracts, effectFlatMap, effectProvide) =>
+  #|   import("effect/crypto/Digest").then((Digest) =>
+  #|     effectFlatMap(
+  #|       effectProvide(
   #|         compileBindingContracts(
   #|           def,
   #|           {
@@ -212,6 +256,30 @@ extern "js" fn ffi_cf_submit_effect(
   #|         }),
   #|     ),
   #|   )
+
+///|
+fn ffi_cf_submit_effect(
+  client : CloudflareThreadClient,
+  def : @ffi.Js,
+  input : @ffi.Js,
+  thread_id : String,
+  principal : String,
+  idempotency_key : String,
+  version : String,
+) -> @ffi.Js {
+  ffi_cf_submit_effect_raw(
+    client,
+    def,
+    input,
+    thread_id,
+    principal,
+    idempotency_key,
+    version,
+    fn(d, m, e) { ffi_cf_compile_binding_contracts(d, m, e) },
+    fn(eff, f) { ffi_cf_effect_flat_map(eff, f) },
+    fn(eff, l) { ffi_cf_effect_provide(eff, l) },
+  )
+}
 
 ///|
 /// Submit `input` to `agent` over `CloudflareThreadClient`, compiling definition digests

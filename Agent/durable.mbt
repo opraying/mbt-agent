@@ -116,14 +116,52 @@ pub fn[
 }
 
 ///|
-extern "js" fn ffi_durable_entries(
+#module("effect/Layer")
+extern "js" fn ffi_durable_layer_merge(a : @ffi.Js, b : @ffi.Js) -> @ffi.Js = "merge"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_durable_effect_flat_map(
+  eff : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "flatMap"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_durable_effect_map(
+  eff : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "map"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_durable_effect_succeed(value : @ffi.Js) -> @ffi.Js = "succeed"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_durable_schema_decode_unknown_effect(
+  schema : @ffi.Js,
+) -> @ffi.Js = "decodeUnknownEffect"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_durable_schema_to_codec_json(schema : @ffi.Js) -> @ffi.Js = "toCodecJson"
+
+///|
+extern "js" fn ffi_durable_entries_raw(
   regs : FixedArray[Registration],
+  layer_merge : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> HostRegistrations =
-  #| (regs) => import("effect/Layer").then((Layer) => Array.from(regs, (r) => ({
+  #| (regs, layerMerge) => Promise.resolve(Array.from(regs, (r) => ({
   #|   agent: r.agent,
-  #|   model: r.handlers === undefined ? r.model : Layer.merge(r.model, r.handlers),
+  #|   model: r.handlers === undefined ? r.model : layerMerge(r.model, r.handlers),
   #|   definitions: r.definitions,
   #| })))
+
+///|
+fn ffi_durable_entries(regs : FixedArray[Registration]) -> HostRegistrations {
+  ffi_durable_entries_raw(regs, fn(a, b) { ffi_durable_layer_merge(a, b) })
+}
 
 ///|
 /// The `AgentRegistration[]` a durable host layer expects, still loading (host layers are built
@@ -209,13 +247,18 @@ pub fn[In, Out, R : HasDurableAgentRuntime] Agent::submit(
 }
 
 ///|
-extern "js" fn ffi_durable_await(
+extern "js" fn ffi_durable_await_raw(
   runtime : @ffi.Js,
   def : @ffi.Js,
   receipt : @ffi.Js,
+  effect_flat_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  effect_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  effect_succeed : (@ffi.Js) -> @ffi.Js,
+  decode_unknown_effect : (@ffi.Js) -> @ffi.Js,
+  to_codec_json : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (rt, def, receipt) => Promise.all([import("effect/Effect"), import("effect/Schema")])
-  #|   .then(([Effect, Schema]) => Effect.flatMap(rt.awaitSettlementRecord(receipt), (rec) => {
+  #| (rt, def, receipt, effectFlatMap, effectMap, effectSucceed, decodeUnknownEffect, toCodecJson) =>
+  #|   effectFlatMap(rt.awaitSettlementRecord(receipt), (rec) => {
   #|     const usage = rec.usageSummary ?? {};
   #|     const base = {
   #|       submissionId: rec.submissionId,
@@ -228,18 +271,36 @@ extern "js" fn ffi_durable_await(
   #|       },
   #|     };
   #|     if (rec.outcome === "completed") {
-  #|       const decode = Schema.decodeUnknownEffect(Schema.toCodecJson(def.output));
-  #|       return Effect.map(decode(rec.result), (output) => ({ ...base, outcome: "completed", output }));
+  #|       const decode = decodeUnknownEffect(toCodecJson(def.output));
+  #|       return effectMap(decode(rec.result), (output) => ({ ...base, outcome: "completed", output }));
   #|     }
   #|     const reason = rec.result?.diagnostic?.reasons?.[0];
   #|     const error = reason?.error?.cause ?? reason?.error ?? reason?.defect ?? rec.result ?? {};
-  #|     return Effect.succeed({
+  #|     return effectSucceed({
   #|       ...base,
   #|       outcome: rec.outcome,
   #|       errorTag: String(error.errorTag ?? error._tag ?? reason?._tag ?? "Unknown"),
   #|       message: String(error.message ?? rec.result?.reason ?? rec.outcome),
   #|     });
-  #|   }))
+  #|   })
+
+///|
+fn ffi_durable_await(
+  runtime : @ffi.Js,
+  def : @ffi.Js,
+  receipt : @ffi.Js,
+) -> @ffi.Js {
+  ffi_durable_await_raw(
+    runtime,
+    def,
+    receipt,
+    fn(eff, f) { ffi_durable_effect_flat_map(eff, f) },
+    fn(eff, f) { ffi_durable_effect_map(eff, f) },
+    fn(v) { ffi_durable_effect_succeed(v) },
+    fn(s) { ffi_durable_schema_decode_unknown_effect(s) },
+    fn(s) { ffi_durable_schema_to_codec_json(s) },
+  )
+}
 
 ///|
 /// Wait until the submission behind `receipt` settles and decode its output with this agent's
@@ -256,13 +317,7 @@ pub fn[In, Out, R : HasDurableAgentRuntime] Agent::await_settled(
   let def = @ffi.js(self)
   @Effect.gen(g => {
     let runtime = durable_agent_runtime().bind(g)
-    // The settlement effect is built after its modules load: run the Promise, then the effect.
-    let raw = @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_durable_await(@ffi.js(runtime), def, @ffi.js(receipt))
-      }),
-      fn(eff) { eff },
-    )
+    let raw = ffi_durable_await(@ffi.js(runtime), def, @ffi.js(receipt))
     let rec : @Effect.Effect[@ffi.Js, Error, R] = @Effect.Effect::decode_error_or_upstream_raw(
       @Effect.unsafe_from_js(raw),
       decode_durable_failure,
@@ -452,41 +507,55 @@ pub fn[In, Out, R : HasDurableAgentRuntime] ToolAgent::observe(
 }
 
 ///|
-extern "js" fn ffi_durable_decode_record(
+extern "js" fn ffi_durable_decode_record_raw(
   def : @ffi.Js,
   rec : @ffi.Js,
+  effect_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  effect_succeed : (@ffi.Js) -> @ffi.Js,
+  decode_unknown_effect : (@ffi.Js) -> @ffi.Js,
+  to_codec_json : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (def, rec) => Promise.all([import("effect/Effect"), import("effect/Schema")]).then(
-  #|   ([Effect, Schema]) => {
-  #|     const usage = rec.usageSummary ?? {};
-  #|     const base = {
-  #|       submissionId: rec.submissionId,
-  #|       runId: rec.runId,
-  #|       usage: {
-  #|         modelCalls: usage.modelCalls ?? 0,
-  #|         inputTokens: usage.inputTokens?.total ?? 0,
-  #|         outputTokens: usage.outputTokens?.total ?? 0,
-  #|         costMicrousd: usage.costMicrousd ?? 0,
-  #|       },
-  #|     };
-  #|     if (rec.outcome === "completed") {
-  #|       const decode = Schema.decodeUnknownEffect(Schema.toCodecJson(def.output));
-  #|       return Effect.map(decode(rec.result), (output) => ({
-  #|         ...base,
-  #|         outcome: "completed",
-  #|         output,
-  #|       }));
-  #|     }
-  #|     const reason = rec.result?.diagnostic?.reasons?.[0];
-  #|     const error = reason?.error?.cause ?? reason?.error ?? reason?.defect ?? rec.result ?? {};
-  #|     return Effect.succeed({
+  #| (def, rec, effectMap, effectSucceed, decodeUnknownEffect, toCodecJson) => {
+  #|   const usage = rec.usageSummary ?? {};
+  #|   const base = {
+  #|     submissionId: rec.submissionId,
+  #|     runId: rec.runId,
+  #|     usage: {
+  #|       modelCalls: usage.modelCalls ?? 0,
+  #|       inputTokens: usage.inputTokens?.total ?? 0,
+  #|       outputTokens: usage.outputTokens?.total ?? 0,
+  #|       costMicrousd: usage.costMicrousd ?? 0,
+  #|     },
+  #|   };
+  #|   if (rec.outcome === "completed") {
+  #|     const decode = decodeUnknownEffect(toCodecJson(def.output));
+  #|     return effectMap(decode(rec.result), (output) => ({
   #|       ...base,
-  #|       outcome: rec.outcome,
-  #|       errorTag: String(error.errorTag ?? error._tag ?? reason?._tag ?? "Unknown"),
-  #|       message: String(error.message ?? rec.result?.reason ?? rec.outcome),
-  #|     });
-  #|   },
-  #| )
+  #|       outcome: "completed",
+  #|       output,
+  #|     }));
+  #|   }
+  #|   const reason = rec.result?.diagnostic?.reasons?.[0];
+  #|   const error = reason?.error?.cause ?? reason?.error ?? reason?.defect ?? rec.result ?? {};
+  #|   return effectSucceed({
+  #|     ...base,
+  #|     outcome: rec.outcome,
+  #|     errorTag: String(error.errorTag ?? error._tag ?? reason?._tag ?? "Unknown"),
+  #|     message: String(error.message ?? rec.result?.reason ?? rec.outcome),
+  #|   });
+  #| }
+
+///|
+fn ffi_durable_decode_record(def : @ffi.Js, rec : @ffi.Js) -> @ffi.Js {
+  ffi_durable_decode_record_raw(
+    def,
+    rec,
+    fn(eff, f) { ffi_durable_effect_map(eff, f) },
+    fn(v) { ffi_durable_effect_succeed(v) },
+    fn(s) { ffi_durable_schema_decode_unknown_effect(s) },
+    fn(s) { ffi_durable_schema_to_codec_json(s) },
+  )
+}
 
 ///|
 /// Decode a settled durable submission record (returned by `CloudflareThreadClient::await_settlement_record`
@@ -498,10 +567,7 @@ pub fn[In, Out, R] Agent::decode_settled_record(
   record : SubmissionSettledRecord,
 ) -> @Effect.Effect[Settled[Out], Error, R] {
   let def = @ffi.js(self)
-  let raw = @ffi.ffi_flat_map(
-    @ffi.ffi_promise(fn() { ffi_durable_decode_record(def, @ffi.js(record)) }),
-    fn(eff) { eff },
-  )
+  let raw = ffi_durable_decode_record(def, @ffi.js(record))
   let decoded : @Effect.Effect[@ffi.Js, Error, R] = @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(raw),
     decode_durable_failure,

@@ -3,27 +3,57 @@
 /// (`Digest`, `SecureRandom`, …) are provided with WebCrypto.
 
 ///|
-extern "js" fn ffi_node_host_layer(
+#module("effect/Layer")
+extern "js" fn ffi_node_layer_provide_merge(
+  layer : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "provideMerge"
+
+///|
+#module("effect/Layer")
+extern "js" fn ffi_node_layer_merge_all_4(
+  a : @ffi.Js,
+  b : @ffi.Js,
+  c : @ffi.Js,
+  d : @ffi.Js,
+) -> @ffi.Js = "mergeAll"
+
+///|
+extern "js" fn ffi_node_host_layer_raw(
   entries : @Agent.HostRegistrations,
   build : (@ffi.Js) -> @ffi.Js,
+  provide_merge : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  merge_all_4 : (@ffi.Js, @ffi.Js, @ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (entries, build) => Promise.all([
+  #| (entries, build, provideMerge, mergeAll4) => Promise.all([
   #|   entries,
-  #|   import("effect/Layer"),
   #|   import("effect/crypto/Digest"),
   #|   import("effect/crypto/Mac"),
   #|   import("effect/crypto/Aead"),
   #|   import("effect/crypto/Signature"),
   #|   import("effect/crypto/SecureRandom"),
-  #| ]).then(([list, Layer, D, M, A, S, SR]) => Layer.provideMerge(
+  #| ]).then(([list, D, M, A, S, SR]) => provideMerge(
   #|   build(list),
-  #|   Layer.provideMerge(
-  #|     Layer.mergeAll(D.layerWebCrypto, M.layerWebCrypto, A.layerWebCrypto, S.layerWebCrypto),
+  #|   provideMerge(
+  #|     mergeAll4(D.layerWebCrypto, M.layerWebCrypto, A.layerWebCrypto, S.layerWebCrypto),
   #|     SR.layerWebCrypto,
   #|   ),
   #| ))
 // provideMerge, not provide: workers run attempts in the application context, which must
 // carry the crypto services too.
+
+///|
+fn ffi_node_host_layer(
+  entries : @Agent.HostRegistrations,
+  build : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js {
+  ffi_node_host_layer_raw(
+    entries,
+    build,
+    fn(a, b) { ffi_node_layer_provide_merge(a, b) },
+    fn(a, b, c, d) { ffi_node_layer_merge_all_4(a, b, c, d) },
+  )
+}
 
 ///|
 extern "js" fn ffi_node_host_options(
