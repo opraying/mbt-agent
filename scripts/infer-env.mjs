@@ -204,7 +204,8 @@ for (let round = 1; round <= 100; round++) {
   }
 }
 if (!dryRun && allTouched.size > 0) {
-  spawnSync("moonfmt", ["-w", ...allTouched], { stdio: "ignore" })
+  // `moonfmt -w a b c` only rewrites the last file: one file per moonfmt call.
+  spawnSync("xargs", ["-0", "-n", "1", "moonfmt", "-w"], { input: [...allTouched].join("\0"), stdio: ["pipe", "ignore", "ignore"] })
 }
 console.log(changed === 0 ? "infer-env: nothing to change" : `infer-env: ${changed} edit(s)`)
 if (unfixable.size > 0) {

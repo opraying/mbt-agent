@@ -42,5 +42,6 @@ Yielded Agent (`@yielded/agent` and sibling packages, no UI) for MoonBit (`opray
 ## Guardrails
 
 - **Write-if-changed**: `gen-agent.mjs` compares formatted `.mbt` text, writes into `generated/<Pkg>/` only on change, and preserves `<Pkg>/*.generated.mbt` symlinks so warm `moon check` stays incremental.
+- **moonfmt is canonical**: `agent-build.sh generate` ends with `scripts/check-fmt.sh write`, so `generated/**/*.generated.mbt` and every `moon.pkg` it rewrites are moonfmt output; `check-fmt.sh` (CI step 1c2) checks them too.
 - **IR cache**: `tsrs-ir.mjs` caches `_build/tsrs-ir.json`; pass `--force` (`R14`) rather than deleting `_build/`.
 - **Regression check**: After modifying build or generator scripts, run `../../mbt-platforms/verify-script-ux.sh` and `../../mbt-platforms/bench-platforms.py --only agent`.
