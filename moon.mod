@@ -31,5 +31,5 @@ supported_targets = "js"
 description = "Yielded Agent for MoonBit: typed Effect services over @yielded/agent, without the React UI"
 
 import {
-  "opraying/effect@0.9.0",
+  "opraying/effect@0.9.1",
 }

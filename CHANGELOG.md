@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.7.0] - 2026-12-12
+
+_Changes since `dc16b3877a7f22f03654d3497c3d90fef7ffe06e`_
+
+### Performance & Refactors
+
+- perf(ffi): replace core dynamic imports with static #module bindings (`0353509`)
+
+### Other Changes
+
+- ci: source the local registry env.sh when present (`362b59e`)
+- build: moonfmt output is canonical for generated code (`be12742`)
+- chore: bump opraying/effect to latest local version (`d5b800a`)
+- docs: update BUILD.md effect dependency to opraying/effect@0.7.0 (`9a3aaf3`)
+- docs: unify AGENTS.md to standard mbt-* template (`e6735c9`)
+- docs: add Hand-written sources map to README (`a6803da`)
+- chore: manage generated bindings via mbt-generated submodule and tracked symlinks (`0a87f4e`)
+- docs: rewrite the README around scripts, design, and an example (`95c6640`)
+
 ## 0.7.0 — 2026-11-30
 
 - **Breaking**:
