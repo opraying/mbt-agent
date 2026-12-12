@@ -1,5 +1,7 @@
 // A MoonBit module consumed from TypeScript. gen-dts writes dist/settings.d.ts.
 
+pkgtype(kind: "library")
+
 supported_targets = "js"
 
 options(
