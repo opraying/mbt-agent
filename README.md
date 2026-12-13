@@ -1,20 +1,33 @@
 # opraying/agent
 
-Yielded Agent for MoonBit. MoonBit compiles to JavaScript, and an agent service is the `@yielded/agent` object, typed with `Effect` from `opraying/effect`. There is no second agent runtime.
+Yielded Agent (`@yielded/agent` and sibling storage/platform/testing packages) for MoonBit (`js` target), typed with `Effect`, `Layer`, and `Schema` from `opraying/effect`.
 
-`@yielded/ui` is not bound. `puppeteer-core` stays inside the Cloudflare browser host. Deploys stay on `opraying/alchemy`.
+- **Supported targets**: `js`
+- **Dependencies**: `opraying/effect` (plus npm `@yielded/agent`, sibling `@yielded/agent-*` packages used by your app, and `effect`)
 
-## Scripts
+## Packages
 
-`./scripts/agent-build.sh` is the entry point: `setup`, `generate`, `check`, and `test`. `./scripts/ci.sh` is the full gate. `./scripts/new-app.sh` scaffolds an example. Commands and invariants are in `AGENTS.md`.
+| Group | Packages | Role |
+| --- | --- | --- |
+| Core & Extensions | `opraying/agent/Agent` | Typed `Agent`, `ToolAgent`, `AgentTool`, `RunResult`, `RunUsage`, durable threads (`store`, `in_memory_layer`, `thread_store`, `schedule_store`, `subscription_store`), budgets, and browser tools |
+| | `opraying/agent/AgentAiDecision` | Structured AI decision workflows |
+| | `opraying/agent/AgentPrReview` | Pull-request review workflows and helpers |
+| Platforms | `opraying/agent/AgentPlatformNode` | Node durable agent host (`node_host_layer`, `node_durable_host_layer`, `node_wake_scheduler_layer`) |
+| | `opraying/agent/AgentPlatformCloudflare` | Cloudflare Durable Object / Workers host, alarms, and browser capture integrations |
+| Storage Backends | `opraying/agent/AgentStorageMemory`, `AgentStorageSql`, `AgentStorageSqlite`, `AgentStoragePostgres`, `AgentStorageCloudflare` | Thread, schedule, subscription, message delivery, and semantic memory layers for memory, SQL, SQLite, Postgres, and Cloudflare |
+| Testing | `opraying/agent/AgentTesting` | Deterministic offline model and tool testing (`scripted_layer`, `scripted_model_layer`, `scripted_tool_layer`, `ScriptedTurn`) |
 
-## Design
+## Usage
 
-The binding follows [yielded-dev/agent](https://github.com/yielded-dev/agent): the agent core and its storage, platform, review, and testing packages. Generated code covers the exported services and layers. Hand-written overlays give an agent a MoonBit schema for its input and output, and pair each tool with a MoonBit handler. The upstream pin lives in the repository `package.json`.
+Add `opraying/agent` to your `moon.mod` and install `@yielded/agent` and `effect` (plus `@yielded/agent-testing` for offline tests):
 
-## Example
+```json
+{
+  "opraying/agent": "0.7.1"
+}
+```
 
-`examples/greeter` defines an agent and runs it against a scripted model, so the example does not call a network:
+Define a typed `Agent` (with optional `AgentTool` handlers) and run it against `@AgentTesting.scripted_layer` or a live model layer:
 
 ```moonbit
 fn greeter() -> @Agent.Agent[String, String] {
@@ -25,24 +38,21 @@ fn greeter() -> @Agent.Agent[String, String] {
     instructions="Greet the user by name in one short sentence.",
   )
 }
+
+async fn main {
+  let env = @AgentTesting.scripted_layer([
+    @AgentTesting.ScriptedTurn::Output(Json::string("Hello, Ada!")),
+  ])
+  let result = greeter().run("Ada").provide_layer(env) |> @Async.wait
+  println("\{result.output} (turns=\{result.turns})")
+}
 ```
 
-The same example adds a tool with `AgentTool`, whose handler is an `Effect`. `examples/app` only builds the in-memory layer. `examples/travel-planner` is the larger durable agent.
+### Runtime Notes
 
-## What is bound
+- **Target restriction**: `opraying/agent` compiles only for `--target js`.
+- **Scope exclusions**: `@yielded/ui` is not included; `puppeteer-core` remains encapsulated inside the Cloudflare browser host (`AgentPlatformCloudflare`).
 
-`Agent` is the core. Storage packages cover memory, SQL, SQLite, and Postgres. Platform packages cover Node and Cloudflare. `AgentTesting` supplies the scripted model used by the examples.
+## Changelog & License
 
-## Hand-written sources
-
-Package `*.generated.mbt` files are generated bindings linked from the [`generated/`](generated/) submodule (`opraying/mbt-generated`, branch `agent`). Focus edits on the hand-written overlays and generator:
-
-- Primary hand-written overlays (non-`*.generated.mbt` files): [Agent/](Agent/), [AgentPlatformCloudflare/](AgentPlatformCloudflare/), [AgentTesting/](AgentTesting/).
-- Generator & ABI scripts: [`scripts/gen-agent.mjs`](scripts/gen-agent.mjs), [`scripts/agent-manifest.mjs`](scripts/agent-manifest.mjs), [`scripts/abi.mjs`](scripts/abi.mjs), [`scripts/tsrs-ir.mjs`](scripts/tsrs-ir.mjs), [`scripts/gen-dts.mjs`](scripts/gen-dts.mjs), [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md).
-- Build/CI scripts: [`scripts/agent-build.sh`](scripts/agent-build.sh), [`scripts/ci.sh`](scripts/ci.sh), [`package.json`](package.json).
-
-## License
-
-Apache-2.0. Copyright the opraying contributors.
-
-The upstream agent packages are MIT.
+See [CHANGELOG.md](CHANGELOG.md) for release history and [LICENSE](LICENSE) (Apache-2.0). Copyright the opraying contributors. Upstream `@yielded/agent` packages are MIT.
